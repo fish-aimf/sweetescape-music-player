@@ -2720,10 +2720,13 @@ class AdvancedMusicPlayer {
         this._destroyVirtualScroll();
         return;
       }
-      if (searchTerm && sortedLibrary.length === 0) {
+      if (sortedLibrary.length === 0) {
         const noResultsMessage = document.createElement('div');
         noResultsMessage.classList.add('empty-library-message');
-        noResultsMessage.textContent = `No songs found matching "${searchTerm}"`;
+        noResultsMessage.textContent = searchTerm ? `No songs found matching "${searchTerm}"` : 'No songs found';
+        if (this._hasActiveLibraryFilter()) {
+          noResultsMessage.appendChild(this._buildFilterHint());
+        }
         container.innerHTML = '';
         container.appendChild(noResultsMessage);
         this._destroyVirtualScroll();
@@ -3200,6 +3203,15 @@ class AdvancedMusicPlayer {
       console.warn('Could not persist decoded text repairs:', error);
     }
   }
+  _hasActiveLibraryFilter() {
+    return !!this._libFilters && Object.values(this._libFilters).some(v => v !== null);
+  }
+  _buildFilterHint() {
+    const hint = document.createElement('small');
+    hint.style.cssText = 'color: var(--text-secondary); margin-top: 8px; display: block;';
+    hint.textContent = 'A filter is on. If you are not seeing what you are looking for, please check your filter settings.';
+    return hint;
+  }
   filterLibrarySongs() {
     const searchTerm = this.elements.librarySearch.value.toLowerCase().trim();
     if (searchTerm === '') {
@@ -3220,6 +3232,9 @@ class AdvancedMusicPlayer {
       const instructionMessage = document.createElement('div');
       instructionMessage.classList.add('empty-library-message');
       instructionMessage.innerHTML = `\n\t            No songs found in your library matching "<strong>${this.escapeHtml(searchTerm)}</strong>"<br>\n\t            <small style="color: var(--text-secondary); margin-top: 8px; display: block;">Press Enter to search YouTube</small>\n\t        `;
+      if (this._hasActiveLibraryFilter()) {
+        instructionMessage.appendChild(this._buildFilterHint());
+      }
       this.elements.songLibrary.innerHTML = '';
       this.elements.songLibrary.appendChild(instructionMessage);
       this.showYouTubeSearchSuggestion(searchTerm);
@@ -3303,7 +3318,8 @@ class AdvancedMusicPlayer {
     if (favorites.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'favorites-empty';
-      empty.innerHTML = `<i class="far fa-star"></i><span>No favourites yet</span>`;
+      const hiddenByFilter = this._hasActiveLibraryFilter() && this.songLibrary.some(s => s.favorite);
+      empty.innerHTML = `<i class="far fa-star"></i><span>${hiddenByFilter ? 'No favourites match. Check your filter settings' : 'No favourites yet'}</span>`;
       grid.appendChild(empty);
     } else {
       const shuffled = this._shuffleArray([ ...favorites ]);
@@ -3385,9 +3401,10 @@ class AdvancedMusicPlayer {
         expList.innerHTML = '';
         const favSongs = favoritesExcluded ? [] : this._applyFilters ? this._applyFilters(this.songLibrary.filter(s => s.favorite)) : this.songLibrary.filter(s => s.favorite);
         if (favoritesExcluded) {
-          expList.innerHTML = '<div class="empty-library-message">Filter excludes favourites.</div>';
+          expList.innerHTML = '<div class="empty-library-message">Filter excludes favourites. Check your filter settings.</div>';
         } else if (favSongs.length === 0) {
-          expList.innerHTML = '<div class="empty-library-message">No favourites yet.</div>';
+          const hiddenByFilter = this._hasActiveLibraryFilter() && this.songLibrary.some(s => s.favorite);
+          expList.innerHTML = `<div class="empty-library-message">${hiddenByFilter ? 'No favourites match. Check your filter settings.' : 'No favourites yet.'}</div>`;
         } else {
           const frag = document.createDocumentFragment();
           favSongs.forEach(song => frag.appendChild(this.createSongElement(song, 'thumb')));
@@ -3480,7 +3497,8 @@ class AdvancedMusicPlayer {
     const grid = document.createElement('div');
     grid.className = 'discovery-grid';
     if (shuffled.length === 0) {
-      grid.innerHTML = `<div class="compact-empty-state"><i class="fas fa-music"></i><span>Your library is empty.</span><small>Add some songs to get started.</small></div>`;
+      const hiddenByFilter = this._hasActiveLibraryFilter() && this.songLibrary.length > 0;
+      grid.innerHTML = `<div class="compact-empty-state"><i class="fas fa-music"></i><span>${hiddenByFilter ? 'Not seeing what you are looking for?' : 'Your library is empty.'}</span><small>${hiddenByFilter ? 'Please check your filter settings.' : 'Add some songs to get started.'}</small></div>`;
     } else {
       const count = document.createElement('span');
       count.className = 'discovery-count';

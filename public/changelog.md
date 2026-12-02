@@ -888,3 +888,4 @@ Keyboard shortcuts are far more flexible: any action can have as many shortcuts 
 New Set volume to actions put 0, 9, 8 and 7 on 100%, 90%, 80% and 70%, and you can add your own Set volume to, Set speed to, Skip by, Jump to and Open a tab actions with any value. v85.1.0
 New actions for mute, faster, slower, loop the playlist, autoplay, shuffle the queue, favourite the playing song, fullscreen lyrics, search, settings and shortcuts. v85.2.0
 The shortcuts page has search, per-action restore, asks before moving a key that is in use, and holding a key no longer flips toggles over and over. Esc also clears notifications straight away. Your existing keys carry over unchanged v85.2.1
+When a library filter leaves nothing to show, a hint now asks you to check your filter settings. v85.2.2
