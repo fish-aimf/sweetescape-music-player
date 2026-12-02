@@ -425,7 +425,7 @@ class AdvancedMusicPlayer {
     saves: 'all streaming'
   } ];
   static YOUTUBE_HOST = 'https://www.youtube-nocookie.com';
-  static DISCORD_APP_VERSION = '2.2.0';
+  static DISCORD_APP_VERSION = '2.2.1';
   static KEYBIND_GROUPS = [ [ 'playback', 'Playback', 'fa-play' ], [ 'volume', 'Volume and speed', 'fa-volume-up' ], [ 'interface', 'Interface', 'fa-desktop' ] ];
   static KEYBIND_ACTIONS = {
     togglePlayPause: [ 'playback', 'Play or pause', [ 'Space', 'KeyK' ] ],
@@ -20325,7 +20325,7 @@ class AdvancedMusicPlayer {
     let text = 'Discord only accepts status updates from apps on your computer, so this goes through SweetEscape RPC, a small open-source tray app.';
     if (outdated) {
       title = 'Desktop app update available';
-      text = `You're running ${this._discordAppVersion ? 'v' + this._discordAppVersion : 'the original script'}. Version ${AdvancedMusicPlayer.DISCORD_APP_VERSION} adds a progress bar and paused status, reconnects by itself when Discord restarts, and ignores every site except this one.`;
+      text = `You're running ${this._discordAppVersion ? 'v' + this._discordAppVersion : 'the original script'}. Version ${AdvancedMusicPlayer.DISCORD_APP_VERSION} includes security updates, shows a progress bar and paused status, reconnects by itself when Discord restarts, and ignores every site except this one.`;
     } else if (launching) {
       title = 'Opening SweetEscape RPC…';
       text = 'If your browser asks, allow it to open the app. If nothing happens, it isn\'t installed yet.';

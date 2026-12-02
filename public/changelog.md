@@ -889,3 +889,4 @@ New Set volume to actions put 0, 9, 8 and 7 on 100%, 90%, 80% and 70%, and you c
 New actions for mute, faster, slower, loop the playlist, autoplay, shuffle the queue, favourite the playing song, fullscreen lyrics, search, settings and shortcuts. v85.2.0
 The shortcuts page has search, per-action restore, asks before moving a key that is in use, and holding a key no longer flips toggles over and over. Esc also clears notifications straight away. Your existing keys carry over unchanged v85.2.1
 When a library filter leaves nothing to show, a hint now asks you to check your filter settings. v85.2.2
+SweetEscape RPC 2.2.1 updates the image library inside the desktop app to fix known security advisories; if you use the app, please download the new version. v85.2.3

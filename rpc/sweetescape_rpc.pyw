@@ -28,7 +28,7 @@ from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
 APP_NAME = "SweetEscape RPC"
-VERSION = "2.2.0"
+VERSION = "2.2.1"
 CLIENT_ID = "1428031900877983825"
 SITE = "https://sweetescape.vercel.app"
 PORT = 9112

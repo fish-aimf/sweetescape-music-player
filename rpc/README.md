@@ -210,7 +210,7 @@ restore it sends `{"status": "restore", "code": "...", "created": "...", "songs"
 To refresh the dependency pins, pin the new versions and rerun:
 
 ```
-printf "pypresence==4.6.2\nwebsockets==17.2\npystray==0.19.5\npillow==12.3.0\n" > app.in
+printf "pypresence==4.6.2\nwebsockets==17.2\npystray==0.19.5\npillow==13.0.0\n" > app.in
 uv pip compile app.in --universal --python-version 3.11 --generate-hashes --no-header --no-annotate -o requirements.txt
 printf -- "-r app.in\npyinstaller==6.22.3\n" > build.in
 uv pip compile build.in --generate-hashes --python-platform windows --python-version 3.12 --no-header --no-annotate -o requirements-build.txt
