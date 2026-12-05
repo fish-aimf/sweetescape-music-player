@@ -916,3 +916,4 @@ Disguise is hidden from the top bar until you show it in Settings, Toolbar, and 
 Show all in From your library hides the Favourites and Playlists bars so the full list gets the whole height, and Show less brings them back. v85.17.1
 When a new version is out, a prompt at the top offers to refresh, and the Refresh button fetches the new files itself, so there is no need for Ctrl + Shift + R. v85.18.0
 Bolder Identify Song icon with thicker strokes that read clearly at toolbar size. v85.18.1
+The Playlists row on the Library tab shows your playlists in a shuffled order each visit, and keeps that order while you use the page. v85.18.2

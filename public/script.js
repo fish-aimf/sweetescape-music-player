@@ -2898,6 +2898,9 @@ class AdvancedMusicPlayer {
     shelf.id = 'playlistsShelf';
     const favPlaylist = this.getFavoritesPlaylist();
     const playlists = this._sortedPlaylists().filter(p => p !== favPlaylist);
+    const rank = this._shelfRank ||= new Map();
+    playlists.forEach(playlist => rank.has(playlist.id) || rank.set(playlist.id, Math.random()));
+    playlists.sort((a, b) => rank.get(a.id) - rank.get(b.id));
     const header = document.createElement('div');
     header.className = 'shelf-header';
     header.innerHTML = `<span class="shelf-title"><i class="fas fa-list"></i> Playlists</span>`;
@@ -23024,6 +23027,7 @@ class AdvancedMusicPlayer {
           const timer = setTimeout(() => resolve(false), 15e3);
           channel.port1.onmessage = event => {
             clearTimeout(timer);
+            channel.port1.close();
             resolve(event.data?.ok === true);
           };
           sw.controller.postMessage({
