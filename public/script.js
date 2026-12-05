@@ -3038,16 +3038,8 @@ class AdvancedMusicPlayer {
       songElement.classList.add(`song-item--${art}`);
     }
     const isFav = song.favorite;
-    const isDl = !!song.localFileHandle;
-    const hasLyrics = !!(song.lyrics && song.lyrics.trim());
-    let indicatorsHtml = '';
-    if (isFav || isDl || hasLyrics) {
-      const lyricsHtml = hasLyrics ? `<span class="song-lyrics-indicator" title="Has lyrics"><i class="fas fa-closed-captioning"></i></span>` : '';
-      const dlHtml = isDl ? `<span class="song-dl-indicator"     title="Downloaded"><i class="fas fa-download"></i></span>` : '';
-      const favHtml = isFav ? `<span class="song-fav-indicator"    title="Favourited"><i class="fas fa-star"></i></span>` : '';
-      indicatorsHtml = `<div class="song-status-indicators">${lyricsHtml}${dlHtml}${favHtml}</div>`;
-    }
-    songElement.innerHTML = `\n\t        <span class="song-name" data-song-id="${song.id}">\n\t            ${art ? `<span class="song-item-title">${this.escapeHtml(song.name)}</span>` : this.escapeHtml(song.name)}\n\t            ${song.author ? `<small class="song-author">by ${this.escapeHtml(song.author)}</small>` : ''}\n\t        </span>\n\t        <div class="song-item-right">\n\t            ${indicatorsHtml}\n\t            <div class="song-actions">\n\t                <button class="song-card-btn favorite-btn" data-song-id="${song.id}" title="${isFav ? 'Unfavourite' : 'Favourite'}">\n\t                    <i class="${isFav ? 'fas fa-star' : 'far fa-star'}"></i>\n\t                </button>\n\t                <button class="song-card-btn play-btn" data-song-id="${song.id}" title="Play">\n\t                    <i class="fas fa-play"></i>\n\t                </button>\n\t                <button class="song-card-btn playlist-add-btn" data-song-id="${song.id}" title="Add to playlist">\n\t                    <i class="fas fa-plus"></i>\n\t                </button>\n\t                <button class="song-card-btn delete-btn" data-song-id="${song.id}" title="Delete">\n\t                    <i class="fas fa-trash"></i>\n\t                </button>\n\t                <button class="song-card-btn edit-btn" data-song-id="${song.id}" title="Edit">\n\t                    <i class="fas fa-pen"></i>\n\t                </button>\n\t            </div>\n\t        </div>\n\t    `;
+    const indicatorsHtml = this._songIndicatorsHtml(song);
+    songElement.innerHTML = `\n\t        <span class="song-name" data-song-id="${song.id}">\n\t            ${art ? `<span class="song-item-title">${this.escapeHtml(song.name)}</span>` : this.escapeHtml(song.name)}\n\t            ${song.author ? `<small class="song-author">by ${this.escapeHtml(song.author)}</small>` : ''}\n\t        </span>\n\t        <div class="song-item-right">\n\t            ${indicatorsHtml}\n\t            <div class="song-actions">\n\t                <button class="song-card-btn favorite-btn" data-song-id="${song.id}" title="${isFav ? 'Unfavourite' : 'Favourite'}">\n\t                    <i class="${isFav ? 'fas fa-star' : 'far fa-star'}"></i>\n\t                </button>\n\t                <button class="song-card-btn play-btn" data-song-id="${song.id}" title="Play">\n\t                    <i class="fas fa-play"></i>\n\t                </button>\n\t                <button class="song-card-btn playlist-add-btn" data-song-id="${song.id}" title="Add to playlist">\n\t                    <i class="fas fa-plus"></i>\n\t                </button>${this._songDownloadBtnHtml(song)}\n\t                <button class="song-card-btn delete-btn" data-song-id="${song.id}" title="Delete">\n\t                    <i class="fas fa-trash"></i>\n\t                </button>\n\t                <button class="song-card-btn edit-btn" data-song-id="${song.id}" title="Edit">\n\t                    <i class="fas fa-pen"></i>\n\t                </button>\n\t            </div>\n\t        </div>\n\t    `;
     if (art) {
       const img = document.createElement('img');
       img.className = 'song-item-art';
@@ -3064,6 +3056,29 @@ class AdvancedMusicPlayer {
       songElement.prepend(img);
     }
     return songElement;
+  }
+  _songIndicatorsHtml(song) {
+    const badges = (song.lyrics?.trim() ? '<span class="song-lyrics-indicator" title="Has lyrics"><i class="fas fa-closed-captioning"></i></span>' : '') + (song.localFileHandle ? '<span class="song-dl-indicator" title="Downloaded"><i class="fas fa-download"></i></span>' : '') + (song.favorite ? '<span class="song-fav-indicator" title="Favourited"><i class="fas fa-star"></i></span>' : '');
+    return badges && `<div class="song-status-indicators">${badges}</div>`;
+  }
+  _songDownloadBtnHtml(song) {
+    return song.videoId && !song.localFileHandle ? `<button class="song-card-btn download-btn" data-song-id="${song.id}" title="Download"><i class="fas fa-download"></i></button>` : '';
+  }
+  _syncSongRow(song) {
+    document.querySelectorAll(`.song-item .favorite-btn[data-song-id="${song.id}"]`).forEach(favoriteBtn => {
+      const actions = favoriteBtn.parentElement;
+      favoriteBtn.title = song.favorite ? 'Unfavourite' : 'Favourite';
+      favoriteBtn.firstElementChild.className = song.favorite ? 'fas fa-star' : 'far fa-star';
+      actions.parentElement.querySelector('.song-status-indicators')?.remove();
+      actions.insertAdjacentHTML('beforebegin', this._songIndicatorsHtml(song));
+      const downloadBtn = actions.querySelector('.download-btn');
+      const wanted = this._songDownloadBtnHtml(song);
+      if (!wanted) {
+        downloadBtn?.remove();
+      } else if (!downloadBtn) {
+        actions.querySelector('.playlist-add-btn').insertAdjacentHTML('afterend', wanted);
+      }
+    });
   }
   setupSongLibraryDelegation() {
     this.elements.songLibrary.addEventListener('click', e => {
@@ -3082,6 +3097,8 @@ class AdvancedMusicPlayer {
         this.openAddToPlaylistMenu(this.songLibrary.find(song => song.id === songIdNum), target);
       } else if (target.classList.contains('play-btn')) {
         this.playSong(songIdNum);
+      } else if (target.classList.contains('download-btn')) {
+        this.downloadSong(this.songLibrary.find(song => song.id === songIdNum));
       } else if (target.classList.contains('delete-btn')) {
         this.removeSong(songIdNum);
       } else if (target.classList.contains('edit-btn')) {
@@ -3713,32 +3730,7 @@ class AdvancedMusicPlayer {
     const song = this.songLibrary[songIndex];
     const newFavoriteStatus = !song.favorite;
     song.favorite = newFavoriteStatus;
-    const favoriteBtn = document.querySelector(`.favorite-btn[data-song-id="${songId}"]`);
-    if (favoriteBtn) {
-      const icon = favoriteBtn.querySelector('i');
-      icon.className = `${newFavoriteStatus ? 'fas fa-star' : 'far fa-star'}`;
-      favoriteBtn.title = newFavoriteStatus ? 'Unfavourite' : 'Favourite';
-    }
-    const songItem = favoriteBtn?.closest('.song-item');
-    if (songItem) {
-      const right = songItem.querySelector('.song-item-right');
-      let indicators = right?.querySelector('.song-status-indicators');
-      const isDl = !!this.songLibrary.find(s => s.id === songId)?.localFileHandle;
-      if (newFavoriteStatus || isDl) {
-        if (!indicators && right) {
-          indicators = document.createElement('div');
-          indicators.className = 'song-status-indicators';
-          right.insertBefore(indicators, right.querySelector('.song-actions'));
-        }
-        if (indicators) {
-          const dlHtml = isDl ? `<span class="song-dl-indicator" title="Downloaded"><i class="fas fa-download"></i></span>` : '';
-          const favHtml = newFavoriteStatus ? `<span class="song-fav-indicator" title="Favourited"><i class="fas fa-star"></i></span>` : '';
-          indicators.innerHTML = dlHtml + favHtml;
-        }
-      } else {
-        indicators?.remove();
-      }
-    }
+    this._syncSongRow(song);
     this.batchFavoriteUpdate(song, newFavoriteStatus);
   }
   syncFavoritesOnLoad() {
@@ -3777,24 +3769,7 @@ class AdvancedMusicPlayer {
       Promise.all([ this.saveSingleSong(song), this.updateFavoritesPlaylist(song, isFavorited) ]).catch(error => {
         console.error('Error updating favorite:', error);
         song.favorite = !isFavorited;
-        const favoriteBtn = document.querySelector(`.favorite-btn[data-song-id="${song.id}"]`);
-        if (favoriteBtn) {
-          favoriteBtn.querySelector('i').className = `${song.favorite ? 'fas fa-star' : 'far fa-star'}`;
-          favoriteBtn.title = song.favorite ? 'Unfavourite' : 'Favourite';
-        }
-        const songItem = favoriteBtn?.closest('.song-item');
-        if (songItem) {
-          const right = songItem.querySelector('.song-item-right');
-          let indicators = right?.querySelector('.song-status-indicators');
-          const isDl = !!song.localFileHandle;
-          if (!song.favorite && !isDl) {
-            indicators?.remove();
-          } else if (indicators) {
-            const dlHtml = isDl ? `<span class="song-dl-indicator" title="Downloaded"><i class="fas fa-download"></i></span>` : '';
-            const favHtml = song.favorite ? `<span class="song-fav-indicator" title="Favourited"><i class="fas fa-star"></i></span>` : '';
-            indicators.innerHTML = dlHtml + favHtml;
-          }
-        }
+        this._syncSongRow(song);
       });
     }, 300);
   }
@@ -4419,27 +4394,7 @@ class AdvancedMusicPlayer {
               authorEl?.remove();
             }
           }
-          const updatedSong = this.songLibrary.find(s => s.id === song.id);
-          const isDl = !!updatedSong?.localFileHandle;
-          const isFav = !!updatedSong?.favorite;
-          const hasLyrics = !!(updatedSong?.lyrics && updatedSong.lyrics.trim());
-          const right = songItem.querySelector('.song-item-right');
-          if (right) {
-            let indicators = right.querySelector('.song-status-indicators');
-            if (isFav || isDl || hasLyrics) {
-              if (!indicators) {
-                indicators = document.createElement('div');
-                indicators.className = 'song-status-indicators';
-                right.insertBefore(indicators, right.querySelector('.song-actions'));
-              }
-              const lyricsHtml = hasLyrics ? `<span class="song-lyrics-indicator" title="Has lyrics"><i class="fas fa-closed-captioning"></i></span>` : '';
-              const dlHtml = isDl ? `<span class="song-dl-indicator"     title="Downloaded"><i class="fas fa-download"></i></span>` : '';
-              const favHtml = isFav ? `<span class="song-fav-indicator"    title="Favourited"><i class="fas fa-star"></i></span>` : '';
-              indicators.innerHTML = lyricsHtml + dlHtml + favHtml;
-            } else {
-              indicators?.remove();
-            }
-          }
+          this._syncSongRow(this.songLibrary.find(s => s.id === song.id) || song);
           if (newVideoId !== song.videoId) {
             const favThumb = document.querySelector(`.fav-thumb[data-song-id="${song.id}"] img`);
             if (favThumb) {
@@ -4923,21 +4878,7 @@ class AdvancedMusicPlayer {
           toast.classList.add('drag-link-success');
         }
         item.classList.add('drag-audio-done');
-        let indicators = right?.querySelector('.song-status-indicators');
-        if (!indicators && right) {
-          indicators = document.createElement('div');
-          indicators.className = 'song-status-indicators';
-          right.insertBefore(indicators, right.querySelector('.song-actions'));
-        }
-        if (indicators) {
-          const updatedSong = this.songLibrary.find(s => s.id === songId);
-          const isFav = !!updatedSong?.favorite;
-          const hasLyrics = !!updatedSong?.lyrics?.trim();
-          const lyricsHtml = hasLyrics ? `<span class="song-lyrics-indicator" title="Has lyrics"><i class="fas fa-closed-captioning"></i></span>` : '';
-          const dlHtml = `<span class="song-dl-indicator" title="Downloaded"><i class="fas fa-download"></i></span>`;
-          const favHtml = isFav ? `<span class="song-fav-indicator" title="Favourited"><i class="fas fa-star"></i></span>` : '';
-          indicators.innerHTML = lyricsHtml + dlHtml + favHtml;
-        }
+        this._syncSongRow(song);
         setTimeout(() => {
           toast?.remove();
           item.classList.remove('drag-audio-done', 'drag-audio-linking');
@@ -6462,6 +6403,7 @@ class AdvancedMusicPlayer {
             this.songLibrary[idx].localFileHandle = null;
             this.songLibrary[idx].localFileName = null;
             this.saveSongLibrary();
+            this._syncSongRow(this.songLibrary[idx]);
           }
         }
       } else if (needsClick && !offlineOnly) {
@@ -20443,7 +20385,13 @@ class AdvancedMusicPlayer {
     const folderName = document.getElementById('dlFolderName');
     const folderPickBtn = document.getElementById('dlFolderPickBtn');
     const folderResetBtn = document.getElementById('dlFolderResetBtn');
+    const folderHint = document.getElementById('dlFolderHint');
+    const setup = document.getElementById('dlSetup');
     const canPickFolder = !!window.showDirectoryPicker;
+    let setupDismissed = false;
+    try {
+      setupDismissed = localStorage.getItem('dlSetupDismissed') === '1';
+    } catch (error) {}
     let chosen = {
       handle: null,
       browser: false
@@ -20451,11 +20399,14 @@ class AdvancedMusicPlayer {
     let saving = Promise.resolve();
     const targetFolder = () => !canPickFolder || chosen.browser ? null : chosen.handle || this.offlineFolder.handle;
     const renderFolder = () => {
-      folderRow.hidden = !canPickFolder;
       const folder = targetFolder();
+      const showSetup = canPickFolder && !folder && !setupDismissed && !this.songLibrary.some(song => song.localFileHandle);
+      setup.hidden = !showSetup;
+      folderRow.hidden = !canPickFolder || showSetup;
       folderName.textContent = folder ? folder.name : 'Browser downloads';
       folderName.title = folderName.textContent;
       folderResetBtn.hidden = !folder;
+      folderHint.hidden = !!folder;
     };
     const setFolder = next => {
       chosen = next;
@@ -20477,7 +20428,7 @@ class AdvancedMusicPlayer {
         renderFolder();
       }
     }).catch(error => console.warn('Could not load the download folder:', error));
-    folderPickBtn.addEventListener('click', async () => {
+    const pickFolder = async () => {
       try {
         const current = targetFolder();
         const handle = await window.showDirectoryPicker({
@@ -20496,6 +20447,15 @@ class AdvancedMusicPlayer {
           this.showNotification('Could not open that folder. Press the button again to choose it.', 'error');
         }
       }
+    };
+    folderPickBtn.addEventListener('click', pickFolder);
+    document.getElementById('dlSetupPickBtn').addEventListener('click', pickFolder);
+    document.getElementById('dlSetupDismissBtn').addEventListener('click', () => {
+      setupDismissed = true;
+      try {
+        localStorage.setItem('dlSetupDismissed', '1');
+      } catch (error) {}
+      renderFolder();
     });
     folderResetBtn.addEventListener('click', () => setFolder({
       handle: null,
@@ -20542,9 +20502,9 @@ class AdvancedMusicPlayer {
         song.localFileHandle = file;
         song.localFileName = file.name;
         await this.saveSingleSong(song);
+        this._syncSongRow(song);
       }
       if (songs.length) {
-        this.renderSongLibrary?.();
         this.renderOfflineFolder();
       }
     };
@@ -20829,6 +20789,14 @@ class AdvancedMusicPlayer {
     });
     closeBtn.addEventListener('click', close);
     document.getElementById('downloadButton').addEventListener('click', open);
+    this.downloadSong = async song => {
+      if (!song?.videoId) {
+        return;
+      }
+      open();
+      const folder = targetFolder();
+      addToQueue(song, !!folder && await folderWritable(folder));
+    };
     const addFromUrl = () => {
       const id = this.extractYouTubeId(urlInput.value.trim());
       if (!id) {
@@ -20859,8 +20827,15 @@ class AdvancedMusicPlayer {
         addFromUrl();
       }
     });
-    const addToQueue = song => {
-      if (!song.videoId || this.dlQueue.some(q => q.videoId === song.videoId)) {
+    const addToQueue = (song, autoSave = false) => {
+      if (!song.videoId) {
+        return;
+      }
+      const existing = this.dlQueue.find(q => q.videoId === song.videoId);
+      if (existing) {
+        if (autoSave && existing.status === 'done' && !existing.opened) {
+          downloadItems([ existing ]);
+        }
         return;
       }
       const item = {
@@ -20870,6 +20845,7 @@ class AdvancedMusicPlayer {
         status: 'idle',
         link: null,
         opened: false,
+        autoSave,
         before: !!downloadedTitle(song)
       };
       this.dlQueue.push(item);
@@ -20964,6 +20940,9 @@ class AdvancedMusicPlayer {
         item._quotaExceeded = true;
       }
       renderQueue();
+      if (item.status === 'done' && item.autoSave && targetFolder()) {
+        downloadItems([ item ]);
+      }
     };
     downloadAllBtn.addEventListener('click', () => {
       downloadItems(this.dlQueue.filter(item => item.status === 'done' && item.link && !item.opened));

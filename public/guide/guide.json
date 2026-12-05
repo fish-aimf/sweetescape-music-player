@@ -114,7 +114,7 @@
       "id": "song-row",
       "target": ".song-item",
       "title": "A song",
-      "body": "Click the name to play it. The star favourites it, the pencil edits it (name, artist, a better video, a local file, lyrics), and the bin deletes it. Small icons after the name mean it has lyrics, a local file, or a star.",
+      "body": "Click the name to play it. The star favourites it, the arrow downloads it, the pencil edits it (name, artist, a better video, a local file, lyrics), and the bin deletes it. Small icons after the name mean it has lyrics, a local file, or a star.",
       "tips": [
         "Right-click the play button to add it to the queue.",
         "Drop an audio file on it to play it from your disk."
@@ -288,6 +288,13 @@
       "target": ".playlist-add-btn, #npAddToPlaylistBtn",
       "title": "Add to playlist",
       "body": "Opens a menu of your playlists with a tick on the ones this song is already in. Click one to add or remove the song, or start a new playlist with it."
+    },
+    {
+      "id": "download-song",
+      "target": ".song-item .download-btn",
+      "title": "Download this song",
+      "body": "Adds the song to the Download dialog. With a folder chosen under Save to, the file is saved there and linked to the song, so it plays offline. Songs that already have a file don't show this button.",
+      "fallback": ".song-item"
     },
     {
       "id": "new-playlist",

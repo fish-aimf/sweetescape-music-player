@@ -1404,6 +1404,21 @@ Another Playlist{
             <button class="dl-add-url-btn ui-btn ui-btn--primary ui-btn--block" id="dlAddUrlBtn"><i class="fas fa-plus"></i> Add to queue</button>
           </div>
 
+          <section class="dl-setup" id="dlSetup" aria-labelledby="dlSetupTitle" hidden>
+            <h3 class="dl-setup-title" id="dlSetupTitle">Save downloads where they play offline</h3>
+            <ol class="dl-setup-steps">
+              <li><strong>Choose a folder</strong> for your music. Your browser asks once whether SweetEscape may save there.</li>
+              <li><strong>Download songs</strong> here, or with the download button on any song in your library. Each file is saved in the folder and linked to its song.</li>
+              <li><strong>Play without a connection.</strong> Linked songs play from the file, here and in SweetEscape Lite.</li>
+            </ol>
+            <p class="dl-setup-note">Songs you downloaded before can be moved into the same folder and paired in Settings, Offline playback.</p>
+            <div class="dl-setup-actions">
+              <button type="button" class="ui-btn ui-btn--primary ui-btn--sm" id="dlSetupPickBtn"><i class="fas fa-folder-open"></i> Choose folder</button>
+              <button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" id="dlSetupDismissBtn">Not now</button>
+              <a class="dl-setup-link" href="/tutorial#download" target="_blank" rel="noopener">How it works</a>
+            </div>
+          </section>
+
           <div class="dl-folder" id="dlFolderRow" hidden>
             <i class="fas fa-folder-open"></i>
             <div class="dl-folder-text">
@@ -1412,6 +1427,7 @@ Another Playlist{
             </div>
             <button type="button" class="ui-btn ui-btn--sm" id="dlFolderPickBtn">Choose folder</button>
             <button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" id="dlFolderResetBtn" title="Save through the browser instead">Use Downloads</button>
+            <p class="dl-folder-hint" id="dlFolderHint" hidden>Files saved through the browser are not linked to your songs. Choose a folder to have each download play offline straight away.</p>
           </div>
 
           <div class="dl-queue-section" id="dlQueueSection" style="display:none;">

@@ -1616,31 +1616,6 @@ button.settings-tile {
 
 .library-modification-tab-navigation::-webkit-scrollbar,
 .lyrics-navbar::-webkit-scrollbar,
-.dl-folder {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 10px;
-  margin: 12px 20px 0;
-}
-
-.dl-folder[hidden] {
-  display: none;
-}
-
-.dl-folder-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.dl-folder-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .dl-modes::-webkit-scrollbar {
   height: 0;
   width: 0;
@@ -1664,6 +1639,95 @@ button.settings-tile {
 .dl-queue-section {
   padding: 0 var(--ui-modal-pad-x) var(--ui-space-4);
   border-top: var(--ui-border);
+}
+
+.dl-folder {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--ui-space-2) var(--ui-space-3);
+  margin: var(--ui-space-3) var(--ui-modal-pad-x);
+}
+
+.dl-folder[hidden] {
+  display: none;
+}
+
+.dl-folder-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dl-folder-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dl-folder-hint,
+.dl-setup-note {
+  margin: 0;
+  font-size: var(--ui-font-xs);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.dl-folder-hint {
+  flex-basis: 100%;
+}
+
+.dl-setup {
+  flex-shrink: 0;
+  margin: var(--ui-space-3) var(--ui-modal-pad-x);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-sunken);
+}
+
+.dl-setup .dl-setup-title {
+  margin: 0 0 var(--ui-space-2);
+  font-size: var(--ui-font-md);
+  font-weight: var(--ui-weight-semibold);
+  color: var(--text-primary);
+}
+
+.dl-setup-steps {
+  display: grid;
+  gap: var(--ui-space-1);
+  margin: 0 0 var(--ui-space-2);
+  padding-left: 1.25em;
+  font-size: var(--ui-font-sm);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.dl-setup-steps strong {
+  font-weight: var(--ui-weight-semibold);
+  color: var(--text-primary);
+}
+
+.dl-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin-top: var(--ui-space-3);
+}
+
+.dl-setup-link {
+  margin-left: auto;
+  font-size: var(--ui-font-sm);
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.dl-setup-link:hover {
+  color: var(--text-primary);
 }
 
 .discord-modal-body,

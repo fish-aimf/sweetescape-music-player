@@ -3018,6 +3018,7 @@ body:has(#ytPlayer.fullscreen-video) {
 
 .song-actions .song-card-btn.play-btn:hover,
 .song-actions .song-card-btn.playlist-add-btn:hover,
+.song-actions .song-card-btn.download-btn:hover,
 .dl-queue-btn:hover,
 .dl-result-add:hover,
 .dl-qi-download:hover,
