@@ -30,6 +30,8 @@ let dataSaver = null;
 
 let refreshPromise = null;
 
+let replacedVersion = null;
+
 async function getActiveCacheName() {
   if (activeCacheName) return activeCacheName;
   const names = await caches.keys();
@@ -185,6 +187,8 @@ async function cacheApp() {
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
+    const previous = await getActiveCacheName();
+    replacedVersion = previous ? await getStoredVersion(previous) : null;
     let version = "initial";
     try {
       version = await fetchLiveVersion();
@@ -206,8 +210,34 @@ self.addEventListener("activate", event => {
       await deleteOldCaches(current);
     }
     await self.clients.claim();
+    const version = current ? await getStoredVersion(current) : null;
+    if (replacedVersion && version && version !== "initial" && replacedVersion !== version) {
+      const windows = await self.clients.matchAll({
+        type: "window"
+      });
+      windows.forEach(client => client.postMessage({
+        type: "SW_UPDATED",
+        version: version
+      }));
+    }
+    replacedVersion = null;
   })());
 });
+
+async function refreshApp() {
+  const version = await fetchLiveVersion();
+  const cacheName = await getActiveCacheName();
+  const stored = cacheName ? await getStoredVersion(cacheName) : null;
+  if (refreshPromise) {
+    await refreshPromise;
+  } else if (version !== stored) {
+    await refreshAllAssets(version);
+  }
+  const cache = await caches.open(await getActiveCacheName());
+  for (const url of [ "/", "/script.js", "/style.css", "/ui-system.css" ]) {
+    if (!await cache.match(url)) throw new Error(`missing ${url}`);
+  }
+}
 
 self.addEventListener("message", event => {
   const data = event.data || {};
@@ -217,6 +247,14 @@ self.addEventListener("message", event => {
       images: data.images === true,
       updates: data.updates === true
     }));
+  } else if (data.type === "REFRESH_APP") {
+    event.waitUntil(refreshApp().then(() => true, err => {
+      console.warn("[sw] refreshing the app failed", err);
+      return false;
+    }).then(ok => event.ports[0]?.postMessage({
+      type: "REFRESH_APP_DONE",
+      ok: ok
+    })));
   } else if (data.type === "CACHE_APP") {
     event.waitUntil(cacheApp().catch(err => console.warn("[sw] caching the app failed", err)).finally(() => event.ports[0]?.postMessage({
       type: "CACHE_APP_DONE"

@@ -866,6 +866,7 @@ class AdvancedMusicPlayer {
     this._setupSearchHistory();
     this._setupToolbarLayout();
     this._setupExplorerFit();
+    this._setupUpdateCheck();
     this.setupPlaylistSidebarModeListeners();
     this.watchToolbarWidths();
     this.initializeTheme();
@@ -1454,7 +1455,7 @@ class AdvancedMusicPlayer {
       });
     }
     window.addEventListener('beforeunload', e => {
-      if (this.isPlaying && this.confirmLeave) {
+      if (this.isPlaying && this.confirmLeave && !this._reloadingForUpdate) {
         e.preventDefault();
         e.returnValue = '';
       }
@@ -22941,6 +22942,111 @@ class AdvancedMusicPlayer {
       console.warn('Could not load version:', error);
     }
   }
+  _setupUpdateCheck() {
+    const uncontrolled = !navigator.serviceWorker?.controller;
+    let bootVersion = null;
+    let lastCheck = 0;
+    const check = async () => {
+      if (this._updateReady) {
+        this.showUpdatePrompt();
+        return;
+      }
+      lastCheck = Date.now();
+      try {
+        const response = await fetch('/current-version.txt', {
+          cache: 'no-store'
+        });
+        const version = response.ok ? (await response.text()).trim() : '';
+        if (!/^\d+\.\d+\.\d+$/.test(version) || !uncontrolled) {
+          return;
+        }
+        bootVersion ||= version;
+        if (version !== bootVersion) {
+          this.showUpdatePrompt();
+        }
+      } catch {}
+    };
+    if (pendingAppUpdate) {
+      this.showUpdatePrompt();
+    }
+    setTimeout(check, 5e3);
+    setInterval(() => document.hidden || check(), 30 * 60e3);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && Date.now() - lastCheck > 10 * 60e3) {
+        check();
+      }
+    });
+  }
+  showUpdatePrompt() {
+    this._updateReady = true;
+    if (this._updateToast?.isConnected) {
+      return;
+    }
+    const toast = UI.el('div', 'update-toast', `<i class="fas fa-rotate" aria-hidden="true"></i><span class="update-toast__text"><strong>New version available</strong><small>Refresh to get the latest SweetEscape.</small></span>`);
+    toast.setAttribute('role', 'status');
+    const later = UI.button('Later', {
+      variant: 'ghost',
+      size: 'sm',
+      onClick: () => toast.remove()
+    });
+    const refresh = UI.button('Refresh', {
+      variant: 'primary',
+      size: 'sm',
+      onClick: () => this._applyUpdate(refresh, later)
+    });
+    toast.append(later, refresh);
+    document.body.appendChild(toast);
+    this.addDismissLayer(toast, () => toast.remove());
+    this._updateToast = toast;
+  }
+  async _applyUpdate(refresh, later) {
+    refresh.disabled = later.disabled = true;
+    refresh.textContent = 'Updating…';
+    this._reloadingForUpdate = true;
+    const sw = navigator.serviceWorker;
+    let ready = false;
+    try {
+      const registration = await sw?.getRegistration();
+      if (registration) {
+        await registration.update().catch(() => {});
+        if (registration.installing || registration.waiting) {
+          await new Promise(resolve => {
+            sw.addEventListener('controllerchange', resolve, {
+              once: true
+            });
+            setTimeout(resolve, 10e3);
+          });
+        }
+      }
+      if (sw?.controller) {
+        ready = await new Promise(resolve => {
+          const channel = new MessageChannel();
+          const timer = setTimeout(() => resolve(false), 15e3);
+          channel.port1.onmessage = event => {
+            clearTimeout(timer);
+            resolve(event.data?.ok === true);
+          };
+          sw.controller.postMessage({
+            type: 'REFRESH_APP'
+          }, [ channel.port2 ]);
+        });
+      }
+      if (!ready) {
+        const registrations = await sw?.getRegistrations() || [];
+        await Promise.all(registrations.map(r => r.unregister()));
+        if (window.caches) {
+          const names = await caches.keys();
+          await Promise.all(names.filter(name => name.startsWith('se-cache-')).map(name => caches.delete(name)));
+        }
+        await Promise.all([ '/', '/script.js', '/style.css', '/ui-system.css', '/all.min.css', '/register-sw.js', '/current-version.txt' ].map(url => fetch(url, {
+          cache: 'reload'
+        }).catch(() => {})));
+      }
+    } catch (error) {
+      console.warn('Could not prepare the update, reloading anyway:', error);
+    }
+    location.reload();
+  }
   async loadAndShowChangelog() {
     try {
       if (!this.fullChangelog) {
@@ -23351,6 +23457,15 @@ function decodeTransferPayload(encoded) {
 }
 
 let musicPlayer;
+
+let pendingAppUpdate = false;
+
+navigator.serviceWorker?.addEventListener('message', event => {
+  if (event.data?.type === 'SW_UPDATED') {
+    pendingAppUpdate = true;
+    musicPlayer?.showUpdatePrompt();
+  }
+});
 
 function initializeMusicPlayer() {
   musicPlayer = new AdvancedMusicPlayer();

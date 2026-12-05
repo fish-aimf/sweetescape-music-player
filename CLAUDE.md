@@ -20,7 +20,7 @@ There is no bundler, no package.json, no test suite. Edit the file, reload the p
 | `api/` | Vercel serverless functions (`youtube`, `deezer`, `musixmatch`, `shazam`, `download`, `count`, `song/[videoId]`, `youtube-iframe-api`, `playlist-card`). `playlist-card` answers `/playlist/…` only for link-preview crawlers (a user-agent rewrite in `vercel.json`); people still get `index.html` |
 | `rpc/` | SweetEscape RPC, the Discord tray app (`sweetescape_rpc.pyw`) with hash-pinned requirements. Released as an exe by `.github/workflows/rpc-release.yml` on an `rpc-vX.Y.Z` tag; bump `VERSION` there and `DISCORD_APP_VERSION` in `script.js` together. Read `rpc/README.md` before changing what it accepts |
 | `public/llms.txt` | Plain-text summary of the site for AI assistants; keep it in step with `introduction.html` |
-| `vercel.json` | Rewrites + the immutable `Cache-Control` regex for hashed-forever assets |
+| `vercel.json` | Rewrites + `Cache-Control`. `script.js`, the CSS and the favicon keep fixed names, so they are sent `max-age=0, must-revalidate`; never mark them `immutable` or clients stay stale. New versions reach open tabs through `SW_UPDATED` and the Refresh prompt (`showUpdatePrompt`) |
 | `CODEMAP.md` | **Generated** index of every method, element alias and dialog — read this before searching `script.js` |
 | `ARCHITECTURE.md` | Class overview and the full UI design system reference |
 | `scripts/` | Dev tooling (below) + `update-billboard.js`, run by a GitHub Action |
