@@ -5673,6 +5673,85 @@ body.playlist-expanded-active .right-advertisement-banner {
 .undo-toast-btn:hover {
   background-color: var(--bg-primary);
 }
+.paste-card {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  width: min(600px, calc(100vw - 32px));
+  padding: 8px;
+  border: var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  box-shadow: var(--ui-shadow-lg);
+  opacity: 0;
+  transform: translate(-50%, -8px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+.paste-card--in {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.paste-card__thumb {
+  flex-shrink: 0;
+  width: 64px;
+  height: 36px;
+  border-radius: var(--ui-radius-sm);
+  object-fit: cover;
+  background: var(--bg-primary);
+}
+.paste-card__info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.paste-card__title,
+.paste-card__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.paste-card__title {
+  font-size: var(--ui-font-md);
+  font-weight: var(--ui-weight-semibold);
+}
+.paste-card__meta {
+  font-size: var(--ui-font-sm);
+  color: var(--text-secondary);
+}
+.paste-card__actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+@media (max-width: 600px) {
+  .paste-card {
+    flex-wrap: wrap;
+  }
+  .paste-card__info {
+    flex-basis: calc(100% - 64px - var(--ui-space-3));
+    padding-right: 32px;
+  }
+  .paste-card__actions {
+    width: 100%;
+  }
+  .paste-card__actions > .ui-btn {
+    flex: 1 1 0%;
+    min-width: 0;
+    padding-inline: 4px;
+  }
+  .paste-card__actions > .paste-card__close {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    flex: none;
+  }
+}
 @media (max-width: 720px) {
   .ple-columns {
     grid-template-columns: minmax(0, 1fr);

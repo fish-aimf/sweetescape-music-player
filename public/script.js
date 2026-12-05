@@ -1269,7 +1269,7 @@ class AdvancedMusicPlayer {
         element.addEventListener(event, handler);
       }
     });
-    document.addEventListener('paste', this.handleGlobalPlaylistPaste.bind(this));
+    document.addEventListener('paste', this.handleGlobalLinkPaste.bind(this));
     if (this.elements.librarySearch) {
       this.elements.librarySearch.addEventListener('input', handlers.librarySearchInput);
       this.elements.librarySearch.addEventListener('keydown', handlers.librarySearchKeydown);
@@ -17343,12 +17343,17 @@ class AdvancedMusicPlayer {
     }
     return source;
   }
-  handleGlobalPlaylistPaste(event) {
+  handleGlobalLinkPaste(event) {
     const text = event.clipboardData?.getData('text/plain')?.trim();
-    if (!text || text.length > 2048) {
+    if (!text || text.length > 2048 || !/youtu\.?be/i.test(text)) {
       return;
     }
     if (!this.extractYouTubePlaylistId(text)) {
+      const videoId = this.extractYouTubeId(text);
+      if (videoId && !event.target.closest?.('textarea, input, select, [contenteditable]:not([contenteditable="false"])')) {
+        event.preventDefault();
+        this.showPastedLinkCard(videoId);
+      }
       return;
     }
     const field = event.target.closest?.('textarea, [contenteditable]:not([contenteditable="false"]), input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="color"], [type="file"])');
@@ -17362,6 +17367,91 @@ class AdvancedMusicPlayer {
       this.renderLibraryView();
     }
     this.openYouTubePlaylistImport(text);
+  }
+  showPastedLinkCard(videoId) {
+    this._pasteCardClose?.();
+    const song = this.songLibrary.find(s => s.videoId === videoId);
+    const url = `https://www.youtube.com/watch?v=${videoId}`;
+    const info = {
+      videoId,
+      name: song?.name || '',
+      author: song?.author || ''
+    };
+    const card = UI.el('div', 'paste-card', '<img class="paste-card__thumb" alt="" decoding="async"><div class="paste-card__info"><div class="paste-card__title"></div><div class="paste-card__meta"></div></div><div class="paste-card__actions"></div>');
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-label', 'Pasted YouTube link');
+    const [ thumb, details, actions ] = card.children;
+    thumb.src = `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`;
+    const paint = () => {
+      details.firstChild.textContent = info.name || 'Loading…';
+      details.lastChild.textContent = [ info.author, song ? 'In your library' : 'YouTube link' ].filter(Boolean).join(' · ');
+    };
+    const asSong = () => song || {
+      ...info,
+      name: info.name || videoId
+    };
+    const controller = new AbortController();
+    let closed = false;
+    const onOutside = e => {
+      if (!card.contains(e.target)) {
+        close();
+      }
+    };
+    const close = () => {
+      if (closed) {
+        return;
+      }
+      closed = true;
+      controller.abort();
+      document.removeEventListener('pointerdown', onOutside, true);
+      if (this._pasteCardClose === close) {
+        this._pasteCardClose = null;
+      }
+      card.classList.remove('paste-card--in');
+      setTimeout(() => card.remove(), 200);
+    };
+    const action = (label, icon, run) => UI.button(label, {
+      variant: 'ghost',
+      size: 'sm',
+      icon,
+      onClick: () => {
+        close();
+        run();
+      }
+    });
+    actions.append(...[ action('Play', 'fa-play', () => song ? this.playSong(song.id) : this.samplePlayTemporarySong(url)), action('Queue', 'fa-list-ol', () => this.addToQueue(asSong())), song ? null : action('Add', 'fa-plus', () => this.autofillFromUrl(url)), action('Download', 'fa-download', () => this.downloadSong(asSong())) ].filter(Boolean));
+    const dismiss = UI.button('', {
+      variant: 'ghost',
+      size: 'sm',
+      icon: 'fa-xmark',
+      className: 'paste-card__close',
+      onClick: close
+    });
+    dismiss.setAttribute('aria-label', 'Dismiss');
+    actions.appendChild(dismiss);
+    paint();
+    if (!song) {
+      fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`, {
+        signal: controller.signal
+      }).then(r => r.ok ? r.json() : Promise.reject(new Error(`oEmbed answered ${r.status}`))).then(data => {
+        info.name = this.decodeHtmlEntities(data.title || '');
+        info.author = this.stripYouTubeTopicSuffix(this.decodeHtmlEntities(data.author_name || ''));
+        paint();
+      }).catch(error => {
+        if (error.name !== 'AbortError') {
+          info.name = 'YouTube video';
+          paint();
+        }
+      });
+    }
+    this._pasteCardClose = close;
+    document.body.appendChild(card);
+    this.addDismissLayer(card, close);
+    document.addEventListener('pointerdown', onOutside, true);
+    requestAnimationFrame(() => card.classList.add('paste-card--in'));
+    actions.firstChild.focus({
+      preventScroll: true
+    });
   }
   _importPlaylistFromSongUrl() {
     const url = this.elements.songUrlInput.value.trim();
