@@ -140,7 +140,7 @@ body {
   align-items: center;
   justify-content: center;
   height: 19px;
-  width: 19px;
+  min-width: 19px;
   flex-shrink: 0;
   position: relative;
   overflow: visible;
@@ -149,7 +149,6 @@ body {
   font-size: 19px;
   line-height: 1;
   text-align: center;
-  width: 1em;
   display: block;
   flex-shrink: 0;
 }
@@ -1171,6 +1170,9 @@ body[data-playlist-panel="left"] .watermark {
 .timer-display {
   margin-left: 5px;
   font-size: 12px;
+}
+.timer-display:empty {
+  display: none;
 }
 .specific-time-section {
   margin: 15px 0;
