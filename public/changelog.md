@@ -896,3 +896,4 @@ The playlists row scrolls with the mouse wheel like Favourites does. Searching Y
 Paste a YouTube video link anywhere on the page, with no text box selected, and a card offers to play it, add it to the queue, add it to your library or download it. v85.6.0
 On Android, once SweetEscape is installed, Share in the YouTube app lists SweetEscape and opens the download page with that video or playlist ready to download. v85.7.0
 Download a whole playlist at once: the playlist editor has a Download button that sends every song not saved yet to the Download dialog. Songs convert two at a time and start the moment a slot frees up. v85.8.0
+Recent searches: click the empty library search box to see your last eight searches and pick one with the mouse or the arrow keys. Turn it off from the list itself or in Settings under Privacy, which also deletes them. v85.9.0

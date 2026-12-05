@@ -652,6 +652,10 @@ class AdvancedMusicPlayer {
     this.batterySaver = this.getBatterySaverDefaults();
     this.dataSaver = this.getDataSaverDefaults();
     this.confirmLeave = true;
+    this.searchHistory = {
+      enabled: true,
+      terms: []
+    };
     this.offlineFolder = {
       handle: null,
       auto: true,
@@ -785,7 +789,7 @@ class AdvancedMusicPlayer {
   async _initialize() {
     try {
       await this.initDatabase();
-      await Promise.all([ this.loadSongLibrary(), this.loadPlaylists(), this.loadSettings(), this.loadRecentlyPlayed(), this.loadDiscoverMoreSettingsOnStartup(), this.loadKeybinds(), this.loadBatterySaver(), this.loadDataSaver(), this.loadOfflineFolder(), this.loadLeaveGuard(), this.loadDiscordSettings(), this.loadLibrarySortValue(), this.loadLibraryReverseValue(), this.loadVisualizerValue() ]);
+      await Promise.all([ this.loadSongLibrary(), this.loadPlaylists(), this.loadSettings(), this.loadRecentlyPlayed(), this.loadDiscoverMoreSettingsOnStartup(), this.loadKeybinds(), this.loadBatterySaver(), this.loadDataSaver(), this.loadOfflineFolder(), this.loadLeaveGuard(), this.loadSearchHistory(), this.loadDiscordSettings(), this.loadLibrarySortValue(), this.loadLibraryReverseValue(), this.loadVisualizerValue() ]);
       await this.repairEncodedStoredText();
       const shouldShowWelcome = this.songLibrary.length === 0;
       this.initializeElements();
@@ -824,6 +828,7 @@ class AdvancedMusicPlayer {
     this.setupYouTubePlayer();
     this.loadQueue();
     this.setupEventListeners();
+    this._setupSearchHistory();
     this.setupPlaylistSidebarModeListeners();
     this.watchToolbarWidths();
     this.initializeTheme();
@@ -944,6 +949,7 @@ class AdvancedMusicPlayer {
       songLibrary: document.getElementById('songLibrary'),
       librarySearch: document.getElementById('librarySearch'),
       librarySearchProgress: document.getElementById('librarySearchProgress'),
+      searchHistoryToggle: document.getElementById('searchHistoryToggle'),
       toggleControlBarBtn: document.getElementById('toggleControlBarBtn'),
       additionalDetails: document.getElementById('additionalDetails'),
       playlistContainer: document.getElementById('playlistContainer'),
@@ -1194,53 +1200,9 @@ class AdvancedMusicPlayer {
       saveCustomTheme: this.handleSaveCustomTheme.bind(this),
       adsToggle: this.handleAdsToggle.bind(this),
       toggleTopicKeyword: this.toggleTopicKeyword.bind(this),
-      librarySearchKeydown: async e => {
+      librarySearchKeydown: e => {
         if (e.key === 'Enter') {
-          this.replaceTargetSongId = null;
-          const searchTerm = this.elements.librarySearch.value.trim();
-          if (this.extractYouTubePlaylistId(searchTerm)) {
-            this._openPlaylistFromLibrarySearch(searchTerm);
-            return;
-          }
-          const videoId = this.extractYouTubeId(searchTerm);
-          if (videoId && this.elements.youtubeSearchSuggestion.style.display !== 'none') {
-            this.autofillFromUrl(searchTerm);
-            return;
-          }
-          const visibleSongs = this.elements.songLibrary.querySelectorAll('.song-item');
-          if (visibleSongs.length > 0) {
-            this.playFirstVisibleSong();
-          } else if (searchTerm && this._youtubeSearchTerm !== searchTerm) {
-            this._youtubeSearchTerm = searchTerm;
-            const hint = this.elements.songLibrary.querySelector('.empty-library-message small');
-            if (hint) {
-              hint.textContent = 'Searching YouTube…';
-            }
-            try {
-              const {items: items, nextPageToken: nextPageToken} = await this.searchYouTubeForLibraryMatches(searchTerm);
-              if (this.elements.librarySearch.value.trim() !== searchTerm) {
-                return;
-              }
-              if (items.length > 0) {
-                this.renderYouTubeLibrarySearchResults(items, searchTerm, nextPageToken);
-              } else {
-                if (hint?.isConnected) {
-                  hint.textContent = 'Nothing on YouTube either';
-                }
-                this.showYouTubeSearchSuggestion(searchTerm);
-              }
-            } catch (error) {
-              console.error('YouTube search failed:', error);
-              if (hint?.isConnected) {
-                hint.textContent = 'YouTube search failed. Press Enter to try again';
-              }
-              this.showYouTubeSearchSuggestion(searchTerm);
-            } finally {
-              if (this._youtubeSearchTerm === searchTerm) {
-                this._youtubeSearchTerm = null;
-              }
-            }
-          }
+          this.submitLibrarySearch();
         }
       },
       songUrlKeydown: e => {
@@ -17389,6 +17351,194 @@ class AdvancedMusicPlayer {
       this.renderLibraryView();
     }
     this.openYouTubePlaylistImport(text);
+  }
+  async submitLibrarySearch() {
+    this.replaceTargetSongId = null;
+    const searchTerm = this.elements.librarySearch.value.trim();
+    if (this.extractYouTubePlaylistId(searchTerm)) {
+      this._openPlaylistFromLibrarySearch(searchTerm);
+      return;
+    }
+    const videoId = this.extractYouTubeId(searchTerm);
+    if (videoId && this.elements.youtubeSearchSuggestion.style.display !== 'none') {
+      this.autofillFromUrl(searchTerm);
+      return;
+    }
+    if (!videoId) {
+      this.rememberSearch(searchTerm);
+    }
+    const visibleSongs = this.elements.songLibrary.querySelectorAll('.song-item');
+    if (visibleSongs.length > 0) {
+      this.playFirstVisibleSong();
+    } else if (searchTerm && this._youtubeSearchTerm !== searchTerm) {
+      this._youtubeSearchTerm = searchTerm;
+      const hint = this.elements.songLibrary.querySelector('.empty-library-message small');
+      if (hint) {
+        hint.textContent = 'Searching YouTube…';
+      }
+      try {
+        const {items: items, nextPageToken: nextPageToken} = await this.searchYouTubeForLibraryMatches(searchTerm);
+        if (this.elements.librarySearch.value.trim() !== searchTerm) {
+          return;
+        }
+        if (items.length > 0) {
+          this.renderYouTubeLibrarySearchResults(items, searchTerm, nextPageToken);
+        } else {
+          if (hint?.isConnected) {
+            hint.textContent = 'Nothing on YouTube either';
+          }
+          this.showYouTubeSearchSuggestion(searchTerm);
+        }
+      } catch (error) {
+        console.error('YouTube search failed:', error);
+        if (hint?.isConnected) {
+          hint.textContent = 'YouTube search failed. Press Enter to try again';
+        }
+        this.showYouTubeSearchSuggestion(searchTerm);
+      } finally {
+        if (this._youtubeSearchTerm === searchTerm) {
+          this._youtubeSearchTerm = null;
+        }
+      }
+    }
+  }
+  async loadSearchHistory() {
+    const saved = await this.getSetting('searchHistory');
+    if (saved && typeof saved === 'object') {
+      this.searchHistory = {
+        enabled: saved.enabled !== false,
+        terms: Array.isArray(saved.terms) ? saved.terms.filter(term => typeof term === 'string' && term).slice(0, 8) : []
+      };
+    }
+  }
+  _saveSearchHistory() {
+    return this.saveSetting('searchHistory', {
+      enabled: this.searchHistory.enabled,
+      terms: [ ...this.searchHistory.terms ]
+    }).catch(error => console.warn('Could not save recent searches:', error));
+  }
+  rememberSearch(term) {
+    const text = term.trim().slice(0, 100);
+    if (!this.searchHistory.enabled || !text) {
+      return;
+    }
+    const key = text.toLowerCase();
+    this.searchHistory.terms = [ text, ...this.searchHistory.terms.filter(t => t.toLowerCase() !== key) ].slice(0, 8);
+    this._saveSearchHistory();
+  }
+  setSearchHistoryEnabled(enabled) {
+    this.searchHistory = {
+      enabled,
+      terms: enabled ? this.searchHistory.terms : []
+    };
+    if (this.elements.searchHistoryToggle) {
+      this.elements.searchHistoryToggle.checked = enabled;
+    }
+    this._saveSearchHistory();
+  }
+  _setupSearchHistory() {
+    const input = this.elements.librarySearch;
+    const toggle = this.elements.searchHistoryToggle;
+    if (toggle) {
+      toggle.checked = this.searchHistory.enabled;
+      toggle.addEventListener('change', () => this.setSearchHistoryEnabled(toggle.checked));
+    }
+    const wrap = input?.parentElement;
+    if (!wrap) {
+      return;
+    }
+    const list = UI.el('div', 'search-history');
+    list.id = 'librarySearchHistory';
+    list.hidden = true;
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', 'Recent searches');
+    input.setAttribute('aria-controls', list.id);
+    input.setAttribute('aria-expanded', 'false');
+    wrap.appendChild(list);
+    let active = -1;
+    const setActive = index => {
+      const rows = list.querySelectorAll('.search-history__item');
+      active = rows.length ? (index + rows.length) % rows.length : -1;
+      rows.forEach((row, i) => {
+        row.classList.toggle('is-active', i === active);
+        row.setAttribute('aria-selected', String(i === active));
+      });
+      if (active >= 0) {
+        input.setAttribute('aria-activedescendant', rows[active].id);
+      } else {
+        input.removeAttribute('aria-activedescendant');
+      }
+    };
+    const close = () => {
+      if (list.hidden) {
+        return;
+      }
+      list.hidden = true;
+      active = -1;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+    };
+    const open = () => {
+      const { enabled, terms } = this.searchHistory;
+      if (!enabled || !terms.length || input.value || document.activeElement !== input) {
+        close();
+        return;
+      }
+      list.innerHTML = '<div class="search-history__head"><span class="search-history__label">Recent searches</span><button type="button" class="search-history__action" data-act="clear">Clear</button><button type="button" class="search-history__action" data-act="off" title="Stop saving searches. Turn it back on in Settings, under Privacy">Turn off</button></div>' + terms.map((term, i) => `<div class="search-history__item" role="option" aria-selected="false" id="searchHistory${i}" data-index="${i}"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i><span class="search-history__term">${this.escapeHtml(term)}</span><button type="button" class="search-history__remove" data-act="remove" tabindex="-1" aria-label="Remove ${this.escapeHtml(term)}"><i class="fas fa-xmark"></i></button></div>`).join('');
+      active = -1;
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      input.removeAttribute('aria-activedescendant');
+    };
+    const pick = term => {
+      close();
+      input.value = term;
+      this.replaceTargetSongId = null;
+      this.filterLibrarySongs();
+      if (!this.elements.songLibrary.querySelector('.song-item')) {
+        this.submitLibrarySearch();
+      }
+    };
+    list.addEventListener('pointerdown', e => e.preventDefault());
+    list.addEventListener('click', e => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      const row = e.target.closest('.search-history__item');
+      if (act === 'clear') {
+        this.searchHistory.terms = [];
+        this._saveSearchHistory();
+        close();
+      } else if (act === 'off') {
+        this.setSearchHistoryEnabled(false);
+        close();
+        this.showNotification('Recent searches are off and cleared. Turn them back on in Settings, under Privacy.');
+      } else if (act === 'remove' && row) {
+        this.searchHistory.terms.splice(Number(row.dataset.index), 1);
+        this._saveSearchHistory();
+        open();
+      } else if (row) {
+        pick(this.searchHistory.terms[Number(row.dataset.index)]);
+      }
+    });
+    input.addEventListener('focus', open);
+    input.addEventListener('blur', close);
+    input.addEventListener('input', () => input.value ? close() : open());
+    wrap.addEventListener('keydown', e => {
+      if (list.hidden || e.target !== input) {
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActive(e.key === 'ArrowDown' ? active + 1 : active < 0 ? -1 : active - 1);
+      } else if (e.key === 'Enter' && active >= 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        pick(this.searchHistory.terms[active]);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+      }
+    }, true);
   }
   showPastedLinkCard(videoId) {
     this._pasteCardClose?.();
