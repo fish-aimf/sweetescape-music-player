@@ -8340,17 +8340,14 @@ class AdvancedMusicPlayer {
     });
   }
   toggleAdditionalDetails() {
-    const additionalDetails = document.getElementById('additionalDetails');
+    const additionalDetails = this.elements.additionalDetails;
     if (!additionalDetails) {
       return;
     }
-    if (additionalDetails.style.display === 'none') {
-      additionalDetails.style.display = 'flex';
-      this.isAdditionalDetailsHidden = false;
+    this.isAdditionalDetailsHidden = !this.isAdditionalDetailsHidden;
+    additionalDetails.classList.toggle('is-hidden', this.isAdditionalDetailsHidden);
+    if (!this.isAdditionalDetailsHidden) {
       this.renderAdditionalDetails();
-    } else {
-      additionalDetails.style.display = 'none';
-      this.isAdditionalDetailsHidden = true;
     }
   }
   getRandomItems(array, count) {

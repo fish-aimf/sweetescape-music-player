@@ -3067,6 +3067,14 @@ body:has(#ytPlayer.fullscreen-video) {
     display: none;
   }
 }
+#additionalDetails.is-hidden {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .main-container:has(#library.active) > #additionalDetails {
+    display: none;
+  }
+}
 .song-actions {
   display: flex;
   gap: 6px;
