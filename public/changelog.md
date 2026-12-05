@@ -913,3 +913,4 @@ Music Explorer keeps a fixed height that fits the window and shows as many items
 The Identify Song icon is now the actual Shazam logo. v85.16.1
 Top bar buttons are sized to their icons, so wide icons like Discord and Battery no longer crowd their neighbours and the gaps are even in any order. v85.16.2
 Disguise is hidden from the top bar until you show it in Settings, Toolbar, and Discord has a plain Show or Hide choice instead of showing only while it is on. v85.17.0
+Show all in From your library hides the Favourites and Playlists bars so the full list gets the whole height, and Show less brings them back. v85.17.1

@@ -4793,6 +4793,9 @@ body.playlist-expanded-active .right-advertisement-banner {
   min-height: 0;
   animation: 0.22s fadeInUp;
 }
+.compact-library-view:has(> .discovery-card.expanded) > :is(.favorites-card, .playlists-shelf) {
+  display: none;
+}
 .discovery-song-item,
 .fav-thumb {
   animation: 0.2s backwards fadeInUp;
