@@ -912,3 +912,4 @@ Music Explorer has a Recently Added section with the newest songs in your librar
 Music Explorer keeps a fixed height that fits the window and shows as many items as fit, trimming its fullest sections first, so Now Playing no longer pushes it down the page. It now starts with 4 recently listened items and 2 recent playlists. v85.16.0
 The Identify Song icon is now the actual Shazam logo. v85.16.1
 Top bar buttons are sized to their icons, so wide icons like Discord and Battery no longer crowd their neighbours and the gaps are even in any order. v85.16.2
+Disguise is hidden from the top bar until you show it in Settings, Toolbar, and Discord has a plain Show or Hide choice instead of showing only while it is on. v85.17.0

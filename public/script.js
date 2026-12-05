@@ -555,7 +555,8 @@ class AdvancedMusicPlayer {
     section: 'theme'
   }, {
     id: 'disguiseButton',
-    name: 'Disguise'
+    name: 'Disguise',
+    initial: 'hide'
   }, {
     id: 'statsButton',
     name: 'Listening Statistics',
@@ -572,9 +573,7 @@ class AdvancedMusicPlayer {
   }, {
     id: 'discordButton',
     name: 'Discord',
-    when: 'discordEnabled',
-    whenTitle: 'Only while Discord Rich Presence is on',
-    offHint: 'Hidden: Discord is off'
+    follows: 'discordEnabled'
   }, {
     id: 'shazamButton',
     name: 'Identify Song'
@@ -17642,7 +17641,7 @@ class AdvancedMusicPlayer {
     const items = AdvancedMusicPlayer.TOOLBAR_ITEMS;
     return {
       order: items.map(item => item.id),
-      visibility: Object.fromEntries(items.map(item => [ item.id, item.when ? 'auto' : 'show' ]))
+      visibility: Object.fromEntries(items.map(item => [ item.id, item.when || item.follows ? 'auto' : item.initial || 'show' ]))
     };
   }
   async loadToolbarLayout() {
@@ -17654,7 +17653,7 @@ class AdvancedMusicPlayer {
       layout.order = [ ...new Set([ ...order, ...layout.order ]) ];
       Object.entries(saved.visibility || {}).forEach(([ id, mode ]) => {
         const item = items.get(id);
-        if (item && (mode === 'show' || mode === 'hide' || mode === 'auto' && item.when)) {
+        if (item && (mode === 'show' || mode === 'hide' || mode === 'auto' && (item.when || item.follows))) {
           layout.visibility[id] = mode;
         }
       });
@@ -17710,6 +17709,11 @@ class AdvancedMusicPlayer {
     }).join('');
   }
   _setupToolbarLayout() {
+    const settled = AdvancedMusicPlayer.TOOLBAR_ITEMS.filter(item => item.follows && this.toolbarLayout.visibility[item.id] === 'auto');
+    settled.forEach(item => this.toolbarLayout.visibility[item.id] = this[item.follows] ? 'show' : 'hide');
+    if (settled.length) {
+      this._saveToolbarLayout();
+    }
     this.applyToolbarLayout();
     const list = this.elements.toolbarLayoutList;
     if (!list) {
