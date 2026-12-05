@@ -930,8 +930,99 @@ body[data-playlist-panel="left"] .watermark {
   right: auto;
   margin: 0;
 }
-#shazamButton {
-  margin-left: 4px;
+.theme-toggle > .is-tool-hidden {
+  display: none;
+}
+.tb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin: 10px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.tb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 4px;
+  border: var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--bg-secondary);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.tb-row.is-dragging {
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--ui-shadow-lg);
+  transition: box-shadow 0.15s ease;
+}
+.tb-grip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  cursor: grab;
+  touch-action: none;
+}
+.tb-row.is-dragging .tb-grip {
+  cursor: grabbing;
+}
+.tb-grip:hover,
+.tb-grip:focus-visible {
+  color: var(--text-primary);
+  background: var(--bg-primary);
+}
+.tb-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  color: var(--text-primary);
+  font-size: 16px;
+}
+.tb-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.tb-name {
+  overflow: hidden;
+  font-weight: var(--ui-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tb-hint {
+  color: var(--text-secondary);
+  font-size: var(--ui-font-xs);
+}
+.tb-modes {
+  flex: 0 0 210px;
+}
+.tb-modes .ui-tab {
+  min-height: 28px;
+  padding: 0.2rem 0.65rem;
+}
+@media (max-width: 560px) {
+  .tb-row {
+    flex-wrap: wrap;
+  }
+  .tb-modes {
+    flex-basis: 100%;
+    order: 5;
+  }
 }
 
 #timerDisplay {

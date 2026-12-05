@@ -745,6 +745,7 @@ Another Playlist{
                   <button type="button" class="settings-tile" data-tab="theme"><i class="fas fa-palette"></i><span class="settings-tile__name">Theme</span><span class="settings-tile__hint">Light, dark or your own colours</span></button>
                   <button type="button" class="settings-tile" data-tab="surface"><i class="fas fa-image"></i><span class="settings-tile__name">Background &amp; glass</span><span class="settings-tile__hint">Glass panels, album art and your own image</span></button>
                   <button type="button" class="settings-tile" data-tab="visualizer"><i class="fas fa-wave-square"></i><span class="settings-tile__name">Visualizer</span><span class="settings-tile__hint">On or off, design, size and colour</span></button>
+                  <button type="button" class="settings-tile" data-tab="layout"><i class="fas fa-table-columns"></i><span class="settings-tile__name">Toolbar</span><span class="settings-tile__hint">Which buttons show, and their order</span></button>
                   <button type="button" class="settings-tile" data-tab="library"><i class="fas fa-list"></i><span class="settings-tile__name">Library</span><span class="settings-tile__hint">The order your songs are listed in</span></button>
                   <button type="button" class="settings-tile" data-tab="offline"><i class="fas fa-folder-open"></i><span class="settings-tile__name">Offline playback</span><span class="settings-tile__hint">Link a folder of audio files to your songs</span></button>
                   <button type="button" class="settings-tile" data-tab="recommendation"><i class="fas fa-compass"></i><span class="settings-tile__name">Music Explorer</span><span class="settings-tile__hint">Which sections show, and how many songs</span></button>
@@ -1000,6 +1001,14 @@ Another Playlist{
                            <span class="appearance-value" id="visualizerColorValue">#4A9EFF</span>
                         </div>
                         <p class="setting-description">Primary follows your theme colour. Auto picks a colour from the album art or background and adjusts its brightness so the visualizer always stands out from what is behind it.</p>
+                     </div>
+                  </div>
+                  <div class="tab-panel" id="layoutPanel">
+                     <div class="setting-group">
+                        <label>Top Bar Buttons:</label>
+                        <p class="setting-description">Drag to reorder. Hidden buttons keep their keyboard shortcuts.</p>
+                        <ol class="tb-list" id="toolbarLayoutList"></ol>
+                        <button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" id="toolbarLayoutReset"><i class="fas fa-rotate-left"></i> Reset</button>
                      </div>
                   </div>
                   <div class="tab-panel" id="libraryPanel">

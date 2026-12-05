@@ -903,3 +903,4 @@ Playlist links from Share Link now show a proper preview when pasted into Discor
 The Favourites and Playlists rows fade at an edge when there is more to scroll to, and show arrow buttons on hover that scroll them a page at a time. v85.11.0
 The Listening Statistics dialog has an icon in its title, like the other dialogs. v85.11.1
 Identify Song uses a Shazam-style icon on its toolbar button and in its dialog title, in place of the generic search and wave icons. v85.11.2
+New Toolbar section in Settings: hide or show each top bar button, drag them into any order, and open any of them from there. Discord and Listening Statistics can show only while they are on, which is the new default. v85.12.0

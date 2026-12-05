@@ -549,6 +549,39 @@ class AdvancedMusicPlayer {
   static MODIFIER_KEY = /^(Shift|Control|Alt|Meta|OS)(Left|Right)?$/;
   static NON_TEXT_INPUTS = new Set([ 'range', 'checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'color' ]);
   static BACKUP_STORES = [ 'settings', 'userSettings', 'recentlyPlayed', 'listeningStats' ];
+  static TOOLBAR_ITEMS = [ {
+    id: 'themeToggle',
+    name: 'Theme',
+    section: 'theme'
+  }, {
+    id: 'disguiseButton',
+    name: 'Disguise'
+  }, {
+    id: 'statsButton',
+    name: 'Listening Statistics',
+    when: 'listeningStatsEnabled',
+    whenTitle: 'Only while listening statistics are on',
+    offHint: 'Hidden: statistics are off'
+  }, {
+    id: 'timerButton',
+    name: 'App Timer'
+  }, {
+    id: 'batteryButton',
+    name: 'Battery Saver',
+    section: 'battery'
+  }, {
+    id: 'discordButton',
+    name: 'Discord',
+    when: 'discordEnabled',
+    whenTitle: 'Only while Discord Rich Presence is on',
+    offHint: 'Hidden: Discord is off'
+  }, {
+    id: 'shazamButton',
+    name: 'Identify Song'
+  }, {
+    id: 'downloadButton',
+    name: 'Download'
+  } ];
   static BACKUP_LOCAL_KEYS = [ 'controlBarVisible', 'controlsLayout', 'disguiseCustomUrl', 'downloadHistory', 'faviconDisguise', 'lyricsStageMode', 'mixLabSeeds', 'musicPlayer_lastPosition', 'musicPlayer_listeningTime', 'musicPlayer_speed', 'musicPlayer_volume', 'playlistSidebarMode', 'playlistSidebarSides' ];
   static MIX_LAB_MAX_SEEDS = 5;
   static MIX_LAB_PAGE_SIZE = 24;
@@ -656,6 +689,7 @@ class AdvancedMusicPlayer {
       enabled: true,
       terms: []
     };
+    this.toolbarLayout = this._defaultToolbarLayout();
     this.offlineFolder = {
       handle: null,
       auto: true,
@@ -789,7 +823,7 @@ class AdvancedMusicPlayer {
   async _initialize() {
     try {
       await this.initDatabase();
-      await Promise.all([ this.loadSongLibrary(), this.loadPlaylists(), this.loadSettings(), this.loadRecentlyPlayed(), this.loadDiscoverMoreSettingsOnStartup(), this.loadKeybinds(), this.loadBatterySaver(), this.loadDataSaver(), this.loadOfflineFolder(), this.loadLeaveGuard(), this.loadSearchHistory(), this.loadDiscordSettings(), this.loadLibrarySortValue(), this.loadLibraryReverseValue(), this.loadVisualizerValue() ]);
+      await Promise.all([ this.loadSongLibrary(), this.loadPlaylists(), this.loadSettings(), this.loadRecentlyPlayed(), this.loadDiscoverMoreSettingsOnStartup(), this.loadKeybinds(), this.loadBatterySaver(), this.loadDataSaver(), this.loadOfflineFolder(), this.loadLeaveGuard(), this.loadSearchHistory(), this.loadToolbarLayout(), this.loadDiscordSettings(), this.loadLibrarySortValue(), this.loadLibraryReverseValue(), this.loadVisualizerValue() ]);
       await this.repairEncodedStoredText();
       const shouldShowWelcome = this.songLibrary.length === 0;
       this.initializeElements();
@@ -829,6 +863,7 @@ class AdvancedMusicPlayer {
     this.loadQueue();
     this.setupEventListeners();
     this._setupSearchHistory();
+    this._setupToolbarLayout();
     this.setupPlaylistSidebarModeListeners();
     this.watchToolbarWidths();
     this.initializeTheme();
@@ -950,6 +985,8 @@ class AdvancedMusicPlayer {
       librarySearch: document.getElementById('librarySearch'),
       librarySearchProgress: document.getElementById('librarySearchProgress'),
       searchHistoryToggle: document.getElementById('searchHistoryToggle'),
+      toolbar: document.querySelector('.app-container > .theme-toggle'),
+      toolbarLayoutList: document.getElementById('toolbarLayoutList'),
       toggleControlBarBtn: document.getElementById('toggleControlBarBtn'),
       additionalDetails: document.getElementById('additionalDetails'),
       playlistContainer: document.getElementById('playlistContainer'),
@@ -12343,6 +12380,9 @@ class AdvancedMusicPlayer {
     if (name === 'keybinds') {
       this.renderKeybindsPanel();
     }
+    if (name === 'layout') {
+      this.renderToolbarLayoutPanel();
+    }
     if (name === 'feedback') {
       const iframe = document.querySelector('#feedbackPanel iframe');
       if (iframe && !iframe.src) {
@@ -17431,6 +17471,189 @@ class AdvancedMusicPlayer {
       }
     }
   }
+  _defaultToolbarLayout() {
+    const items = AdvancedMusicPlayer.TOOLBAR_ITEMS;
+    return {
+      order: items.map(item => item.id),
+      visibility: Object.fromEntries(items.map(item => [ item.id, item.when ? 'auto' : 'show' ]))
+    };
+  }
+  async loadToolbarLayout() {
+    const saved = await this.getSetting('toolbarLayout');
+    const layout = this._defaultToolbarLayout();
+    if (saved && typeof saved === 'object') {
+      const items = new Map(AdvancedMusicPlayer.TOOLBAR_ITEMS.map(item => [ item.id, item ]));
+      const order = Array.isArray(saved.order) ? saved.order.filter(id => items.has(id)) : [];
+      layout.order = [ ...new Set([ ...order, ...layout.order ]) ];
+      Object.entries(saved.visibility || {}).forEach(([ id, mode ]) => {
+        const item = items.get(id);
+        if (item && (mode === 'show' || mode === 'hide' || mode === 'auto' && item.when)) {
+          layout.visibility[id] = mode;
+        }
+      });
+    }
+    this.toolbarLayout = layout;
+  }
+  _saveToolbarLayout() {
+    return this.saveSetting('toolbarLayout', {
+      order: [ ...this.toolbarLayout.order ],
+      visibility: {
+        ...this.toolbarLayout.visibility
+      }
+    }).catch(error => console.warn('Could not save the toolbar layout:', error));
+  }
+  _toolbarItemShown(item) {
+    const mode = this.toolbarLayout.visibility[item.id];
+    return mode === 'auto' ? Boolean(this[item.when]) : mode !== 'hide';
+  }
+  applyToolbarLayout() {
+    const bar = this.elements?.toolbar;
+    if (!bar) {
+      return;
+    }
+    const items = new Map(AdvancedMusicPlayer.TOOLBAR_ITEMS.map(item => [ item.id, item ]));
+    const order = this.toolbarLayout.order;
+    let next = bar.querySelector('#settingsButton');
+    for (let i = order.length - 1; i >= 0; i--) {
+      const button = document.getElementById(order[i]);
+      if (!button) {
+        continue;
+      }
+      if (button.nextElementSibling !== next) {
+        bar.insertBefore(button, next);
+      }
+      button.classList.toggle('is-tool-hidden', !this._toolbarItemShown(items.get(order[i])));
+      next = button;
+    }
+  }
+  renderToolbarLayoutPanel() {
+    const list = this.elements.toolbarLayoutList;
+    if (!list) {
+      return;
+    }
+    const items = new Map(AdvancedMusicPlayer.TOOLBAR_ITEMS.map(item => [ item.id, item ]));
+    list.innerHTML = this.toolbarLayout.order.map(id => {
+      const item = items.get(id);
+      const mode = this.toolbarLayout.visibility[id];
+      const modes = item.when ? [ [ 'show', 'Show' ], [ 'auto', 'When on' ], [ 'hide', 'Hide' ] ] : [ [ 'show', 'Show' ], [ 'hide', 'Hide' ] ];
+      const icon = document.getElementById(id)?.querySelector('i')?.outerHTML || '';
+      const hint = mode === 'auto' && !this[item.when] ? `<span class="tb-hint">${item.offHint}</span>` : '';
+      const tabs = modes.map(([ value, label ]) => `<button type="button" class="ui-tab${value === mode ? ' active' : ''}" role="radio" aria-checked="${value === mode}" data-mode="${value}"${value === 'auto' ? ` title="${item.whenTitle}"` : ''}>${label}</button>`).join('');
+      return `<li class="tb-row" data-id="${id}"><button type="button" class="tb-grip" aria-label="Move ${item.name}" title="Drag, or press the arrow keys"><i class="fas fa-grip-vertical"></i></button><span class="tb-icon" aria-hidden="true">${icon}</span><span class="tb-text"><span class="tb-name">${item.name}</span>${hint}</span><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm tb-open">Open</button><div class="ui-tabs tb-modes" role="radiogroup" aria-label="${item.name} button">${tabs}</div></li>`;
+    }).join('');
+  }
+  _setupToolbarLayout() {
+    this.applyToolbarLayout();
+    const list = this.elements.toolbarLayoutList;
+    if (!list) {
+      return;
+    }
+    list.addEventListener('click', e => {
+      const row = e.target.closest('.tb-row');
+      if (!row) {
+        return;
+      }
+      const modeBtn = e.target.closest('[data-mode]');
+      if (modeBtn) {
+        this.toolbarLayout.visibility[row.dataset.id] = modeBtn.dataset.mode;
+        this._commitToolbarLayout(row.dataset.id, `[data-mode="${modeBtn.dataset.mode}"]`);
+      } else if (e.target.closest('.tb-open')) {
+        this._openToolbarItem(row.dataset.id);
+      }
+    });
+    list.addEventListener('keydown', e => {
+      const grip = e.target.closest('.tb-grip');
+      if (!grip || e.key !== 'ArrowUp' && e.key !== 'ArrowDown') {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      const from = this.toolbarLayout.order.indexOf(grip.closest('.tb-row').dataset.id);
+      this._moveToolbarItem(from, from + (e.key === 'ArrowUp' ? -1 : 1));
+    });
+    list.addEventListener('pointerdown', e => this._dragToolbarRow(e));
+    document.getElementById('toolbarLayoutReset')?.addEventListener('click', () => {
+      this.toolbarLayout = this._defaultToolbarLayout();
+      this._commitToolbarLayout();
+    });
+  }
+  _commitToolbarLayout(focusId, focusSelector = '.tb-grip') {
+    this._saveToolbarLayout();
+    this.applyToolbarLayout();
+    this.renderToolbarLayoutPanel();
+    if (focusId) {
+      this.elements.toolbarLayoutList.querySelector(`.tb-row[data-id="${focusId}"] ${focusSelector}`)?.focus({
+        preventScroll: true
+      });
+    }
+  }
+  _moveToolbarItem(from, to) {
+    const order = this.toolbarLayout.order;
+    if (from < 0 || to < 0 || to >= order.length || to === from) {
+      return;
+    }
+    const [ id ] = order.splice(from, 1);
+    order.splice(to, 0, id);
+    this._commitToolbarLayout(id);
+  }
+  _openToolbarItem(id) {
+    const item = AdvancedMusicPlayer.TOOLBAR_ITEMS.find(entry => entry.id === id);
+    if (item?.section) {
+      this.showSettingsSection(item.section);
+      return;
+    }
+    this.handleCloseSettings();
+    document.getElementById(id)?.click();
+  }
+  _dragToolbarRow(e) {
+    const grip = e.target.closest('.tb-grip');
+    if (!grip || e.button !== 0) {
+      return;
+    }
+    const rows = [ ...this.elements.toolbarLayoutList.children ];
+    const row = grip.closest('.tb-row');
+    const from = rows.indexOf(row);
+    const centers = rows.map(el => {
+      const box = el.getBoundingClientRect();
+      return box.top + box.height / 2;
+    });
+    const pitch = rows.length > 1 ? centers[1] - centers[0] : 0;
+    const startY = e.clientY;
+    let to = from;
+    e.preventDefault();
+    grip.setPointerCapture(e.pointerId);
+    row.classList.add('is-dragging');
+    const move = ev => {
+      const dy = ev.clientY - startY;
+      row.style.transform = `translateY(${dy}px)`;
+      const center = centers[from] + dy;
+      const next = centers.reduce((n, c, i) => n + (i !== from && c < center ? 1 : 0), 0);
+      if (next === to) {
+        return;
+      }
+      to = next;
+      rows.forEach((el, i) => {
+        if (i === from) {
+          return;
+        }
+        const shift = from < to && i > from && i <= to ? -pitch : from > to && i >= to && i < from ? pitch : 0;
+        el.style.transform = shift ? `translateY(${shift}px)` : '';
+      });
+    };
+    const end = () => {
+      grip.removeEventListener('pointermove', move);
+      grip.removeEventListener('pointerup', end);
+      grip.removeEventListener('pointercancel', end);
+      row.classList.remove('is-dragging');
+      rows.forEach(el => el.style.transform = '');
+      if (to !== from) {
+        this._moveToolbarItem(from, to);
+      }
+    };
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', end);
+    grip.addEventListener('pointercancel', end);
+  }
   async loadSearchHistory() {
     const saved = await this.getSetting('searchHistory');
     if (saved && typeof saved === 'object') {
@@ -20037,6 +20260,7 @@ class AdvancedMusicPlayer {
     } catch (error) {}
   }
   async saveDiscordSettings() {
+    this.applyToolbarLayout();
     try {
       const tx = this.db.transaction([ 'settings' ], 'readwrite');
       tx.objectStore('settings').put({
@@ -21716,6 +21940,7 @@ class AdvancedMusicPlayer {
     }
   }
   async saveListeningStatsSetting() {
+    this.applyToolbarLayout();
     if (!this.db || !this.db.objectStoreNames.contains('settings')) {
       return;
     }
