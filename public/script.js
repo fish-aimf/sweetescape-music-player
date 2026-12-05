@@ -666,6 +666,7 @@ class AdvancedMusicPlayer {
     this.suggestedSongsDisplayLimit = 2;
     this.yourPicksDisplayLimit = 2;
     this.recentlyPlayedPlaylistsDisplayLimit = 1;
+    this.recentlyAddedDisplayLimit = 0;
     this.longPressTimer = null;
     this.isLongPressing = false;
     this.appTimer = null;
@@ -1712,6 +1713,7 @@ class AdvancedMusicPlayer {
   }
   saveSongLibrary(singleSong = null) {
     this._artistIndexCache = null;
+    this._queueRecentlyAddedRefresh();
     return new Promise((resolve, reject) => {
       if (!this.db) {
         reject(new Error('Database not initialized'));
@@ -1744,6 +1746,7 @@ class AdvancedMusicPlayer {
   }
   saveSingleSong(song) {
     this._artistIndexCache = null;
+    this._queueRecentlyAddedRefresh();
     return new Promise((resolve, reject) => {
       if (!this.db) {
         reject(new Error('Database not initialized'));
@@ -2254,7 +2257,7 @@ class AdvancedMusicPlayer {
       }
       const transaction = this.db.transaction([ 'settings' ], 'readonly');
       const store = transaction.objectStore('settings');
-      const settingKeys = [ 'recentlyPlayedLimit', 'recentlyPlayedDisplayLimit', 'suggestedSongsDisplayLimit', 'yourPicksDisplayLimit', 'recentlyPlayedPlaylistsDisplayLimit', 'sectionOrder' ];
+      const settingKeys = [ 'recentlyPlayedLimit', 'recentlyPlayedDisplayLimit', 'suggestedSongsDisplayLimit', 'yourPicksDisplayLimit', 'recentlyPlayedPlaylistsDisplayLimit', 'recentlyAddedDisplayLimit', 'sectionOrder' ];
       const requests = settingKeys.map(key => {
         const request = store.get(key);
         return new Promise(resolve => {
@@ -2292,8 +2295,12 @@ class AdvancedMusicPlayer {
           this.recentlyPlayedPlaylistsDisplayLimit = result.value ?? 1;
           break;
 
+         case 'recentlyAddedDisplayLimit':
+          this.recentlyAddedDisplayLimit = result.value ?? 0;
+          break;
+
          case 'sectionOrder':
-          this.sectionOrder = result.value || defaultOrder;
+          this.sectionOrder = Array.isArray(result.value) ? [ ...result.value.filter(key => defaultOrder.includes(key)), ...defaultOrder.filter(key => !result.value.includes(key)) ] : defaultOrder;
           break;
         }
       });
@@ -2303,6 +2310,7 @@ class AdvancedMusicPlayer {
     }
   }
   setDefaultDiscoverMoreValuesOnStartup() {
+    this.recentlyAddedDisplayLimit = 0;
     this.recentlyPlayedLimit = this.recentlyPlayedLimit || 20;
     this.recentlyPlayedDisplayLimit = 4;
     this.suggestedSongsDisplayLimit = 0;
@@ -2311,6 +2319,7 @@ class AdvancedMusicPlayer {
     this.sectionOrder = this._getDefaultSectionOrder().map(s => s.key);
   }
   setDefaultDiscoverMoreValues() {
+    this.recentlyAddedDisplayLimit = 0;
     this.recentlyPlayedLimit = this.recentlyPlayedLimit || 20;
     this.recentlyPlayedDisplayLimit = 4;
     this.suggestedSongsDisplayLimit = 0;
@@ -2349,11 +2358,8 @@ class AdvancedMusicPlayer {
       }
       const oldRecentlyPlayedLimit = this.recentlyPlayedLimit;
       this.recentlyPlayedLimit = recentlyPlayedStorageLimit;
-      this.recentlyPlayedDisplayLimit = newLimits['recentlyPlayedDisplayLimit'];
-      this.suggestedSongsDisplayLimit = newLimits['suggestedSongsDisplayLimit'];
-      this.yourPicksDisplayLimit = newLimits['yourPicksDisplayLimit'];
-      this.recentlyPlayedPlaylistsDisplayLimit = newLimits['recentlyPlayedPlaylistsDisplayLimit'];
-      await Promise.all([ this.saveSetting('recentlyPlayedLimit', recentlyPlayedStorageLimit), this.saveSetting('recentlyPlayedDisplayLimit', this.recentlyPlayedDisplayLimit), this.saveSetting('suggestedSongsDisplayLimit', this.suggestedSongsDisplayLimit), this.saveSetting('yourPicksDisplayLimit', this.yourPicksDisplayLimit), this.saveSetting('recentlyPlayedPlaylistsDisplayLimit', this.recentlyPlayedPlaylistsDisplayLimit), this.saveSetting('sectionOrder', this.sectionOrder) ]);
+      Object.assign(this, newLimits);
+      await Promise.all([ this.saveSetting('recentlyPlayedLimit', recentlyPlayedStorageLimit), ...Object.entries(newLimits).map(([key, value]) => this.saveSetting(key, value)), this.saveSetting('sectionOrder', this.sectionOrder) ]);
       if (oldRecentlyPlayedLimit !== recentlyPlayedStorageLimit && this.recentlyPlayedSongs.length > recentlyPlayedStorageLimit) {
         this.recentlyPlayedSongs = this.recentlyPlayedSongs.slice(0, recentlyPlayedStorageLimit);
         if (this.db) {
@@ -2379,6 +2385,12 @@ class AdvancedMusicPlayer {
       limitKey: 'recentlyPlayedDisplayLimit',
       max: 10,
       suffix: 'items'
+    }, {
+      key: 'recentlyAdded',
+      label: 'Recently Added',
+      limitKey: 'recentlyAddedDisplayLimit',
+      max: 10,
+      suffix: 'songs'
     }, {
       key: 'suggested',
       label: 'Suggested',
@@ -8099,6 +8111,14 @@ class AdvancedMusicPlayer {
           break;
         }
 
+       case 'recentlyAdded':
+        {
+          const songs = this._newestSongs(this.recentlyAddedDisplayLimit);
+          this._recentlyAddedKey = songs.map(song => song.id).join();
+          this.createDetailsSection('Recently Added', songs, 'song');
+          break;
+        }
+
        case 'suggested':
         {
           const limit = this.suggestedSongsDisplayLimit;
@@ -8137,6 +8157,55 @@ class AdvancedMusicPlayer {
         }
       }
     });
+  }
+  _newestSongs(limit) {
+    const top = [];
+    if (!(limit > 0)) {
+      return top;
+    }
+    for (const song of this.songLibrary) {
+      if (top.length === limit && !(song.id > top[limit - 1].id)) {
+        continue;
+      }
+      let i = Math.min(top.length, limit - 1);
+      while (i > 0 && top[i - 1].id < song.id) {
+        top[i] = top[i - 1];
+        i--;
+      }
+      top[i] = song;
+    }
+    return top;
+  }
+  _queueRecentlyAddedRefresh() {
+    if (this.recentlyAddedDisplayLimit > 0 && !this._recentlyAddedTimer) {
+      this._recentlyAddedTimer = setTimeout(() => {
+        this._recentlyAddedTimer = 0;
+        this._refreshRecentlyAdded();
+      }, 300);
+    }
+  }
+  _refreshRecentlyAdded() {
+    const box = this.elements.additionalDetails;
+    if (!box || this.isAdditionalDetailsHidden) {
+      return;
+    }
+    const songs = this._newestSongs(this.recentlyAddedDisplayLimit);
+    const key = songs.map(song => song.id).join();
+    if (key === this._recentlyAddedKey) {
+      return;
+    }
+    const old = box.querySelector('[data-section-title="Recently Added"]');
+    if (!old && !songs.length) {
+      this._recentlyAddedKey = key;
+      return;
+    }
+    if (!old || !songs.length) {
+      this.renderAdditionalDetails();
+      return;
+    }
+    this._recentlyAddedKey = key;
+    this.createDetailsSection('Recently Added', songs, 'song');
+    old.replaceWith(box.lastElementChild);
   }
   getCombinedRecentlyPlayed() {
     const combined = [];

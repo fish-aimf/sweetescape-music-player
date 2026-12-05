@@ -908,3 +908,4 @@ Download buttons in the library save straight to your Save to folder with a noti
 Privacy & stats says plainly that your library, statistics and searches stay in your browser and are never sent to a server, and the Statistics dialog is marked as visible only to you. v85.13.1
 Shorter setting descriptions across Appearance, Visualizer, Offline, Data saver and App, so each one says what it does in a line. v85.13.2
 On narrower windows the Music Explorer steps aside while the Library tab is open, giving the song list the full width. v85.14.0
+Music Explorer has a Recently Added section with the newest songs in your library. Turn it on in Settings, Recommendation. v85.15.0
