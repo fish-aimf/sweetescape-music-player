@@ -892,7 +892,9 @@ When a library filter leaves nothing to show, a hint now asks you to check your 
 SweetEscape RPC 2.2.1 updates the image library inside the desktop app to fix known security advisories; if you use the app, please download the new version. v85.2.3
 Downloads can now be saved straight into a folder you choose: set Save to in the Download dialog (Chrome or Edge on a computer). It starts as your linked music folder if you have one, and each saved song is linked to its file at once so it plays offline with nothing to move. v85.3.0
 Songs in your library have a download button next to Add to playlist, and the Download dialog shows first-time users how to save downloads where they play offline. Favouriting a song no longer hides its lyrics mark. v85.4.0
-The playlists row scrolls with the mouse wheel like Favourites does. Searching YouTube from the library shows a progress bar under the search box, and pressing Enter twice no longer sends the search twice. The download page takes YouTube links as well as searches: paste a video, Shorts, YouTube Music or playlist link and it loads straight away. v85.5.0
+The Playlists row on the Library tab scrolls sideways with the mouse wheel, the same as Favourites. v85.5.0
+Searching YouTube from the library search box shows a progress bar under the box while results load, and pressing Enter again during a search no longer sends it twice. v85.5.0
+The download page takes YouTube links as well as searches: paste a video, Short, YouTube Music track or playlist link and it loads straight away. v85.5.0
 Paste a YouTube video link anywhere on the page, with no text box selected, and a card offers to play it, add it to the queue, add it to your library or download it. v85.6.0
 On Android, once SweetEscape is installed, Share in the YouTube app lists SweetEscape and opens the download page with that video or playlist ready to download. v85.7.0
 Download a whole playlist at once: the playlist editor has a Download button that sends every song not saved yet to the Download dialog. Songs convert two at a time and start the moment a slot frees up. v85.8.0
