@@ -1,6 +1,17 @@
 {
   "rewrites": [
     {
+      "source": "/playlist/:code",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|facebookexternalhit|WhatsApp|Embedly|Iframely|SkypeUriPreview|vkShare|Pinterest|Mastodon).*"
+        }
+      ],
+      "destination": "/api/playlist-card?code=:code"
+    },
+    {
       "source": "/karaoke/:hash",
       "destination": "/karaoke.html"
     },
