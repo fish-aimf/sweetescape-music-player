@@ -1616,6 +1616,31 @@ button.settings-tile {
 
 .library-modification-tab-navigation::-webkit-scrollbar,
 .lyrics-navbar::-webkit-scrollbar,
+.dl-folder {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 20px 0;
+}
+
+.dl-folder[hidden] {
+  display: none;
+}
+
+.dl-folder-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dl-folder-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .dl-modes::-webkit-scrollbar {
   height: 0;
   width: 0;

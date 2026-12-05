@@ -20439,6 +20439,152 @@ class AdvancedMusicPlayer {
     const queueList = document.getElementById('dlQueueList');
     const downloadAllBtn = document.getElementById('dlDownloadAllBtn');
     const downloadAllLabel = document.getElementById('dlDownloadAllLabel');
+    const folderRow = document.getElementById('dlFolderRow');
+    const folderName = document.getElementById('dlFolderName');
+    const folderPickBtn = document.getElementById('dlFolderPickBtn');
+    const folderResetBtn = document.getElementById('dlFolderResetBtn');
+    const canPickFolder = !!window.showDirectoryPicker;
+    let chosen = {
+      handle: null,
+      browser: false
+    };
+    let saving = Promise.resolve();
+    const targetFolder = () => !canPickFolder || chosen.browser ? null : chosen.handle || this.offlineFolder.handle;
+    const renderFolder = () => {
+      folderRow.hidden = !canPickFolder;
+      const folder = targetFolder();
+      folderName.textContent = folder ? folder.name : 'Browser downloads';
+      folderName.title = folderName.textContent;
+      folderResetBtn.hidden = !folder;
+    };
+    const setFolder = next => {
+      chosen = next;
+      if (next.handle && !this.offlineFolder.handle) {
+        this.offlineFolder.handle = next.handle;
+        this.saveOfflineFolder();
+        this.renderOfflineFolder();
+        this.showNotification(`${next.handle.name} is now also your music folder, so songs saved there play offline.`, 'success');
+      }
+      renderFolder();
+      this.saveSetting('downloadFolder', next).catch(error => console.warn('Could not save the download folder:', error));
+    };
+    this.getSetting('downloadFolder').then(saved => {
+      if (saved) {
+        chosen = {
+          handle: typeof saved.handle?.getFileHandle === 'function' ? saved.handle : null,
+          browser: saved.browser === true
+        };
+        renderFolder();
+      }
+    }).catch(error => console.warn('Could not load the download folder:', error));
+    folderPickBtn.addEventListener('click', async () => {
+      try {
+        const current = targetFolder();
+        const handle = await window.showDirectoryPicker({
+          id: 'sweetescape-music',
+          mode: 'readwrite',
+          ...current ? {
+            startIn: current
+          } : {}
+        });
+        setFolder({
+          handle,
+          browser: false
+        });
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          this.showNotification('Could not open that folder. Press the button again to choose it.', 'error');
+        }
+      }
+    });
+    folderResetBtn.addEventListener('click', () => setFolder({
+      handle: null,
+      browser: true
+    }));
+    const folderWritable = async folder => {
+      try {
+        const access = {
+          mode: 'readwrite'
+        };
+        return await folder.queryPermission(access) === 'granted' || await folder.requestPermission(access) === 'granted';
+      } catch (error) {
+        return false;
+      }
+    };
+    const fileNameFor = item => {
+      const base = String(item.title || item.name || '').replace(/[\\/:*?"<>|~]|\p{C}/gu, ' ').replace(/\s+/g, ' ').replace(/^[. ]+/, '').slice(0, 150).trim();
+      return `${base || 'Song'} [${item.videoId}].mp3`;
+    };
+    const writeFile = async (folder, item) => {
+      const response = await fetch(item.link);
+      if (!response.ok || /text|json/.test(response.headers.get('content-type') || '')) {
+        throw new Error(`The file server answered ${response.status}`);
+      }
+      const name = fileNameFor(item);
+      const existed = await folder.getFileHandle(name).then(() => true, () => false);
+      const file = await folder.getFileHandle(name, {
+        create: true
+      });
+      try {
+        await response.body.pipeTo(await file.createWritable());
+      } catch (error) {
+        if (!existed) {
+          await folder.removeEntry(name).catch(() => {});
+        }
+        throw error;
+      }
+      return file;
+    };
+    const linkSaved = async (item, file) => {
+      const songs = this.songLibrary.filter(song => song.videoId === item.videoId && !song.localFileHandle);
+      item.linked = songs.length > 0 || this.songLibrary.some(song => song.videoId === item.videoId && song.localFileName === file.name);
+      for (const song of songs) {
+        song.localFileHandle = file;
+        song.localFileName = file.name;
+        await this.saveSingleSong(song);
+      }
+      if (songs.length) {
+        this.renderSongLibrary?.();
+        this.renderOfflineFolder();
+      }
+    };
+    const saveToFolder = async (folder, item) => {
+      if (!this.dlQueue.includes(item)) {
+        return;
+      }
+      try {
+        const file = await writeFile(folder, item);
+        item.opened = true;
+        item.saveFailed = false;
+        history.set(item.videoId, Date.now());
+        saveHistory();
+        await linkSaved(item, file).catch(error => console.warn('Could not link the saved file:', error));
+      } catch (error) {
+        console.warn('Could not save the download:', error);
+        item.saveFailed = true;
+        this.showNotification(`Could not save “${item.name}” to ${folder.name}. Try again or choose another folder.`, 'error');
+      }
+      item.saving = false;
+      renderQueue();
+    };
+    const downloadItems = async items => {
+      const folder = targetFolder();
+      if (!folder) {
+        items.forEach(startDownload);
+        saveHistory();
+        renderQueue();
+        return;
+      }
+      if (!await folderWritable(folder)) {
+        this.showNotification(`SweetEscape is not allowed to save into ${folder.name}. Allow it when the browser asks, or choose another folder.`, 'error');
+        return;
+      }
+      items.filter(item => !item.saving).forEach(item => {
+        item.saving = true;
+        saving = saving.then(() => saveToFolder(folder, item));
+      });
+      renderQueue();
+    };
     const track = document.createElement('div');
     const rowsEl = document.createElement('div');
     track.appendChild(rowsEl);
@@ -20665,6 +20811,7 @@ class AdvancedMusicPlayer {
     const open = () => {
       overlay.style.display = 'flex';
       index = null;
+      renderFolder();
       refreshCurrentPanel();
       setMode(this.currentSong ? 'current' : 'search');
     };
@@ -20734,8 +20881,8 @@ class AdvancedMusicPlayer {
       history.set(item.videoId, Date.now());
       window.open(item.link, '_blank');
     };
-    const statusHtml = item => item.status === 'idle' ? 'Waiting…' : item.status === 'converting' ? '<span class="dl-spinner"></span> Converting…' : item.status === 'done' && item.opened ? 'Downloaded' : item.status === 'done' ? 'Ready' : item._quotaExceeded ? 'API limit reached' : 'Failed — tap retry';
-    const actionHtml = item => item.status === 'done' && !item.opened ? '<button class="dl-qi-download" title="Download"><i class="fas fa-download"></i></button>' : item.status === 'error' ? '<button class="dl-qi-download" title="Retry"><i class="fas fa-redo"></i></button>' : '';
+    const statusHtml = item => item.saving ? '<span class="dl-spinner"></span> Saving…' : item.saveFailed ? 'Could not save — try again' : item.status === 'idle' ? 'Waiting…' : item.status === 'converting' ? '<span class="dl-spinner"></span> Converting…' : item.status === 'done' && item.linked ? 'Saved · plays offline' : item.status === 'done' && item.opened ? 'Downloaded' : item.status === 'done' ? 'Ready' : item._quotaExceeded ? 'API limit reached' : 'Failed — tap retry';
+    const actionHtml = item => item.status === 'done' && !item.opened && !item.saving ? '<button class="dl-qi-download" title="Download"><i class="fas fa-download"></i></button>' : item.status === 'error' ? '<button class="dl-qi-download" title="Retry"><i class="fas fa-redo"></i></button>' : '';
     const renderQueue = () => {
       queued = new Set(this.dlQueue.map(q => q.videoId));
       if (overlay.style.display !== 'none') {
@@ -20749,8 +20896,10 @@ class AdvancedMusicPlayer {
       }
       queueSection.style.display = '';
       const totalDone = this.dlQueue.filter(q => q.status === 'done').length;
-      const notOpened = this.dlQueue.filter(q => q.status === 'done' && !q.opened).length;
-      if (this.dlQueue.some(q => q.opened)) {
+      const notOpened = this.dlQueue.filter(q => q.status === 'done' && !q.opened && !q.saving).length;
+      if (this.dlQueue.some(q => q.saving)) {
+        downloadAllLabel.textContent = notOpened > 0 ? `Download rest (${notOpened})` : 'Saving…';
+      } else if (this.dlQueue.some(q => q.opened)) {
         downloadAllLabel.textContent = notOpened > 0 ? `Download rest (${notOpened})` : 'All downloaded';
       } else {
         downloadAllLabel.textContent = `Download all (${totalDone}/${this.dlQueue.length})`;
@@ -20769,9 +20918,7 @@ class AdvancedMusicPlayer {
         this.dlQueue.splice(+el.dataset.idx, 1);
         renderQueue();
       } else if (item.status === 'done' && item.link) {
-        startDownload(item);
-        saveHistory();
-        renderQueue();
+        downloadItems([ item ]);
       } else if (item.status === 'error') {
         item.status = 'idle';
         renderQueue();
@@ -20795,6 +20942,7 @@ class AdvancedMusicPlayer {
         if (data.status === 'ok' && data.link) {
           item.status = 'done';
           item.link = data.link;
+          item.title = data.title ? this.decodeHtmlEntities(data.title) : '';
           if (data.title && item.name === item.videoId) {
             item.name = this.decodeHtmlEntities(data.title);
           }
@@ -20818,9 +20966,7 @@ class AdvancedMusicPlayer {
       renderQueue();
     };
     downloadAllBtn.addEventListener('click', () => {
-      this.dlQueue.filter(item => item.status === 'done' && item.link && !item.opened).forEach(startDownload);
-      saveHistory();
-      renderQueue();
+      downloadItems(this.dlQueue.filter(item => item.status === 'done' && item.link && !item.opened));
     });
   }
   initShazamModal() {

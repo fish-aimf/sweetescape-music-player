@@ -1404,6 +1404,16 @@ Another Playlist{
             <button class="dl-add-url-btn ui-btn ui-btn--primary ui-btn--block" id="dlAddUrlBtn"><i class="fas fa-plus"></i> Add to queue</button>
           </div>
 
+          <div class="dl-folder" id="dlFolderRow" hidden>
+            <i class="fas fa-folder-open"></i>
+            <div class="dl-folder-text">
+              <span class="ui-section-label">Save to</span>
+              <span class="dl-folder-name" id="dlFolderName"></span>
+            </div>
+            <button type="button" class="ui-btn ui-btn--sm" id="dlFolderPickBtn">Choose folder</button>
+            <button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" id="dlFolderResetBtn" title="Save through the browser instead">Use Downloads</button>
+          </div>
+
           <div class="dl-queue-section" id="dlQueueSection" style="display:none;">
             <div class="dl-queue-header">
               <span class="dl-queue-label ui-section-label">Queue</span>

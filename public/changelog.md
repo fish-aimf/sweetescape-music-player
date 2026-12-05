@@ -890,3 +890,4 @@ New actions for mute, faster, slower, loop the playlist, autoplay, shuffle the q
 The shortcuts page has search, per-action restore, asks before moving a key that is in use, and holding a key no longer flips toggles over and over. Esc also clears notifications straight away. Your existing keys carry over unchanged v85.2.1
 When a library filter leaves nothing to show, a hint now asks you to check your filter settings. v85.2.2
 SweetEscape RPC 2.2.1 updates the image library inside the desktop app to fix known security advisories; if you use the app, please download the new version. v85.2.3
+Downloads can now be saved straight into a folder you choose: set Save to in the Download dialog (Chrome or Edge on a computer). It starts as your linked music folder if you have one, and each saved song is linked to its file at once so it plays offline with nothing to move. v85.3.0

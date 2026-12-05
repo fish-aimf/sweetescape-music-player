@@ -12,8 +12,8 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 | Source | sha256 (first 12) | Lines |
 |---|---|---|
-| `public/script.js` | `980300c347a7` | 22481 |
-| `public/index.html` | `c2b40b283955` | 1503 |
+| `public/script.js` | `e902977a4baa` | 22627 |
+| `public/index.html` | `e1c631578f1c` | 1513 |
 | `public/lite.js` | `ab24617b0e5c` | 459 |
 | `public/karaoke-player.js` | `3e6bb16779a4` | 682 |
 | `public/karaoke-encoder.js` | `d277db62d9e9` | 147 |
@@ -23,7 +23,7 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 ## Reading `public/script.js` cheaply
 
-- 91 lines are longer than 300 characters (the machine-formatted
+- 92 lines are longer than 300 characters (the machine-formatted
   `innerHTML` template literals; the longest is ~3.9 KB). A single `grep -n` that hits
   several of them dumps tens of kilobytes. Search with `grep -o`, or pipe through
   `cut -c1-200`, and only widen once you know which line you want.
@@ -124,8 +124,8 @@ The rest match their id exactly.
 | `recentlyPlayedModal` | 1187 | `recently-played-modal-bg ui-overlay` |
 | `lyricsModal` | 1202 | `lyrics-maker-modal hidden ui-overlay` |
 | `downloadModal` | 1353 | `dl-overlay ui-overlay` |
-| `shazamModal` | 1419 | `sz-overlay ui-overlay` |
-| `statsModal` | 1470 | `ls-overlay ui-overlay` |
+| `shazamModal` | 1429 | `sz-overlay ui-overlay` |
+| `statsModal` | 1480 | `ls-overlay ui-overlay` |
 
 ---
 
