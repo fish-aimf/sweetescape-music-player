@@ -31,6 +31,11 @@
   ],
   "redirects": [
     {
+      "source": "/downloads",
+      "destination": "/download",
+      "permanent": true
+    },
+    {
       "source": "/introduction.html",
       "destination": "/introduction",
       "permanent": true

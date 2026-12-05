@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Download - SweetEscape</title>
-<meta name="description" content="Search and download any song as MP3">
+<meta name="description" content="Search for a song or paste a YouTube link and download it as MP3">
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/all.min.css">
 <style>
@@ -252,68 +252,220 @@ body {
 .back-link:hover {
   color: var(--text-primary);
 }
+.search-input-wrap {
+  position: relative;
+}
+.search-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent-color);
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  pointer-events: none;
+}
+.search-progress.is-loading {
+  opacity: 1;
+  animation: search-trickle 6s cubic-bezier(0.08, 0.7, 0.2, 1) forwards;
+}
+.search-progress.is-done {
+  transform: scaleX(1);
+  transition: transform 0.18s ease-out, opacity 0.25s ease 0.18s;
+}
+@keyframes search-trickle {
+  from {
+    transform: scaleX(0.06);
+  }
+  to {
+    transform: scaleX(0.92);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-progress.is-loading {
+    animation-duration: 0.01s;
+  }
+}
+.list-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.25rem 0.1rem 0.35rem;
+}
+.list-heading-title {
+  font-size: 1rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.list-heading-meta {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
 </style>
 </head>
 <body>
 <div class="container">
   <div class="page-title">Download a Song</div>
-  <div class="page-subtitle">Search for a song, then tap a result to download it as MP3</div>
+  <div class="page-subtitle">Search for a song or paste a YouTube link, then tap a result to download it as MP3</div>
 
-  <div class="search-bar">
+  <form class="search-bar" id="searchForm" role="search">
     <div class="search-input-wrap">
-      <input type="text" id="searchInput" placeholder="Song name or artist" autocomplete="off" autocapitalize="off" enterkeyhint="search">
-      <button class="topic-toggle-btn" id="topicToggleBtn" title='Appends "topic" to the search — topic videos are usually the cleanest audio-only upload' aria-label='Toggle "topic" keyword'>"topic"</button>
+      <input type="text" id="searchInput" placeholder="Song, artist or YouTube link" aria-label="Song, artist or YouTube link" autocomplete="off" autocapitalize="off" enterkeyhint="search">
+      <button type="button" class="topic-toggle-btn" id="topicToggleBtn" title='Appends "topic" to the search — topic videos are usually the cleanest audio-only upload' aria-label='Toggle "topic" keyword' aria-pressed="true">"topic"</button>
+      <div class="search-progress" id="searchProgress" aria-hidden="true"></div>
     </div>
-    <button class="search-btn" id="searchBtn"><i class="fas fa-search"></i> Search</button>
-  </div>
+    <button type="submit" class="search-btn" id="searchBtn"><i class="fas fa-search"></i> Search</button>
+  </form>
 
-  <div class="message" id="message"></div>
+  <div class="message" id="message" role="status"></div>
 
   <div class="results" id="results"></div>
 
-  <button class="show-more-btn" id="showMoreBtn"><i class="fas fa-chevron-down"></i> Show 3 more</button>
+  <button type="button" class="show-more-btn" id="showMoreBtn"></button>
 
   <a class="back-link" href="/">Back to SweetEscape</a>
 </div>
 
 <script>
 class DownloadPage {
+  static KEY_COUNT = 5;
+  static VIDEO_ID = /^[\w-]{11}$/;
+  static LIST_ID = /^[\w-]{2,64}$/;
+  static LINK = /^(?:https?:\/\/)?(?:[\w-]+\.)*(?:youtube(?:-nocookie)?\.com|youtu\.be)\//i;
+
   constructor() {
     this.elements = {
+      form: document.getElementById('searchForm'),
       searchInput: document.getElementById('searchInput'),
       searchBtn: document.getElementById('searchBtn'),
       topicToggleBtn: document.getElementById('topicToggleBtn'),
+      progress: document.getElementById('searchProgress'),
       showMoreBtn: document.getElementById('showMoreBtn'),
       message: document.getElementById('message'),
       results: document.getElementById('results')
     };
     this.results = [];
     this.topicKeywordEnabled = true;
-    this.effectiveQuery = '';
-    this.keyIndex = 0;
-    this.nextPageToken = null;
+    this.controller = null;
+    this.pager = null;
+    this.messageTimer = 0;
+    this.retryTimers = new Set();
+    this.decoder = document.createElement('textarea');
     this.setupEventListeners();
-    this.elements.results.innerHTML = '<div class="empty-state">Search above to find a song</div>';
+    this.renderEmpty('Search above, or paste a YouTube video or playlist link');
+    const preset = new URLSearchParams(location.search).get('url') || new URLSearchParams(location.search).get('q');
+    if (preset) {
+      this.elements.searchInput.value = preset;
+      this.search();
+    }
   }
 
   setupEventListeners() {
-    this.elements.searchBtn.addEventListener('click', () => this.search());
-    this.elements.searchInput.addEventListener('keypress', e => {
-      if (e.key === 'Enter') this.search();
+    this.elements.form.addEventListener('submit', e => {
+      e.preventDefault();
+      this.search();
+    });
+    this.elements.searchInput.addEventListener('input', e => {
+      if (e.inputType === 'insertFromPaste' && DownloadPage.parseLink(this.elements.searchInput.value)) this.search();
     });
     this.elements.topicToggleBtn.addEventListener('click', () => this.toggleTopicKeyword());
     this.elements.showMoreBtn.addEventListener('click', () => this.showMore());
+    this.elements.results.addEventListener('click', e => {
+      const btn = e.target.closest('.result-action');
+      const item = btn && this.results.find(r => r.el === btn.closest('.result-item'));
+      if (item) this.downloadItem(item);
+    });
+  }
+
+  static parseLink(text) {
+    const raw = text.trim();
+    if (!DownloadPage.LINK.test(raw)) return null;
+    let url;
+    try {
+      url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    } catch {
+      return null;
+    }
+    const parts = url.pathname.split('/').filter(Boolean);
+    const shortHost = /(^|\.)youtu\.be$/i.test(url.hostname);
+    const pathId = shortHost ? parts[0] : ['shorts', 'embed', 'live', 'v', 'e'].includes(parts[0]) ? parts[1] : null;
+    const videoId = pathId || url.searchParams.get('v');
+    const listId = url.searchParams.get('list');
+    return {
+      videoId: videoId && DownloadPage.VIDEO_ID.test(videoId) ? videoId : null,
+      listId: listId && DownloadPage.LIST_ID.test(listId) ? listId : null
+    };
+  }
+
+  static keyIndex(query, attempt) {
+    let hash = 0;
+    for (let i = 0; i < query.length; i++) hash = hash * 31 + query.charCodeAt(i) | 0;
+    return (Math.abs(hash) + attempt) % DownloadPage.KEY_COUNT;
+  }
+
+  static thumb(videoId) {
+    return `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`;
+  }
+
+  decode(text) {
+    this.decoder.innerHTML = text || '';
+    return this.decoder.value;
   }
 
   toggleTopicKeyword() {
     this.topicKeywordEnabled = !this.topicKeywordEnabled;
     this.elements.topicToggleBtn.classList.toggle('is-off', !this.topicKeywordEnabled);
+    this.elements.topicToggleBtn.setAttribute('aria-pressed', String(this.topicKeywordEnabled));
   }
 
   showMessage(text, type = 'success') {
+    clearTimeout(this.messageTimer);
     this.elements.message.textContent = text;
     this.elements.message.className = `message ${type} show`;
-    setTimeout(() => this.elements.message.classList.remove('show'), 5000);
+    this.messageTimer = setTimeout(() => this.elements.message.classList.remove('show'), 5000);
+  }
+
+  renderEmpty(text) {
+    const el = document.createElement('div');
+    el.className = 'empty-state';
+    el.textContent = text;
+    this.elements.results.replaceChildren(el);
+  }
+
+  setBusy(busy) {
+    const { searchBtn, progress, results } = this.elements;
+    searchBtn.disabled = busy;
+    searchBtn.innerHTML = busy ? '<i class="fas fa-circle-notch fa-spin"></i> Searching…' : '<i class="fas fa-search"></i> Search';
+    progress.classList.toggle('is-loading', busy);
+    progress.classList.toggle('is-done', !busy);
+    if (busy) results.setAttribute('aria-busy', 'true');
+    else results.removeAttribute('aria-busy');
+  }
+
+  reset() {
+    this.controller?.abort();
+    this.controller = new AbortController();
+    this.retryTimers.forEach(clearTimeout);
+    this.retryTimers.clear();
+    this.results = [];
+    this.setPager(null);
+    this.elements.showMoreBtn.disabled = false;
+    return this.controller;
+  }
+
+  setPager(label, loader) {
+    this.pager = loader ? { label, loader } : null;
+    this.renderPager();
+  }
+
+  renderPager() {
+    const btn = this.elements.showMoreBtn;
+    btn.classList.toggle('visible', !!this.pager);
+    if (this.pager) btn.innerHTML = `<i class="fas fa-chevron-down"></i> ${this.pager.label}`;
   }
 
   async search() {
@@ -322,151 +474,224 @@ class DownloadPage {
       this.elements.searchInput.focus();
       return;
     }
-    this.results = [];
-    this.nextPageToken = null;
-    this.effectiveQuery = this.topicKeywordEnabled ? `${query} "topic"` : query;
-    let hash = 0;
-    for (const ch of this.effectiveQuery) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
-    this.keyIndex = Math.abs(hash) % 5;
-    this.elements.showMoreBtn.classList.remove('visible');
-    this.elements.searchBtn.disabled = true;
-    this.elements.searchBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Searching…';
-    this.elements.results.innerHTML = '<div class="empty-state">Searching…</div>';
-
+    const controller = this.reset();
+    const link = DownloadPage.parseLink(query);
+    if (link && !link.videoId && !link.listId) {
+      this.setBusy(false);
+      this.renderEmpty('That link doesn’t point to a YouTube video or playlist');
+      return;
+    }
+    this.renderEmpty(link ? 'Looking up the link…' : 'Searching…');
+    this.setBusy(true);
     try {
-      const { items, nextPageToken } = await this.fetchResults(null);
-      this.nextPageToken = nextPageToken;
-      if (!items.length) {
-        this.elements.results.innerHTML = '<div class="empty-state">No results found</div>';
-      } else {
-        this.elements.results.innerHTML = '';
-        this.appendResults(items);
-      }
-      this.elements.showMoreBtn.classList.toggle('visible', !!this.nextPageToken);
+      if (link?.videoId) await this.openVideo(link, controller.signal);
+      else if (link) await this.loadPlaylist(link.listId, null, controller.signal);
+      else await this.searchText(query, controller.signal);
     } catch (err) {
-      this.elements.results.innerHTML = '';
-      this.showMessage('Search failed. Please try again.', 'error');
+      if (err.name === 'AbortError') return;
+      this.renderEmpty(err.userMessage || 'Search failed. Please try again.');
     } finally {
-      this.elements.searchBtn.disabled = false;
-      this.elements.searchBtn.innerHTML = '<i class="fas fa-search"></i> Search';
+      if (this.controller === controller) this.setBusy(false);
     }
   }
 
   async showMore() {
-    if (!this.nextPageToken) return;
-    this.elements.showMoreBtn.disabled = true;
-    this.elements.showMoreBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Loading…';
+    const btn = this.elements.showMoreBtn;
+    if (!this.pager || btn.disabled) return;
+    const { signal } = this.controller;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Loading…';
     try {
-      const { items, nextPageToken } = await this.fetchResults(this.nextPageToken);
-      this.nextPageToken = nextPageToken;
-      this.appendResults(items);
-      this.elements.showMoreBtn.classList.toggle('visible', !!this.nextPageToken);
+      await this.pager.loader(signal);
     } catch (err) {
-      this.showMessage('Failed to load more results.', 'error');
+      if (err.name !== 'AbortError') this.showMessage(err.userMessage || 'Couldn’t load more. Please try again.', 'error');
     } finally {
-      this.elements.showMoreBtn.disabled = false;
-      this.elements.showMoreBtn.innerHTML = '<i class="fas fa-chevron-down"></i> Show 3 more';
+      if (!signal.aborted) {
+        btn.disabled = false;
+        this.renderPager();
+      }
     }
   }
 
-  async fetchResults(pageToken) {
-    let url = `/api/youtube?query=${encodeURIComponent(this.effectiveQuery)}&maxResults=3&type=combined&keyIndex=${this.keyIndex}`;
-    if (pageToken) url += `&pageToken=${encodeURIComponent(pageToken)}`;
-    const res = await fetch(url);
-    const result = await res.json();
-    if (result.status !== 200) {
-      throw new Error('search_failed');
+  async getYouTube(params, keyQuery, pageToken, signal) {
+    let last = null;
+    for (let attempt = 0; attempt < DownloadPage.KEY_COUNT; attempt++) {
+      const fields = { ...params, keyIndex: DownloadPage.keyIndex(keyQuery, attempt), ...(pageToken ? { pageToken } : {}) };
+      const query = Object.entries(fields).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+      const res = await fetch(`/api/youtube?${query}`, { signal });
+      last = await res.json().catch(() => ({ status: res.status }));
+      if (last.status === 200 && last.data) return last.data;
+      if (last.status !== 403 || last.reason === 'playlistItemsNotAccessible') break;
     }
-    const items = ((result.data && result.data.items) || []).map(item => ({
-      videoId: item.id.videoId,
-      name: item.snippet.title,
-      author: item.snippet.channelTitle,
-      thumb: (item.snippet.thumbnails && (item.snippet.thumbnails.medium || item.snippet.thumbnails.default) || {}).url || '',
-      status: 'idle',
-      link: null
-    }));
-    return { items, nextPageToken: (result.data && result.data.nextPageToken) || null };
+    const error = new Error(last?.reason || 'youtube_failed');
+    error.status = last?.status || 0;
+    error.reason = last?.reason || '';
+    throw error;
+  }
+
+  async searchText(query, signal) {
+    const effective = this.topicKeywordEnabled ? `${query} "topic"` : query;
+    const loadPage = async (pageToken, pageSignal) => {
+      const data = await this.getYouTube({ query: effective, maxResults: 3, type: 'combined' }, effective, pageToken, pageSignal);
+      const items = (data.items || []).map(item => this.makeItem(
+        item.id.videoId,
+        item.snippet.title,
+        item.snippet.channelTitle,
+        (item.snippet.thumbnails?.medium || item.snippet.thumbnails?.default)?.url
+      ));
+      this.appendResults(items);
+      const next = data.nextPageToken;
+      this.setPager('Show 3 more', next ? s => loadPage(next, s) : null);
+      return items.length;
+    };
+    if (!await loadPage(null, signal)) this.renderEmpty('No results found');
+  }
+
+  async openVideo({ videoId, listId }, signal) {
+    const item = this.makeItem(videoId, 'Loading…', '', DownloadPage.thumb(videoId));
+    this.appendResults([item]);
+    if (listId && !/^(RD|LL$|WL$|LM$)/.test(listId)) {
+      this.setPager('Get the whole playlist', s => this.loadPlaylist(listId, null, s));
+    }
+    const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+    try {
+      const res = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(watchUrl)}`, { signal });
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json();
+      item.name = this.decode(data.title);
+      item.author = this.decode(data.author_name);
+    } catch (err) {
+      if (err.name === 'AbortError') throw err;
+      item.name = 'Video details unavailable';
+      item.author = 'It may be private, age-restricted or removed. You can still try to download it';
+    }
+    this.renderItemText(item);
+  }
+
+  async loadPlaylist(listId, pageToken, signal) {
+    if (/^RD/.test(listId)) {
+      throw Object.assign(new Error('mix'), { userMessage: 'YouTube Mixes are made on the fly and can’t be loaded. Save the songs to a playlist, then paste that link' });
+    }
+    if (/^(LL|WL|LM)$/.test(listId)) {
+      throw Object.assign(new Error('private'), { userMessage: 'That list is private to your YouTube account. Copy its songs into a public or unlisted playlist first' });
+    }
+    let data;
+    try {
+      data = await this.getYouTube({ type: 'playlist', query: listId }, `playlist:${listId}`, pageToken, signal);
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        err.userMessage = err.status === 404 || err.reason === 'playlistNotFound' || err.reason === 'playlistItemsNotAccessible'
+          ? 'This playlist doesn’t exist or is private. Set it to Public or Unlisted and try again'
+          : err.status === 403 ? 'YouTube’s daily limit has been reached. Please try again later' : 'Couldn’t load that playlist. Please try again';
+      }
+      throw err;
+    }
+    if (data.playlist && !pageToken) {
+      this.renderHeading(data.playlist);
+    }
+    const known = new Set(this.results.map(r => r.videoId));
+    const items = (data.items || [])
+      .filter(v => v.state !== 'gone' && !known.has(v.id))
+      .map(v => this.makeItem(v.id, v.title, v.channel, DownloadPage.thumb(v.id)));
+    this.appendResults(items);
+    const next = data.next;
+    this.setPager('Show more from this playlist', next ? s => this.loadPlaylist(listId, next, s) : null);
+    if (!this.results.length && !next) this.renderEmpty('This playlist has no songs that can be downloaded');
+  }
+
+  renderHeading(playlist) {
+    const heading = document.createElement('div');
+    heading.className = 'list-heading';
+    const title = document.createElement('div');
+    title.className = 'list-heading-title';
+    title.textContent = this.decode(playlist.title) || 'YouTube playlist';
+    const meta = document.createElement('div');
+    meta.className = 'list-heading-meta';
+    meta.textContent = [this.decode(playlist.channel), playlist.count ? `${playlist.count} video${playlist.count === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
+    heading.append(title, meta);
+    this.elements.results.querySelector('.list-heading')?.remove();
+    this.elements.results.querySelector('.empty-state')?.remove();
+    this.elements.results.prepend(heading);
+  }
+
+  makeItem(videoId, name, author, thumb) {
+    return { videoId, name: this.decode(name), author: this.decode(author).replace(/s*-s*Topic$/i, ""), thumb: thumb || '', status: 'idle', link: null, el: null };
   }
 
   appendResults(items) {
+    if (!items.length) return;
+    this.elements.results.querySelector('.empty-state')?.remove();
+    const frag = document.createDocumentFragment();
     items.forEach(item => {
-      this.results.push(item);
       const el = document.createElement('div');
       el.className = 'result-item';
       el.innerHTML = `
-        <div class="result-thumb" style="${item.thumb ? `background-image:url(${item.thumb})` : ''}"></div>
+        <div class="result-thumb"></div>
         <div class="result-info">
           <div class="result-name"></div>
           <div class="result-author"></div>
-          <div class="result-status" style="display:none"></div>
+          <div class="result-status" hidden></div>
         </div>
-        <button class="result-action" title="Download"><i class="fas fa-download"></i></button>
+        <button type="button" class="result-action" title="Download" aria-label="Download"><i class="fas fa-download"></i></button>
       `;
-      el.querySelector('.result-name').textContent = item.name;
-      el.querySelector('.result-author').textContent = item.author;
-      el.querySelector('.result-action').addEventListener('click', () => this.downloadItem(item, el));
-      this.elements.results.appendChild(el);
+      if (item.thumb) el.firstElementChild.style.backgroundImage = `url("${item.thumb}")`;
+      item.el = el;
+      this.renderItemText(item);
+      this.results.push(item);
+      frag.appendChild(el);
     });
+    this.elements.results.appendChild(frag);
   }
 
-  setItemStatus(el, item, status, text) {
+  renderItemText(item) {
+    item.el.querySelector('.result-name').textContent = item.name;
+    item.el.querySelector('.result-author').textContent = item.author;
+    item.el.querySelector('.result-action').setAttribute('aria-label', `Download ${item.name}`);
+  }
+
+  setItemStatus(item, status, text) {
     item.status = status;
-    const statusEl = el.querySelector('.result-status');
-    const btn = el.querySelector('.result-action');
-    if (text) {
-      statusEl.style.display = '';
-      statusEl.textContent = text;
-      statusEl.className = `result-status${status === 'error' ? ' error' : ''}`;
-    } else {
-      statusEl.style.display = 'none';
-    }
-    if (status === 'converting') {
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i>';
-    } else if (status === 'done') {
-      btn.disabled = false;
-      btn.classList.add('done');
-      btn.innerHTML = '<i class="fas fa-download"></i>';
-    } else if (status === 'error') {
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-redo"></i>';
-    } else {
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-download"></i>';
-    }
+    const statusEl = item.el.querySelector('.result-status');
+    const btn = item.el.querySelector('.result-action');
+    statusEl.hidden = !text;
+    statusEl.textContent = text || '';
+    statusEl.classList.toggle('error', status === 'error');
+    btn.disabled = status === 'converting';
+    btn.classList.toggle('done', status === 'done');
+    btn.innerHTML = status === 'converting' ? '<i class="fas fa-circle-notch fa-spin"></i>' : status === 'error' ? '<i class="fas fa-rotate-right"></i>' : '<i class="fas fa-download"></i>';
   }
 
-  downloadItem(item, el) {
+  downloadItem(item) {
     if (item.status === 'done' && item.link) {
-      window.open(item.link, '_blank');
+      window.open(item.link, '_blank', 'noopener');
       return;
     }
     if (item.status === 'converting') return;
-    this.convertItem(item, el, 0);
+    this.convertItem(item, 0);
   }
 
-  async convertItem(item, el, retries) {
-    this.setItemStatus(el, item, 'converting', 'Converting…');
+  async convertItem(item, retries) {
+    this.setItemStatus(item, 'converting', retries ? `Converting… (attempt ${retries + 1})` : 'Converting…');
+    let data;
     try {
-      const res = await fetch(`/api/download?videoId=${item.videoId}`);
-      const data = await res.json();
-      if (data.status === 'ok' && data.link) {
-        item.link = data.link;
-        this.setItemStatus(el, item, 'done', 'Ready — tap to download');
-        window.open(item.link, '_blank');
-      } else if (data.progress !== undefined && data.progress < 100) {
-        if (retries >= 5) {
-          this.setItemStatus(el, item, 'error', 'Failed — tap to retry');
-        } else {
-          setTimeout(() => this.convertItem(item, el, retries + 1), 8000);
-        }
-      } else if (data.error === 'quota_exceeded') {
-        this.setItemStatus(el, item, 'error', 'API limit reached — tap to retry');
-      } else {
-        this.setItemStatus(el, item, 'error', 'Failed — tap to retry');
-      }
-    } catch (err) {
-      this.setItemStatus(el, item, 'error', 'Failed — tap to retry');
+      const res = await fetch(`/api/download?videoId=${encodeURIComponent(item.videoId)}`);
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+    if (!item.el.isConnected) return;
+    if (data?.status === 'ok' && data.link) {
+      item.link = data.link;
+      this.setItemStatus(item, 'done', 'Ready — tap to download');
+      window.open(item.link, '_blank', 'noopener');
+    } else if (data?.progress !== undefined && data.progress < 100 && retries < 5) {
+      const timer = setTimeout(() => {
+        this.retryTimers.delete(timer);
+        this.convertItem(item, retries + 1);
+      }, 8000);
+      this.retryTimers.add(timer);
+    } else {
+      this.setItemStatus(item, 'error', data?.error === 'quota_exceeded' ? 'API limit reached — tap to retry' : 'Failed — tap to retry');
     }
   }
 }

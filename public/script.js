@@ -943,6 +943,7 @@ class AdvancedMusicPlayer {
       addSongBtn: document.getElementById('addSongBtn'),
       songLibrary: document.getElementById('songLibrary'),
       librarySearch: document.getElementById('librarySearch'),
+      librarySearchProgress: document.getElementById('librarySearchProgress'),
       toggleControlBarBtn: document.getElementById('toggleControlBarBtn'),
       additionalDetails: document.getElementById('additionalDetails'),
       playlistContainer: document.getElementById('playlistContainer'),
@@ -1209,17 +1210,35 @@ class AdvancedMusicPlayer {
           const visibleSongs = this.elements.songLibrary.querySelectorAll('.song-item');
           if (visibleSongs.length > 0) {
             this.playFirstVisibleSong();
-          } else if (searchTerm) {
+          } else if (searchTerm && this._youtubeSearchTerm !== searchTerm) {
+            this._youtubeSearchTerm = searchTerm;
+            const hint = this.elements.songLibrary.querySelector('.empty-library-message small');
+            if (hint) {
+              hint.textContent = 'Searching YouTube…';
+            }
             try {
               const {items: items, nextPageToken: nextPageToken} = await this.searchYouTubeForLibraryMatches(searchTerm);
+              if (this.elements.librarySearch.value.trim() !== searchTerm) {
+                return;
+              }
               if (items.length > 0) {
                 this.renderYouTubeLibrarySearchResults(items, searchTerm, nextPageToken);
               } else {
+                if (hint?.isConnected) {
+                  hint.textContent = 'Nothing on YouTube either';
+                }
                 this.showYouTubeSearchSuggestion(searchTerm);
               }
             } catch (error) {
               console.error('YouTube search failed:', error);
+              if (hint?.isConnected) {
+                hint.textContent = 'YouTube search failed. Press Enter to try again';
+              }
               this.showYouTubeSearchSuggestion(searchTerm);
+            } finally {
+              if (this._youtubeSearchTerm === searchTerm) {
+                this._youtubeSearchTerm = null;
+              }
             }
           }
         }
@@ -2887,8 +2906,24 @@ class AdvancedMusicPlayer {
       row.appendChild(frag);
     }
     row.appendChild(this._buildCreatePlaylistShelfTile());
+    this._bindWheelToHorizontal(row);
     shelf.appendChild(row);
     return shelf;
+  }
+  _bindWheelToHorizontal(el) {
+    el.addEventListener('wheel', e => {
+      if (e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) {
+        return;
+      }
+      const end = el.scrollWidth - el.clientWidth;
+      if (end <= 0 || e.deltaY < 0 && el.scrollLeft <= 0 || e.deltaY > 0 && el.scrollLeft >= end - 1) {
+        return;
+      }
+      e.preventDefault();
+      el.scrollLeft += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * el.clientWidth : e.deltaY;
+    }, {
+      passive: false
+    });
   }
   _buildPlaylistTile(playlist, library, isFavorites = false) {
     const tile = document.createElement('div');
@@ -3355,19 +3390,7 @@ class AdvancedMusicPlayer {
       }, {
         passive: true
       });
-      grid.addEventListener('wheel', e => {
-        if (e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) {
-          return;
-        }
-        const end = grid.scrollWidth - grid.clientWidth;
-        if (end <= 0 || e.deltaY < 0 && grid.scrollLeft <= 0 || e.deltaY > 0 && grid.scrollLeft >= end - 1) {
-          return;
-        }
-        e.preventDefault();
-        grid.scrollLeft += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
-      }, {
-        passive: false
-      });
+      this._bindWheelToHorizontal(grid);
       grid.addEventListener('click', e => {
         const thumb = e.target.closest('.fav-thumb');
         if (!thumb) {
@@ -18619,6 +18642,28 @@ class AdvancedMusicPlayer {
   async searchYouTubeForLibraryMatches(searchTerm, pageToken = null) {
     const maxResults = 5;
     const effectiveSearchTerm = this.topicKeywordEnabled ? `${searchTerm} "topic"` : searchTerm;
+    this._setYouTubeSearchBusy(true);
+    try {
+      return await this._requestYouTubeLibraryMatches(effectiveSearchTerm, maxResults, pageToken);
+    } finally {
+      this._setYouTubeSearchBusy(false);
+    }
+  }
+  _setYouTubeSearchBusy(busy) {
+    this._youtubeSearchPending = Math.max(0, (this._youtubeSearchPending || 0) + (busy ? 1 : -1));
+    const active = this._youtubeSearchPending > 0;
+    const bar = this.elements.librarySearchProgress;
+    if (bar) {
+      bar.classList.toggle('is-loading', active);
+      bar.classList.toggle('is-done', !active);
+    }
+    if (active) {
+      this.elements.songLibrary.setAttribute('aria-busy', 'true');
+    } else {
+      this.elements.songLibrary.removeAttribute('aria-busy');
+    }
+  }
+  async _requestYouTubeLibraryMatches(effectiveSearchTerm, maxResults, pageToken) {
     const MAX_RETRIES = 5;
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       const keyIndex = this.youtubeKeyIndexFor(effectiveSearchTerm, attempt);

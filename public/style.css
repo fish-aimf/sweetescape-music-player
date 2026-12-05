@@ -7245,6 +7245,42 @@ body.playlist-expanded-active .right-advertisement-banner {
 .library-search-wrap:focus-within {
   border-color: var(--accent-color);
 }
+.lib-search-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 0 0 4px 4px;
+  background: var(--accent-color);
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  pointer-events: none;
+}
+.lib-search-progress.is-loading {
+  opacity: 1;
+  animation: lib-search-trickle 6s cubic-bezier(0.08, 0.7, 0.2, 1) forwards;
+}
+.lib-search-progress.is-done {
+  transform: scaleX(1);
+  transition:
+    transform 0.18s ease-out,
+    opacity 0.25s ease 0.18s;
+}
+@keyframes lib-search-trickle {
+  from {
+    transform: scaleX(0.06);
+  }
+  to {
+    transform: scaleX(0.92);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lib-search-progress.is-loading {
+    animation-duration: 0.01s;
+  }
+}
 #librarySearch,
 #playlistSearch {
   flex: 1 1 0%;
