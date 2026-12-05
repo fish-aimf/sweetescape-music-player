@@ -2868,24 +2868,54 @@ class AdvancedMusicPlayer {
       row.appendChild(frag);
     }
     row.appendChild(this._buildCreatePlaylistShelfTile());
-    this._bindWheelToHorizontal(row);
-    shelf.appendChild(row);
+    shelf.appendChild(this._buildHorizontalScroller(row));
     return shelf;
   }
-  _bindWheelToHorizontal(el) {
-    el.addEventListener('wheel', e => {
+  _buildHorizontalScroller(row) {
+    const wrap = UI.el('div', 'h-scroller');
+    const buttons = [ -1, 1 ].map(direction => {
+      const btn = UI.el('button', `h-scroller__btn h-scroller__btn--${direction < 0 ? 'back' : 'next'}`, UI.icon(direction < 0 ? 'fa-chevron-left' : 'fa-chevron-right'));
+      btn.type = 'button';
+      btn.tabIndex = -1;
+      btn.setAttribute('aria-label', direction < 0 ? 'Scroll left' : 'Scroll right');
+      btn.addEventListener('pointerdown', e => e.preventDefault());
+      btn.addEventListener('click', () => row.scrollBy({
+        left: direction * Math.max(row.clientWidth * 0.8, 120),
+        behavior: 'smooth'
+      }));
+      return btn;
+    });
+    let frame = 0;
+    const sync = () => {
+      frame = 0;
+      const end = row.scrollWidth - row.clientWidth;
+      wrap.classList.toggle('can-back', row.scrollLeft > 1);
+      wrap.classList.toggle('can-next', row.scrollLeft < end - 1);
+    };
+    const schedule = () => {
+      if (!frame) {
+        frame = requestAnimationFrame(sync);
+      }
+    };
+    row.addEventListener('scroll', schedule, {
+      passive: true
+    });
+    wrap.addEventListener('wheel', e => {
       if (e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) {
         return;
       }
-      const end = el.scrollWidth - el.clientWidth;
-      if (end <= 0 || e.deltaY < 0 && el.scrollLeft <= 0 || e.deltaY > 0 && el.scrollLeft >= end - 1) {
+      const end = row.scrollWidth - row.clientWidth;
+      if (end <= 0 || e.deltaY < 0 && row.scrollLeft <= 0 || e.deltaY > 0 && row.scrollLeft >= end - 1) {
         return;
       }
       e.preventDefault();
-      el.scrollLeft += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * el.clientWidth : e.deltaY;
+      row.scrollLeft += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * row.clientWidth : e.deltaY;
     }, {
       passive: false
     });
+    new ResizeObserver(schedule).observe(row);
+    wrap.append(row, ...buttons);
+    return wrap;
   }
   _buildPlaylistTile(playlist, library, isFavorites = false) {
     const tile = document.createElement('div');
@@ -3352,7 +3382,6 @@ class AdvancedMusicPlayer {
       }, {
         passive: true
       });
-      this._bindWheelToHorizontal(grid);
       grid.addEventListener('click', e => {
         const thumb = e.target.closest('.fav-thumb');
         if (!thumb) {
@@ -3419,7 +3448,7 @@ class AdvancedMusicPlayer {
     const bottom = panel.querySelector('.favorites-panel-bottom');
     bottom.appendChild(playBtn);
     bottom.appendChild(expandBtn);
-    inner.appendChild(grid);
+    inner.appendChild(this._buildHorizontalScroller(grid));
     inner.appendChild(panel);
     card.appendChild(inner);
     return card;

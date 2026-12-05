@@ -4933,6 +4933,72 @@ body.playlist-expanded-active .right-advertisement-banner {
   scrollbar-width: thin;
   scrollbar-color: var(--border-color) transparent;
 }
+.h-scroller {
+  position: relative;
+  display: flex;
+  flex: 1 1 0%;
+  min-width: 0;
+}
+.h-scroller > :first-child {
+  --fade-back: 0px;
+  --fade-next: 0px;
+  flex: 1 1 0%;
+  min-width: 0;
+}
+.h-scroller.can-back > :first-child {
+  --fade-back: 40px;
+}
+.h-scroller.can-next > :first-child {
+  --fade-next: 40px;
+}
+.h-scroller:is(.can-back, .can-next) > :first-child {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-back), #000 calc(100% - var(--fade-next)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-back), #000 calc(100% - var(--fade-next)), transparent);
+}
+.h-scroller__btn {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--bg-secondary-base, var(--bg-secondary));
+  color: var(--text-primary);
+  box-shadow: 0 2px 8px var(--shadow-color);
+  font-size: 0.8rem;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s ease,
+    visibility 0.15s ease,
+    background-color 0.15s ease;
+}
+.h-scroller__btn:hover {
+  background: var(--bg-primary);
+}
+.h-scroller__btn--back {
+  left: 6px;
+}
+.h-scroller__btn--next {
+  right: 6px;
+}
+.favorites-card-inner .h-scroller__btn--next {
+  right: 16px;
+}
+@media (hover: hover) {
+  .h-scroller.can-back:hover > .h-scroller__btn--back,
+  .h-scroller.can-next:hover > .h-scroller__btn--next {
+    opacity: 1;
+    visibility: visible;
+  }
+}
 .playlists-shelf-empty {
   display: flex;
   flex-direction: column;
