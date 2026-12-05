@@ -904,3 +904,4 @@ The Favourites and Playlists rows fade at an edge when there is more to scroll t
 The Listening Statistics dialog has an icon in its title, like the other dialogs. v85.11.1
 Identify Song uses a Shazam-style icon on its toolbar button and in its dialog title, in place of the generic search and wave icons. v85.11.2
 New Toolbar section in Settings: hide or show each top bar button, drag them into any order, and open any of them from there. Discord and Listening Statistics can show only while they are on, which is the new default. v85.12.0
+Download buttons in the library save straight to your Save to folder with a notification for each song, instead of opening the Downloads dialog every time. v85.13.0

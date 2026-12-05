@@ -3162,7 +3162,9 @@ class AdvancedMusicPlayer {
       } else if (target.classList.contains('play-btn')) {
         this.playSong(songIdNum);
       } else if (target.classList.contains('download-btn')) {
-        this.downloadSong(this.songLibrary.find(song => song.id === songIdNum));
+        this.downloadSong(this.songLibrary.find(song => song.id === songIdNum), {
+          background: true
+        });
       } else if (target.classList.contains('delete-btn')) {
         this.removeSong(songIdNum);
       } else if (target.classList.contains('edit-btn')) {
@@ -21079,6 +21081,9 @@ class AdvancedMusicPlayer {
         history.set(item.videoId, Date.now());
         saveHistory();
         await linkSaved(item, file).catch(error => console.warn('Could not link the saved file:', error));
+        if (item.notify) {
+          this.showNotification(`Downloaded “${item.name}”`, 'success');
+        }
       } catch (error) {
         console.warn('Could not save the download:', error);
         item.saveFailed = true;
@@ -21349,19 +21354,30 @@ class AdvancedMusicPlayer {
     });
     closeBtn.addEventListener('click', close);
     document.getElementById('downloadButton').addEventListener('click', open);
-    this.downloadSongs = async songs => {
+    this.downloadSongs = async (songs, {background = false} = {}) => {
       const list = songs.filter(song => song?.videoId);
       if (!list.length) {
         return;
       }
-      open();
       const folder = targetFolder();
-      const autoSave = !!folder && await folderWritable(folder);
-      list.forEach(song => enqueue(song, autoSave));
+      const quiet = background && !!folder && (await folder.queryPermission({
+        mode: 'readwrite'
+      }).catch(() => '')) === 'granted';
+      if (!quiet) {
+        open();
+      }
+      const autoSave = quiet || !!folder && await folderWritable(folder);
+      for (const song of list) {
+        const item = enqueue(song, autoSave);
+        if (quiet && item) {
+          item.notify = true;
+          this.showNotification(item.opened ? `“${item.name}” is already downloaded` : `Downloading “${item.name}”…`);
+        }
+      }
       renderQueue();
       pump();
     };
-    this.downloadSong = song => this.downloadSongs([ song ]);
+    this.downloadSong = (song, options) => this.downloadSongs([ song ], options);
     const addFromUrl = () => {
       const id = this.extractYouTubeId(urlInput.value.trim());
       if (!id) {
@@ -21406,7 +21422,7 @@ class AdvancedMusicPlayer {
         if (autoSave && existing.status === 'done' && !existing.opened) {
           downloadItems([ existing ]);
         }
-        return;
+        return existing;
       }
       const item = {
         videoId: song.videoId,
@@ -21419,6 +21435,7 @@ class AdvancedMusicPlayer {
         before: !!downloadedTitle(song)
       };
       this.dlQueue.push(item);
+      return item;
     };
     const startDownload = item => {
       item.opened = true;
@@ -21518,6 +21535,9 @@ class AdvancedMusicPlayer {
       }
       renderQueue();
       pump();
+      if (item.status === 'error' && item.notify) {
+        this.showNotification(`Could not download “${item.name}”. Open Downloads to try again.`, 'error');
+      }
       if (item.status === 'done' && item.autoSave && targetFolder()) {
         downloadItems([ item ]);
       }
