@@ -752,7 +752,7 @@ Another Playlist{
                   <button type="button" class="settings-tile" data-tab="keybinds"><i class="fas fa-keyboard"></i><span class="settings-tile__name">Keyboard shortcuts</span><span class="settings-tile__hint">Keys, combinations and sequences</span></button>
                   <button type="button" class="settings-tile" data-tab="battery"><i class="fas fa-battery-half"></i><span class="settings-tile__name">Battery saver</span><span class="settings-tile__hint">What the battery button switches off</span></button>
                   <button type="button" class="settings-tile" data-tab="data"><i class="fas fa-signal"></i><span class="settings-tile__name">Metered connection</span><span class="settings-tile__hint">Use less mobile data, or save everything now</span></button>
-                  <button type="button" class="settings-tile" data-tab="privacy"><i class="fas fa-user-shield"></i><span class="settings-tile__name">Privacy &amp; stats</span><span class="settings-tile__hint">Listening statistics and ads</span></button>
+                  <button type="button" class="settings-tile" data-tab="privacy"><i class="fas fa-user-shield"></i><span class="settings-tile__name">Privacy &amp; stats</span><span class="settings-tile__hint">Everything stays on this device</span></button>
                   <button type="button" class="settings-tile" data-tab="app"><i class="fas fa-download"></i><span class="settings-tile__name">App</span><span class="settings-tile__hint">Install SweetEscape, or use Lite</span></button>
                   <button type="button" class="settings-tile" data-tab="feedback"><i class="fas fa-comment"></i><span class="settings-tile__name">Help &amp; feedback</span><span class="settings-tile__hint">Guides, and a note to the developer</span></button>
                </nav>
@@ -1134,6 +1134,7 @@ Another Playlist{
                      </div>
                   </div>
                   <div class="tab-panel" id="privacyPanel">
+                     <p class="privacy-note"><i class="fas fa-lock"></i><span>Your library, playlists, statistics and searches are stored only in this browser. There are no accounts and no analytics, and none of it is sent to a server.</span></p>
                      <div class="setting-group">
                         <label for="listeningStatsToggle">Track Listening Statistics:</label>
                         <div class="toggle-switch">
@@ -1142,7 +1143,7 @@ Another Playlist{
                            <span class="toggle-slider"></span>
                            </label>
                         </div>
-                        <p class="setting-description">Tracks how often you play each song (lifetime and last 30 days). Turning this off permanently deletes all stored listening data.</p>
+                        <p class="setting-description">Counts your plays for the Statistics view. Only you can see them. Turning this off deletes them.</p>
                      </div>
                      <div class="setting-group">
                         <label for="searchHistoryToggle">Remember Recent Searches:</label>
@@ -1152,7 +1153,7 @@ Another Playlist{
                            <span class="toggle-slider"></span>
                            </label>
                         </div>
-                        <p class="setting-description">Shows your last 8 library searches when you click the empty search box. They stay on this device. Turning this off also deletes them.</p>
+                        <p class="setting-description">Shows your last 8 searches when you click the empty search box. Turning this off deletes them.</p>
                      </div>
                      <div class="setting-group">
                         <label for="adsToggle">Enable Advertisements:</label>
@@ -1162,7 +1163,7 @@ Another Playlist{
                            <span class="toggle-slider"></span>
                            </label>
                         </div>
-                        <p class="setting-description">Turning on advertisements won't even give me a hundredth of a cent</p>
+                        <p class="setting-description">Shows two small A-Ads banners beside the player. Off by default.</p>
                      </div>
                   </div>
                   <div class="tab-panel" id="appPanel">
@@ -1524,6 +1525,7 @@ Another Playlist{
               <button type="button" class="ui-tab active" role="tab" aria-selected="true" data-range="30">Last 30 days</button>
               <button type="button" class="ui-tab" role="tab" aria-selected="false" data-range="lifetime">All time</button>
             </div>
+            <span class="ls-private" title="Stored only in this browser and never sent anywhere"><i class="fas fa-lock"></i> Only visible to you</span>
           </div>
           <div class="ls-body ui-modal__body" id="lsPanel"></div>
         </div>

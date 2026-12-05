@@ -8093,6 +8093,8 @@ body.playlist-expanded-active .right-advertisement-banner {
 
 .ls-toolbar {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 8px;
   align-items: center;
   padding: var(--ui-space-3) var(--ui-modal-pad-x) 0;
   flex-shrink: 0;
@@ -8100,6 +8102,29 @@ body.playlist-expanded-active .right-advertisement-banner {
 .ls-range-tabs {
   width: 100%;
   max-width: 340px;
+}
+.ls-private {
+  margin-left: auto;
+  padding-left: var(--ui-space-3);
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.privacy-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.privacy-note i {
+  margin-top: 3px;
 }
 .ls-body {
   display: flex;
