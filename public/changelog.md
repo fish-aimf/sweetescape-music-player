@@ -901,3 +901,4 @@ Download a whole playlist at once: the playlist editor has a Download button tha
 Recent searches: click the empty library search box to see your last eight searches and pick one with the mouse or the arrow keys. Turn it off from the list itself or in Settings under Privacy, which also deletes them. v85.9.0
 Playlist links from Share Link now show a proper preview when pasted into Discord, iMessage, WhatsApp, Slack or X: the playlist name, song count, first few artists and a cover. v85.10.0
 The Favourites and Playlists rows fade at an edge when there is more to scroll to, and show arrow buttons on hover that scroll them a page at a time. v85.11.0
+The Listening Statistics dialog has an icon in its title, like the other dialogs. v85.11.1
