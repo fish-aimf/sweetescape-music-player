@@ -12,7 +12,7 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 | Source | sha256 (first 12) | Lines |
 |---|---|---|
-| `public/script.js` | `f4c89c29e952` | 22741 |
+| `public/script.js` | `9ad4caa3d47e` | 22781 |
 | `public/index.html` | `d40ef4f69837` | 1530 |
 | `public/lite.js` | `ab24617b0e5c` | 459 |
 | `public/karaoke-player.js` | `3e6bb16779a4` | 682 |
@@ -38,7 +38,7 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 ---
 
-## `AdvancedMusicPlayer` by topic (849 methods)
+## `AdvancedMusicPlayer` by topic (850 methods)
 
 Names only. `grep -n "^  name(" public/script.js` gives the current line, and a name
 here that you cannot find has been renamed since this file was generated.
@@ -57,7 +57,7 @@ here that you cannot find has been renamed since this file was generated.
 
 ### Playlists
 
-`sharePlaylist` · `checkIncomingPlaylistShare` · `showSharedPlaylistPrompt` · `importSharedPlaylist` · `_refreshPlaylistsShelf` · `_buildPlaylistsShelf` · `_buildPlaylistTile` · `_buildPlaylistCover` · `_buildCreatePlaylistShelfTile` · `createPlaylist` · `openNewPlaylistDialog` · `renderPlaylists` · `_sortedPlaylists` · `_buildPlaylistsHome` · `_bindPlaylistGridDrag` · `_searchPlaylists` · `_buildPlaylistResults` · `_buildPlaylistRow` · `_bindPlaylistItem` · `_activatePlaylist` · `playTopPlaylistSearchResult` · `_artistPlaylistState` · `openArtistPlaylistDialog` · `openPlaylistEditModal` · `_editPlaylistSongs` · `_playlistArtistSummary` · `_newPlaylistEntry` · `duplicatePlaylist` · `openAddToPlaylistMenu` · `updatePlaylistSelection` · `closePlaylistModal` · `deletePlaylist` · `_removePlaylist` · `_restorePlaylist` · `playPlaylist` · `getPlaylistDurationText` · `renderPlaylistSidebar` · `renderPlaylistSidebarExpandedMode` · `renderPlaylistSidebarOverlayMode` · `applyPlaylistSidebarMode` · `setupPlaylistSidebarModeListeners` · `filterPlaylistSidebarSongs` · `exportPlaylist` · `showPlaylistSelectionForExport` · `exportSongsWithAllPlaylists` · `createImportedPlaylists` · `searchPremadePlaylistsSupabase` · `extendMixLabPlaylist` · `uniquePlaylistName` · `extractYouTubePlaylistId` · `_youtubePlaylistBlockReason` · `_youtubePlaylistErrorText` · `fetchYouTubePlaylistPage` · `_youtubePlaylistSource` · `_importPlaylistFromSongUrl` · `_syncPlaylistLinkHint` · `showYouTubePlaylistSuggestion` · `openYouTubePlaylistImport` · `importYouTubePlaylistSongs` · `_refreshAfterYouTubePlaylistImport` · `_announceYouTubePlaylistImport` · `undoYouTubePlaylistImport` · `importMixLabPlaylist`
+`sharePlaylist` · `checkIncomingPlaylistShare` · `showSharedPlaylistPrompt` · `importSharedPlaylist` · `_refreshPlaylistsShelf` · `_buildPlaylistsShelf` · `_buildPlaylistTile` · `_buildPlaylistCover` · `_buildCreatePlaylistShelfTile` · `createPlaylist` · `openNewPlaylistDialog` · `renderPlaylists` · `_sortedPlaylists` · `_buildPlaylistsHome` · `_bindPlaylistGridDrag` · `_searchPlaylists` · `_buildPlaylistResults` · `_buildPlaylistRow` · `_bindPlaylistItem` · `_activatePlaylist` · `playTopPlaylistSearchResult` · `_artistPlaylistState` · `openArtistPlaylistDialog` · `openPlaylistEditModal` · `_editPlaylistSongs` · `_playlistArtistSummary` · `_newPlaylistEntry` · `downloadPlaylist` · `duplicatePlaylist` · `openAddToPlaylistMenu` · `updatePlaylistSelection` · `closePlaylistModal` · `deletePlaylist` · `_removePlaylist` · `_restorePlaylist` · `playPlaylist` · `getPlaylistDurationText` · `renderPlaylistSidebar` · `renderPlaylistSidebarExpandedMode` · `renderPlaylistSidebarOverlayMode` · `applyPlaylistSidebarMode` · `setupPlaylistSidebarModeListeners` · `filterPlaylistSidebarSongs` · `exportPlaylist` · `showPlaylistSelectionForExport` · `exportSongsWithAllPlaylists` · `createImportedPlaylists` · `searchPremadePlaylistsSupabase` · `extendMixLabPlaylist` · `uniquePlaylistName` · `extractYouTubePlaylistId` · `_youtubePlaylistBlockReason` · `_youtubePlaylistErrorText` · `fetchYouTubePlaylistPage` · `_youtubePlaylistSource` · `_importPlaylistFromSongUrl` · `_syncPlaylistLinkHint` · `showYouTubePlaylistSuggestion` · `openYouTubePlaylistImport` · `importYouTubePlaylistSongs` · `_refreshAfterYouTubePlaylistImport` · `_announceYouTubePlaylistImport` · `undoYouTubePlaylistImport` · `importMixLabPlaylist`
 
 ### YouTube & search
 

@@ -5688,9 +5688,17 @@ class AdvancedMusicPlayer {
       variant: 'ghost',
       icon: 'fa-share-nodes',
       onClick: () => this.sharePlaylist(playlist.id)
+    }), UI.button('Download', {
+      variant: 'ghost',
+      icon: 'fa-download',
+      onClick: () => {
+        dialog.close();
+        this.downloadPlaylist(playlist.id);
+      }
     }));
     footerStart.children[1].title = 'Copy the playlist in the Import Songs format, to share or keep';
-    footerStart.lastChild.title = 'Copy a link that adds this playlist to anyone\'s library';
+    footerStart.children[2].title = 'Copy a link that adds this playlist to anyone\'s library';
+    footerStart.lastChild.title = 'Download every song in this playlist that isn\'t saved yet, two at a time';
     dialog.addFooter(footerStart, playBtn, UI.button('Done', {
       variant: 'primary',
       onClick: dialog.close
@@ -5997,6 +6005,20 @@ class AdvancedMusicPlayer {
       author: song.author || '',
       entryId: Date.now() + Math.random()
     };
+  }
+  downloadPlaylist(playlistId) {
+    const playlist = this.playlists.find(p => p.id === playlistId);
+    if (!playlist?.songs.length) {
+      this.showNotification('This playlist has no songs to download.', 'error');
+      return;
+    }
+    const library = this._libraryByVideoId();
+    const songs = [ ...new Map(playlist.songs.map(entry => [ entry.videoId, library.get(entry.videoId) || entry ])).values() ].filter(song => song.videoId && !song.localFileHandle);
+    if (!songs.length) {
+      this.showNotification(`Every song in "${playlist.name}" is already saved in your music folder.`, 'success');
+      return;
+    }
+    this.downloadSongs(songs);
   }
   async duplicatePlaylist(playlistId) {
     const source = this.playlists.find(p => p.id === playlistId);
@@ -20924,14 +20946,19 @@ class AdvancedMusicPlayer {
     });
     closeBtn.addEventListener('click', close);
     document.getElementById('downloadButton').addEventListener('click', open);
-    this.downloadSong = async song => {
-      if (!song?.videoId) {
+    this.downloadSongs = async songs => {
+      const list = songs.filter(song => song?.videoId);
+      if (!list.length) {
         return;
       }
       open();
       const folder = targetFolder();
-      addToQueue(song, !!folder && await folderWritable(folder));
+      const autoSave = !!folder && await folderWritable(folder);
+      list.forEach(song => enqueue(song, autoSave));
+      renderQueue();
+      pump();
     };
+    this.downloadSong = song => this.downloadSongs([ song ]);
     const addFromUrl = () => {
       const id = this.extractYouTubeId(urlInput.value.trim());
       if (!id) {
@@ -20963,6 +20990,11 @@ class AdvancedMusicPlayer {
       }
     });
     const addToQueue = (song, autoSave = false) => {
+      enqueue(song, autoSave);
+      renderQueue();
+      pump();
+    };
+    const enqueue = (song, autoSave) => {
       if (!song.videoId) {
         return;
       }
@@ -20984,8 +21016,6 @@ class AdvancedMusicPlayer {
         before: !!downloadedTitle(song)
       };
       this.dlQueue.push(item);
-      renderQueue();
-      convertItem(item);
     };
     const startDownload = item => {
       item.opened = true;
@@ -21033,18 +21063,22 @@ class AdvancedMusicPlayer {
       } else if (item.status === 'error') {
         item.status = 'idle';
         renderQueue();
-        convertItem(item);
+        pump();
       }
     });
+    const pump = () => {
+      let active = this.dlQueue.reduce((n, q) => n + (q.status === 'converting' ? 1 : 0), 0);
+      for (const item of this.dlQueue) {
+        if (active >= 2) {
+          break;
+        }
+        if (item.status === 'idle' && !item.waiting) {
+          active++;
+          convertItem(item);
+        }
+      }
+    };
     const convertItem = async item => {
-      if (!this.dlQueue.includes(item) || item.status === 'done' || item.status === 'converting') {
-        return;
-      }
-      const activeCount = this.dlQueue.filter(q => q.status === 'converting').length;
-      if (activeCount >= 2) {
-        setTimeout(() => convertItem(item), 2e3);
-        return;
-      }
       item.status = 'converting';
       renderQueue();
       try {
@@ -21063,8 +21097,13 @@ class AdvancedMusicPlayer {
             item.status = 'error';
           } else {
             item.status = 'idle';
+            item.waiting = true;
             renderQueue();
-            setTimeout(() => convertItem(item), 8e3);
+            setTimeout(() => {
+              item.waiting = false;
+              pump();
+            }, 8e3);
+            pump();
             return;
           }
         } else {
@@ -21075,6 +21114,7 @@ class AdvancedMusicPlayer {
         item._quotaExceeded = true;
       }
       renderQueue();
+      pump();
       if (item.status === 'done' && item.autoSave && targetFolder()) {
         downloadItems([ item ]);
       }
