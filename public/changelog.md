@@ -906,3 +906,4 @@ Identify Song uses a Shazam-style icon on its toolbar button and in its dialog t
 New Toolbar section in Settings: hide or show each top bar button, drag them into any order, and open any of them from there. Discord and Listening Statistics can show only while they are on, which is the new default. v85.12.0
 Download buttons in the library save straight to your Save to folder with a notification for each song, instead of opening the Downloads dialog every time. v85.13.0
 Privacy & stats says plainly that your library, statistics and searches stay in your browser and are never sent to a server, and the Statistics dialog is marked as visible only to you. v85.13.1
+Shorter setting descriptions across Appearance, Visualizer, Offline, Data saver and App, so each one says what it does in a line. v85.13.2

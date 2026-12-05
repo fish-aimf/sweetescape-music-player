@@ -858,7 +858,7 @@ Another Playlist{
                            <option value="solid">Solid</option>
                            <option value="glass">Glass</option>
                         </select>
-                        <p class="setting-description">Glass makes panels, buttons and modals translucent over a blurred backdrop. Solid keeps the classic opaque look.</p>
+                        <p class="setting-description">Translucent panels over a blurred backdrop, or the classic opaque look.</p>
                      </div>
                      <div class="setting-group appearance-section" id="glassControls">
                         <label>Glass Material:</label>
@@ -883,7 +883,7 @@ Another Playlist{
                            <input type="range" id="glassSat" min="100" max="220" step="5" value="160">
                            <span class="appearance-value" id="glassSatValue">160%</span>
                         </div>
-                        <p class="setting-description">Lower opacity and higher blur read as frosted glass. Vibrancy boosts the colour coming through from behind.</p>
+                        <p class="setting-description">Less opacity and more blur look frostier. Vibrancy brings out the colour behind.</p>
                      </div>
                      <div class="setting-group" id="albumArtControls">
                         <label for="backgroundAlbumArt">Album Art Background:</label>
@@ -905,7 +905,7 @@ Another Playlist{
                               <span class="appearance-value" id="albumArtSatValue">150%</span>
                            </div>
                         </div>
-                        <p class="setting-description">Replaces the background with a soft, blurred version of the current song's cover. Your own background below returns when nothing is loaded. Lower blur shows more detail, higher vibrancy makes the colours richer. The Dim slider below still applies.</p>
+                        <p class="setting-description">Uses a blurred copy of the current cover as the background. Your own background returns when nothing is playing.</p>
                      </div>
                      <div class="setting-group appearance-section">
                         <label>Background:</label>
@@ -939,7 +939,7 @@ Another Playlist{
                            <input type="range" id="backgroundBlur" min="0" max="40" step="1" value="0">
                            <span class="appearance-value" id="backgroundBlurValue">0px</span>
                         </div>
-                        <p class="setting-description">Raise Dim if text is hard to read over a busy photo. Images are stored on this device only.</p>
+                        <p class="setting-description">Raise Dim if text is hard to read. Images stay on this device.</p>
                      </div>
                   </div>
                   <div class="tab-panel" id="visualizerPanel">
@@ -986,7 +986,7 @@ Another Playlist{
                            <input type="range" id="visualizerGain" min="0.2" max="6" step="0.1" value="1">
                            <span class="appearance-value" id="visualizerGainValue">1.0x</span>
                         </div>
-                        <p class="setting-description">Every design reads the real audio while a local file is playing. YouTube playback animates in sync with the beat but cannot be analysed, because the embedded player does not expose its audio.</p>
+                        <p class="setting-description">Local files drive the visualizer from their real audio. YouTube songs animate to the beat, since their audio can't be read.</p>
                      </div>
                      <div class="setting-group appearance-section" id="visualizerColorControls">
                         <label>Visualizer Colour:</label>
@@ -1000,7 +1000,7 @@ Another Playlist{
                            <input type="color" id="visualizerColorPicker" value="#4a9eff">
                            <span class="appearance-value" id="visualizerColorValue">#4A9EFF</span>
                         </div>
-                        <p class="setting-description">Primary follows your theme colour. Auto picks a colour from the album art or background and adjusts its brightness so the visualizer always stands out from what is behind it.</p>
+                        <p class="setting-description">Primary uses your theme colour. Auto picks one from the artwork that stands out from the background.</p>
                      </div>
                   </div>
                   <div class="tab-panel" id="layoutPanel">
@@ -1036,7 +1036,7 @@ Another Playlist{
                   <div class="tab-panel" id="offlinePanel">
                      <div class="setting-group">
                         <label>Music Folder:</label>
-                        <p class="setting-description">Link the folder your downloaded songs are in. SweetEscape pairs each audio file with its song, you check the pairs, and those songs then play from the file instead of YouTube, here and in SweetEscape Lite.</p>
+                        <p class="setting-description">Link the folder your downloads are in. Matched songs play from the file instead of YouTube, here and in SweetEscape Lite.</p>
                         <p class="setting-description" id="offlineFolderName"></p>
                         <div class="offline-folder-actions">
                            <button type="button" id="offlineLinkBtn" class="ui-btn ui-btn--primary"><i class="fas fa-folder-open"></i> <span id="offlineLinkLabel">Link music folder</span></button>
@@ -1047,7 +1047,7 @@ Another Playlist{
                      </div>
                      <div class="setting-group">
                         <label>File Names:</label>
-                        <p class="setting-description">Keep the names your downloads come with, like <strong>Lush Life [8BmMB3i--FM]</strong>. The part in brackets is the YouTube video ID, which pairs the file with exactly the right song. A renamed file can only be paired by its title, which can miss.</p>
+                        <p class="setting-description">Keep file names like <strong>Lush Life [8BmMB3i--FM]</strong>. The video ID in brackets matches the file to exactly the right song.</p>
                      </div>
                      <div class="setting-group">
                         <label for="offlineAutoToggle">Check for New Files Automatically:</label>
@@ -1057,7 +1057,7 @@ Another Playlist{
                            <span class="toggle-slider"></span>
                            </label>
                         </div>
-                        <p class="setting-description">When SweetEscape opens, and when you come back to it (at most every five minutes), songs without a file are linked to new files whose name holds their video ID. A linked song whose file stops opening is relinked from the folder when you play it.</p>
+                        <p class="setting-description">Links new files to their songs by video ID when you open or return to SweetEscape, and relinks a file that stops opening.</p>
                      </div>
                   </div>
                   <div class="tab-panel" id="recommendationPanel">
@@ -1094,7 +1094,7 @@ Another Playlist{
                   <div class="tab-panel" id="batteryPanel">
                      <div class="setting-group appearance-section battery-settings">
                         <label>Battery Saver:</label>
-                        <p class="setting-description">What the <i class="fas fa-battery-half"></i> button in the top bar switches on. Nothing stops working, and everything comes back the moment you switch it off.</p>
+                        <p class="setting-description">What the <i class="fas fa-battery-half"></i> button switches on. Everything comes back when you switch it off.</p>
                         <div class="appearance-row">
                            <label for="batteryLevel">Strength</label>
                            <input type="range" id="batteryLevel" min="1" max="4" step="1" value="2">
@@ -1114,7 +1114,7 @@ Another Playlist{
                            <span class="toggle-slider"></span>
                            </label>
                         </div>
-                        <p class="setting-description">For mobile data, phone hotspots and capped plans. Moving Strength or ticking an option below switches this on.</p>
+                        <p class="setting-description">For mobile data and capped plans. Changing an option below switches it on.</p>
                      </div>
                      <div class="setting-group appearance-section battery-settings">
                         <label>What It Saves:</label>
@@ -1124,11 +1124,11 @@ Another Playlist{
                            <span class="appearance-value" id="dataSaverLevelValue">Balanced</span>
                         </div>
                         <div class="battery-options" id="dataSaverFeatures"></div>
-                        <p class="setting-description">YouTube picks its own video quality and a website can't lower it, so a YouTube song always streams. Songs with an offline file play without using any data.</p>
+                        <p class="setting-description">YouTube songs always stream at YouTube's chosen quality. Songs with an offline file use no data.</p>
                      </div>
                      <div class="setting-group">
                         <label>Cache Everything:</label>
-                        <p class="setting-description">Uses data now, best on Wi-Fi, so you need less later. Saves the artwork for every song in your library and playlists, the newest version of the app and all of its icons. With No new images on, saved artwork is the only artwork you'll see.</p>
+                        <p class="setting-description">Best on Wi-Fi. Saves all artwork, the latest app version and its icons so you use less data later.</p>
                         <button type="button" id="cacheEverythingBtn" class="ui-btn ui-btn--primary"><i class="fas fa-cloud-arrow-down"></i> Cache everything</button>
                         <p class="setting-description" id="cacheEverythingStatus" aria-live="polite"></p>
                      </div>
@@ -1175,16 +1175,16 @@ Another Playlist{
                            <span class="toggle-slider"></span>
                            </label>
                         </div>
-                        <p class="setting-description">Shows the browser's "Leave site?" question when you close or reload the tab while a song is playing, so the music doesn't stop by accident. Turn it off to close the tab without being asked.</p>
+                        <p class="setting-description">Asks before you close or reload the tab while a song is playing.</p>
                      </div>
                      <div class="setting-group" id="installAppGroup" style="display: none;">
                         <label>Install SweetEscape:</label>
-                        <p class="setting-description">Opens the player in its own window, with an icon in your taskbar and Start menu, and it still opens offline. Right-click the icon (long-press on a phone) to go straight to SweetEscape Lite.</p>
+                        <p class="setting-description">Runs in its own window with a taskbar icon, and opens offline.</p>
                         <button type="button" id="installAppBtn" class="ui-btn ui-btn--primary"><i class="fas fa-desktop"></i> Install</button>
                      </div>
                      <div class="setting-group">
                         <label>SweetEscape Lite:</label>
-                        <p class="setting-description">Just your offline songs, playlists and lyrics, with nothing else to load. It works without internet and uses no data at all. <a href="/lite">Open SweetEscape Lite</a></p>
+                        <p class="setting-description">Offline songs, playlists and lyrics only. Works without internet. <a href="/lite">Open SweetEscape Lite</a></p>
                      </div>
                   </div>
                   <div class="tab-panel" id="feedbackPanel">
