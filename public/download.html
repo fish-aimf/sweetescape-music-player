@@ -357,9 +357,12 @@ class DownloadPage {
     this.decoder = document.createElement('textarea');
     this.setupEventListeners();
     this.renderEmpty('Search above, or paste a YouTube video or playlist link');
-    const preset = new URLSearchParams(location.search).get('url') || new URLSearchParams(location.search).get('q');
-    if (preset) {
-      this.elements.searchInput.value = preset;
+    const params = new URLSearchParams(location.search);
+    const shared = ['url', 'text', 'q', 'title'].map(key => params.get(key)).find(value => value && value.trim());
+    if (shared) {
+      history.replaceState(null, '', location.pathname);
+      const link = shared.match(/(?:https?:\/\/)?(?:[\w-]+\.)*(?:youtube(?:-nocookie)?\.com|youtu\.be)\/\S+/i);
+      this.elements.searchInput.value = link ? link[0] : shared.trim().slice(0, 200);
       this.search();
     }
   }
@@ -414,6 +417,10 @@ class DownloadPage {
   decode(text) {
     this.decoder.innerHTML = text || '';
     return this.decoder.value;
+  }
+
+  cleanAuthor(text) {
+    return this.decode(text).replace(/\s*-\s*Topic$/i, '');
   }
 
   toggleTopicKeyword() {
@@ -559,7 +566,7 @@ class DownloadPage {
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
       item.name = this.decode(data.title);
-      item.author = this.decode(data.author_name);
+      item.author = this.cleanAuthor(data.author_name);
     } catch (err) {
       if (err.name === 'AbortError') throw err;
       item.name = 'Video details unavailable';
@@ -615,7 +622,7 @@ class DownloadPage {
   }
 
   makeItem(videoId, name, author, thumb) {
-    return { videoId, name: this.decode(name), author: this.decode(author).replace(/s*-s*Topic$/i, ""), thumb: thumb || '', status: 'idle', link: null, el: null };
+    return { videoId, name: this.decode(name), author: this.cleanAuthor(author), thumb: thumb || '', status: 'idle', link: null, el: null };
   }
 
   appendResults(items) {
