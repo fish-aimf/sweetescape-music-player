@@ -752,6 +752,16 @@ a.ui-btn--block {
 .changelog-modal-header h2 i,
 .settings-modal-header h2 i,
 .song-edit-modal-header h3 i,
+.icon-shazam {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23fff'/%3E%3Cpath d='M14.6 7.6 12.4 5.4a2.3 2.3 0 0 0-3.2 0L7.6 7a2.3 2.3 0 0 0 0 3.2l3.8 3.8M9.4 16.4l2.2 2.2a2.3 2.3 0 0 0 3.2 0l1.6-1.6a2.3 2.3 0 0 0 0-3.2l-3.8-3.8' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='24' height='24' fill='%23fff' mask='url(%23m)'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23fff'/%3E%3Cpath d='M14.6 7.6 12.4 5.4a2.3 2.3 0 0 0-3.2 0L7.6 7a2.3 2.3 0 0 0 0 3.2l3.8 3.8M9.4 16.4l2.2 2.2a2.3 2.3 0 0 0 3.2 0l1.6-1.6a2.3 2.3 0 0 0 0-3.2l-3.8-3.8' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='24' height='24' fill='%23fff' mask='url(%23m)'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
 .lyrics-header h1 i,
 .temp-song-title i,
 .dl-title i,

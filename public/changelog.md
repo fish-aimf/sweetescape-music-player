@@ -902,3 +902,4 @@ Recent searches: click the empty library search box to see your last eight searc
 Playlist links from Share Link now show a proper preview when pasted into Discord, iMessage, WhatsApp, Slack or X: the playlist name, song count, first few artists and a cover. v85.10.0
 The Favourites and Playlists rows fade at an edge when there is more to scroll to, and show arrow buttons on hover that scroll them a page at a time. v85.11.0
 The Listening Statistics dialog has an icon in its title, like the other dialogs. v85.11.1
+Identify Song uses a Shazam-style icon on its toolbar button and in its dialog title, in place of the generic search and wave icons. v85.11.2
