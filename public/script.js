@@ -662,11 +662,12 @@ class AdvancedMusicPlayer {
     this.recentlyPlayedSongs = [];
     this.recentlyPlayedPlaylists = [];
     this.recentlyPlayedLimit = 20;
-    this.recentlyPlayedDisplayLimit = 3;
-    this.suggestedSongsDisplayLimit = 2;
-    this.yourPicksDisplayLimit = 2;
-    this.recentlyPlayedPlaylistsDisplayLimit = 1;
+    this.recentlyPlayedDisplayLimit = 4;
+    this.suggestedSongsDisplayLimit = 0;
+    this.yourPicksDisplayLimit = 0;
+    this.recentlyPlayedPlaylistsDisplayLimit = 2;
     this.recentlyAddedDisplayLimit = 0;
+    this.explorerFit = true;
     this.longPressTimer = null;
     this.isLongPressing = false;
     this.appTimer = null;
@@ -865,6 +866,7 @@ class AdvancedMusicPlayer {
     this.setupEventListeners();
     this._setupSearchHistory();
     this._setupToolbarLayout();
+    this._setupExplorerFit();
     this.setupPlaylistSidebarModeListeners();
     this.watchToolbarWidths();
     this.initializeTheme();
@@ -2257,7 +2259,7 @@ class AdvancedMusicPlayer {
       }
       const transaction = this.db.transaction([ 'settings' ], 'readonly');
       const store = transaction.objectStore('settings');
-      const settingKeys = [ 'recentlyPlayedLimit', 'recentlyPlayedDisplayLimit', 'suggestedSongsDisplayLimit', 'yourPicksDisplayLimit', 'recentlyPlayedPlaylistsDisplayLimit', 'recentlyAddedDisplayLimit', 'sectionOrder' ];
+      const settingKeys = [ 'recentlyPlayedLimit', 'recentlyPlayedDisplayLimit', 'suggestedSongsDisplayLimit', 'yourPicksDisplayLimit', 'recentlyPlayedPlaylistsDisplayLimit', 'recentlyAddedDisplayLimit', 'sectionOrder', 'explorerFit' ];
       const requests = settingKeys.map(key => {
         const request = store.get(key);
         return new Promise(resolve => {
@@ -2280,19 +2282,23 @@ class AdvancedMusicPlayer {
           break;
 
          case 'recentlyPlayedDisplayLimit':
-          this.recentlyPlayedDisplayLimit = result.value ?? 3;
+          this.recentlyPlayedDisplayLimit = result.value ?? 4;
           break;
 
          case 'suggestedSongsDisplayLimit':
-          this.suggestedSongsDisplayLimit = result.value ?? 2;
+          this.suggestedSongsDisplayLimit = result.value ?? 0;
           break;
 
          case 'yourPicksDisplayLimit':
-          this.yourPicksDisplayLimit = result.value ?? 2;
+          this.yourPicksDisplayLimit = result.value ?? 0;
           break;
 
          case 'recentlyPlayedPlaylistsDisplayLimit':
-          this.recentlyPlayedPlaylistsDisplayLimit = result.value ?? 1;
+          this.recentlyPlayedPlaylistsDisplayLimit = result.value ?? 2;
+          break;
+
+         case 'explorerFit':
+          this.explorerFit = result.value ?? true;
           break;
 
          case 'recentlyAddedDisplayLimit':
@@ -2315,7 +2321,7 @@ class AdvancedMusicPlayer {
     this.recentlyPlayedDisplayLimit = 4;
     this.suggestedSongsDisplayLimit = 0;
     this.yourPicksDisplayLimit = 0;
-    this.recentlyPlayedPlaylistsDisplayLimit = 4;
+    this.recentlyPlayedPlaylistsDisplayLimit = 2;
     this.sectionOrder = this._getDefaultSectionOrder().map(s => s.key);
   }
   setDefaultDiscoverMoreValues() {
@@ -2324,7 +2330,7 @@ class AdvancedMusicPlayer {
     this.recentlyPlayedDisplayLimit = 4;
     this.suggestedSongsDisplayLimit = 0;
     this.yourPicksDisplayLimit = 0;
-    this.recentlyPlayedPlaylistsDisplayLimit = 4;
+    this.recentlyPlayedPlaylistsDisplayLimit = 2;
     this.sectionOrder = this._getDefaultSectionOrder().map(s => s.key);
   }
   async loadDiscoverMoreSettings() {
@@ -8043,14 +8049,16 @@ class AdvancedMusicPlayer {
       return;
     }
     const currentSongSection = document.getElementById('currentSongSection');
-    if (currentSongSection) {
+    if (currentSongSection && currentSongSection.style.display !== 'block') {
       currentSongSection.style.display = 'block';
+      this._scheduleExplorerFit();
     }
   }
   hideCurrentSongSection() {
     const currentSongSection = document.getElementById('currentSongSection');
-    if (currentSongSection) {
+    if (currentSongSection && currentSongSection.style.display !== 'none') {
       currentSongSection.style.display = 'none';
+      this._scheduleExplorerFit();
     }
   }
   renderAdditionalDetails() {
@@ -8157,6 +8165,95 @@ class AdvancedMusicPlayer {
         }
       }
     });
+    this._scheduleExplorerFit();
+  }
+  _scheduleExplorerFit() {
+    this._explorerFitFrame ||= requestAnimationFrame(() => {
+      this._explorerFitFrame = 0;
+      this._fitExplorer();
+    });
+  }
+  _fitExplorer() {
+    const box = this.elements.additionalDetails;
+    if (!box) {
+      return;
+    }
+    for (const el of box.querySelectorAll('[hidden]')) {
+      el.hidden = false;
+    }
+    box.classList.toggle('is-fitted', this.explorerFit);
+    if (!this.explorerFit || !box.getClientRects().length) {
+      box.style.height = '';
+      return;
+    }
+    const bar = document.querySelector('.now-playing.controls-center');
+    box.style.height = `${Math.max(240, Math.round(innerHeight - box.getBoundingClientRect().top - scrollY - (bar?.offsetHeight || 0) - 24))}px`;
+    let over = box.scrollHeight - box.clientHeight;
+    if (over <= 0) {
+      return;
+    }
+    const sections = [ ...box.querySelectorAll('.additional-details-section') ].map(section => {
+      const items = [ ...section.querySelectorAll('.details-item') ];
+      const step = items.length > 1 ? items[1].offsetTop - items[0].offsetTop : items[0]?.offsetHeight || 0;
+      return {
+        section: section,
+        items: items,
+        shown: items.length,
+        step: step,
+        rest: Math.max(0, section.offsetHeight - items.length * step)
+      };
+    });
+    const hideOne = () => {
+      const fullest = sections.reduce((a, b) => b.shown >= a.shown ? b : a, {
+        shown: 0
+      });
+      if (!fullest.shown) {
+        return 0;
+      }
+      fullest.items[--fullest.shown].hidden = true;
+      if (fullest.shown) {
+        return fullest.step;
+      }
+      fullest.section.hidden = true;
+      return fullest.step + fullest.rest;
+    };
+    while (over > 0) {
+      const freed = hideOne();
+      if (!freed) {
+        break;
+      }
+      over -= freed;
+    }
+    while (box.scrollHeight > box.clientHeight) {
+      if (!hideOne()) {
+        break;
+      }
+    }
+  }
+  _setupExplorerFit() {
+    const toggle = document.getElementById('explorerFitToggle');
+    if (toggle) {
+      toggle.checked = this.explorerFit;
+      toggle.addEventListener('change', () => {
+        this.explorerFit = toggle.checked;
+        this.saveSetting('explorerFit', this.explorerFit);
+        this._scheduleExplorerFit();
+      });
+    }
+    window.addEventListener('resize', () => this._scheduleExplorerFit(), {
+      passive: true
+    });
+    const box = this.elements.additionalDetails;
+    if (box && 'ResizeObserver' in window) {
+      let shown = null;
+      new ResizeObserver(() => {
+        const now = box.getClientRects().length > 0;
+        if (now !== shown) {
+          shown = now;
+          this._scheduleExplorerFit();
+        }
+      }).observe(box);
+    }
   }
   _newestSongs(limit) {
     const top = [];
@@ -8206,6 +8303,7 @@ class AdvancedMusicPlayer {
     this._recentlyAddedKey = key;
     this.createDetailsSection('Recently Added', songs, 'song');
     old.replaceWith(box.lastElementChild);
+    this._scheduleExplorerFit();
   }
   getCombinedRecentlyPlayed() {
     const combined = [];
@@ -8407,6 +8505,7 @@ class AdvancedMusicPlayer {
       itemElement.appendChild(itemInfo);
       itemsList.appendChild(itemElement);
     });
+    this._scheduleExplorerFit();
   }
   toggleAdditionalDetails() {
     const additionalDetails = this.elements.additionalDetails;

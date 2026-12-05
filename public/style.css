@@ -3067,8 +3067,12 @@ body:has(#ytPlayer.fullscreen-video) {
     display: none;
   }
 }
-#additionalDetails.is-hidden {
+#additionalDetails.is-hidden,
+#additionalDetails [hidden] {
   display: none;
+}
+#additionalDetails.is-fitted {
+  overflow: hidden;
 }
 @media (max-width: 1000px) {
   .main-container:has(#library.active) > #additionalDetails {
