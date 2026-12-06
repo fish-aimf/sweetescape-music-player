@@ -283,7 +283,7 @@ self.addEventListener("fetch", event => {
     return;
   }
   if (url.pathname === "/current-version.txt") {
-    event.respondWith(handleVersionRequest());
+    event.respondWith(handleVersionRequest(event));
     return;
   }
   if (event.request.method === "GET") {
@@ -402,37 +402,31 @@ async function handleStaticRequest(request) {
   }
 }
 
-async function handleVersionRequest() {
+async function handleVersionRequest(event) {
+  const res = await fetch("/current-version.txt", {
+    cache: "no-store"
+  });
+  if (res.ok) {
+    event.waitUntil(refreshIfOutdated((await res.clone().text()).trim()));
+  }
+  return res;
+}
+
+async function refreshIfOutdated(liveVersion) {
   const cacheName = await getActiveCacheName();
   const storedVersion = cacheName ? await getStoredVersion(cacheName) : null;
-  let liveVersion;
-  try {
-    liveVersion = await fetchLiveVersion();
-  } catch {
-    return new Response(storedVersion || "unknown", {
-      status: 200
+  if (!/^\d+\.\d+\.\d+$/.test(liveVersion) || liveVersion === storedVersion) return;
+  if (storedVersion && await updateHeld(cacheName)) return;
+  refreshPromise = refreshPromise || refreshAllAssets(liveVersion).then(async () => {
+    const clientsList = await self.clients.matchAll({
+      type: "window"
     });
-  }
-  if (liveVersion !== storedVersion) {
-    if (storedVersion && await updateHeld(cacheName)) {
-      return new Response(storedVersion, {
-        status: 200
-      });
-    }
-    refreshPromise = refreshPromise || refreshAllAssets(liveVersion).then(async () => {
-      const clientsList = await self.clients.matchAll({
-        type: "window"
-      });
-      clientsList.forEach(c => c.postMessage({
-        type: "SW_UPDATED",
-        version: liveVersion
-      }));
-    }).catch(err => console.warn("[sw] background refresh failed", err)).finally(() => {
-      refreshPromise = null;
-    });
-  }
-  return new Response(liveVersion, {
-    status: 200
+    clientsList.forEach(c => c.postMessage({
+      type: "SW_UPDATED",
+      version: liveVersion
+    }));
+  }).catch(err => console.warn("[sw] background refresh failed", err)).finally(() => {
+    refreshPromise = null;
   });
 }
 

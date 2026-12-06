@@ -925,3 +925,4 @@ Removed the leftover third-party hit counter, and every script the site loads fr
 Advertisements fully removed, once and for all: the ad banners, the setting that turned them on and every line of code behind them are gone, so SweetEscape has no ads at all. v85.23.0
 Access codes: paste one into Settings, App to lift the download, search and lyrics limits on that device, for grabbing a whole library at once. The code never leaves the device in share links or backups. v85.24.0
 Offline songs only no longer races through every YouTube song: next and previous jump straight to the nearest song with an offline file, previous works again, and the up next and previous previews only list songs that will actually play. v85.24.1
+The version check now always asks the server, so the app can no longer think it is up to date when it is not, and new versions reach every open tab again. v85.24.2
