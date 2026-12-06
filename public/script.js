@@ -877,6 +877,7 @@ class AdvancedMusicPlayer {
     this.setupMediaSession();
     this.elements.installAppBtn?.addEventListener('click', () => this.installApp());
     this.elements.shareSettingsBtn?.addEventListener('click', () => this.openShareLink('settings'));
+    this.setupAccessCode();
     this.elements.shareThemeBtn?.addEventListener('click', () => this.openShareLink('theme'));
     this.syncInstallButton();
     this.setupNavigationGuards();
@@ -3257,6 +3258,47 @@ class AdvancedMusicPlayer {
       }
     });
     this._setupSongItemDragDrop();
+  }
+  apiFetch(url, init = {}) {
+    const code = localStorage.getItem('accessCode');
+    return fetch(url, code ? { ...init, headers: { ...init.headers, 'X-SweetEscape-Access': code } } : init);
+  }
+  setupAccessCode() {
+    const input = document.getElementById('accessCodeInput');
+    const button = document.getElementById('saveAccessCodeBtn');
+    const status = document.getElementById('accessCodeStatus');
+    if (!input || !button || !status) {
+      return;
+    }
+    const show = text => {
+      status.textContent = text;
+    };
+    input.value = localStorage.getItem('accessCode') || '';
+    show(input.value ? 'Active on this device: download, search and lyrics limits are lifted.' : 'No code set.');
+    button.addEventListener('click', async () => {
+      const code = input.value.trim();
+      if (!code) {
+        localStorage.removeItem('accessCode');
+        show('No code set.');
+        return;
+      }
+      button.disabled = true;
+      show('Checking…');
+      try {
+        const response = await fetch('/api/access', { headers: { 'X-SweetEscape-Access': code } });
+        const data = await response.json();
+        if (data.valid) {
+          localStorage.setItem('accessCode', code);
+          show('Active on this device: download, search and lyrics limits are lifted.');
+        } else {
+          show(response.status === 429 ? data.message : 'That code isn’t valid.');
+        }
+      } catch {
+        show('Could not check the code. Try again when you are online.');
+      } finally {
+        button.disabled = false;
+      }
+    });
   }
   callArgs(...values) {
     return this.escapeHtml(JSON.stringify(values.map(value => value === null || value === undefined ? '' : String(value))));
@@ -9641,7 +9683,7 @@ class AdvancedMusicPlayer {
         if (song.author) {
           params.set('artist', song.author);
         }
-        const response = await fetch(`/api/musixmatch?${params.toString()}`);
+        const response = await this.apiFetch(`/api/musixmatch?${params.toString()}`);
         const data = await response.json();
         if (!response.ok || !data.lyrics) {
           throw new Error(data.error || 'No lyrics found');
@@ -16256,7 +16298,7 @@ class AdvancedMusicPlayer {
     this.globalLibrarySearchAbortController = new AbortController();
     const signal = this.globalLibrarySearchAbortController.signal;
     try {
-      const [deezerResult, playlistResults] = await Promise.all([ fetch(`/api/deezer?type=search&query=${encodeURIComponent(query)}&limit=8`, {
+      const [deezerResult, playlistResults] = await Promise.all([ this.apiFetch(`/api/deezer?type=search&query=${encodeURIComponent(query)}&limit=8`, {
         signal: signal
       }).then(r => r.json()).catch(() => null), this.searchPremadePlaylistsSupabase(query).catch(() => []) ]);
       if (signal.aborted) {
@@ -16385,7 +16427,7 @@ class AdvancedMusicPlayer {
     const listEl = document.getElementById('globalLibraryArtistGridSongsList');
     listEl.insertAdjacentHTML('beforeend', '<div class="global-library-suggestions-loading" id="globalLibraryArtistGridSpinner">Loading songs…</div>');
     try {
-      const res = await fetch(`/api/deezer?type=artist_top&artistId=${encodeURIComponent(ctx.id)}&index=${ctx.index}&limit=25`);
+      const res = await this.apiFetch(`/api/deezer?type=artist_top&artistId=${encodeURIComponent(ctx.id)}&index=${ctx.index}&limit=25`);
       const result = await res.json();
       document.getElementById('globalLibraryArtistGridSpinner')?.remove();
       const tracks = result.data && result.data.data || [];
@@ -16544,7 +16586,7 @@ class AdvancedMusicPlayer {
       const keyIndex = this.youtubeKeyIndexFor(query, attempt);
       try {
         const url = `/api/youtube?query=${encodeURIComponent(query)}&maxResults=1&type=combined&keyIndex=${keyIndex}`;
-        const response = await fetch(url);
+        const response = await this.apiFetch(url);
         const result = await response.json();
         if (result.status !== 200) {
           if (result.status === 403) {
@@ -17046,7 +17088,7 @@ class AdvancedMusicPlayer {
     return Boolean(other && key) && (other === key || other.includes(key) || key.includes(other));
   }
   async fetchMixLabDeezer(params, signal) {
-    const response = await fetch(`/api/deezer?${new URLSearchParams(params)}`, {
+    const response = await this.apiFetch(`/api/deezer?${new URLSearchParams(params)}`, {
       signal: signal
     });
     const result = await response.json().catch(() => null);
@@ -17473,7 +17515,7 @@ class AdvancedMusicPlayer {
       }
       let result;
       try {
-        const response = await fetch(url, {
+        const response = await this.apiFetch(url, {
           signal: signal
         });
         result = await response.json();
@@ -19310,7 +19352,7 @@ class AdvancedMusicPlayer {
         if (pageToken) {
           url += `&pageToken=${encodeURIComponent(pageToken)}`;
         }
-        const response = await fetch(url);
+        const response = await this.apiFetch(url);
         const result = await response.json();
         if (result.status !== 200) {
           if (result.status === 403) {
@@ -21624,7 +21666,7 @@ class AdvancedMusicPlayer {
       item.status = 'converting';
       renderQueue();
       try {
-        const res = await fetch(`/api/download?videoId=${item.videoId}`);
+        const res = await this.apiFetch(`/api/download?videoId=${item.videoId}`);
         const data = await res.json();
         if (res.status === 429 && data.error === 'rate_limited') {
           item.status = 'idle';
@@ -21967,7 +22009,7 @@ class AdvancedMusicPlayer {
       identifySelBtn.disabled = true;
       identifyAllBtn.disabled = true;
       try {
-        const res = await fetch('/api/shazam', {
+        const res = await this.apiFetch('/api/shazam', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/octet-stream'

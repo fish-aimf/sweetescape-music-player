@@ -5,6 +5,10 @@ const buckets = new Map();
 const KV_URL = process.env.VISITOR_KV_KV_REST_API_URL;
 const KV_TOKEN = process.env.VISITOR_KV_KV_REST_API_TOKEN;
 const KV_TIMEOUT_MS = 400;
+const ACCESS_HEADER = 'x-sweetescape-access';
+const MIN_CODE_LENGTH = 24;
+const hash = text => createHash('sha256').update(text).digest('hex');
+const ACCESS_CODES = new Set(String(process.env.RATE_LIMIT_BYPASS_CODES || '').split(',').map(code => code.trim()).filter(code => code.length >= MIN_CODE_LENGTH).map(hash));
 
 const RULES = {
   youtube: { burst: 2000, perMinute: 1000 },
@@ -12,7 +16,8 @@ const RULES = {
   musixmatch: { burst: 60, perMinute: 30, perHour: 600 },
   shazam: { burst: 20, perMinute: 10, perHour: 200 },
   download: { burst: 120, perMinute: 60, perHour: 1500 },
-  count: { burst: 30, perMinute: 6 }
+  count: { burst: 30, perMinute: 6 },
+  access: { burst: 10, perMinute: 5 }
 };
 
 function clientKey(req) {
@@ -67,7 +72,15 @@ async function takeShared(name, key, perHour) {
   }
 }
 
+export function hasAccessCode(req) {
+  const code = String(req.headers[ACCESS_HEADER] || '');
+  return code.length >= MIN_CODE_LENGTH && ACCESS_CODES.has(hash(code));
+}
+
 export async function rateLimit(req, res, name) {
+  if (hasAccessCode(req)) {
+    return true;
+  }
   const rule = RULES[name];
   const key = clientKey(req);
   let wait = takeLocal(name, key, rule);

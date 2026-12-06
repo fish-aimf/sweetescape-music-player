@@ -331,6 +331,11 @@ body {
 </div>
 
 <script>
+function accessHeaders() {
+  const code = localStorage.getItem('accessCode');
+  return code ? { 'X-SweetEscape-Access': code } : {};
+}
+
 class DownloadPage {
   static KEY_COUNT = 5;
   static VIDEO_ID = /^[\w-]{11}$/;
@@ -525,7 +530,7 @@ class DownloadPage {
     for (let attempt = 0; attempt < DownloadPage.KEY_COUNT; attempt++) {
       const fields = { ...params, keyIndex: DownloadPage.keyIndex(keyQuery, attempt), ...(pageToken ? { pageToken } : {}) };
       const query = Object.entries(fields).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
-      const res = await fetch(`/api/youtube?${query}`, { signal });
+      const res = await fetch(`/api/youtube?${query}`, { signal, headers: accessHeaders() });
       last = await res.json().catch(() => ({ status: res.status }));
       if (last.status === 200 && last.data) return last.data;
       if (last.status !== 403 || last.reason === 'playlistItemsNotAccessible') break;
@@ -681,7 +686,7 @@ class DownloadPage {
     this.setItemStatus(item, 'converting', retries ? `Converting… (attempt ${retries + 1})` : 'Converting…');
     let data;
     try {
-      const res = await fetch(`/api/download?videoId=${encodeURIComponent(item.videoId)}`);
+      const res = await fetch(`/api/download?videoId=${encodeURIComponent(item.videoId)}`, { headers: accessHeaders() });
       data = await res.json();
     } catch {
       data = null;

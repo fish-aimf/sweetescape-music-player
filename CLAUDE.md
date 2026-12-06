@@ -18,7 +18,7 @@ There is no bundler, no package.json, no test suite. Edit the file, reload the p
 | `public/introduction.html`, `public/tutorial.html` | Static SEO pages served at `/introduction` and `/tutorial`, styled by `public/learn/learn.css`, screenshots in `public/learn/shots/` |
 | `public/guide/` | Guide mode (`guide.js` module, `guide.json` content, `guide.css`). Fetched only on Alt+Shift+G or `/?guide`, never cached |
 | `public/share/` | Share links, loaded with `import()` from `openShareLink()` only when someone shares or opens one. `settings.js` handles `/settings/…` and `/theme/…`, `lists.js` handles `/queue/…` and `/mix/…`, `common.js` holds the codec and dialogs, `share.css` the styles. `checkIncomingLink()` routes those paths plus `/add?url=`, `/search?q=` and bare `/settings`; each path needs a rewrite in `vercel.json` and an entry in `APP_ROUTES` in `sw.js`, which serves the cached app shell for them without caching the link. `vercel.json` sends `/share/*` `no-store` and the service worker skips it. A new setting in the `settings` store is shared automatically if it is a boolean, number or short word; objects, arrays, colours and anything device-specific need an entry in `KIND`, a cleaner, or `DEVICE_KEYS` |
-| `api/` | Vercel serverless functions (`youtube`, `deezer`, `musixmatch`, `shazam`, `download`, `count`, `song/[videoId]`, `youtube-iframe-api`, `playlist-card`). `playlist-card` answers `/playlist/…` only for link-preview crawlers (a user-agent rewrite in `vercel.json`); people still get `index.html` |
+| `api/` | Vercel serverless functions (`youtube`, `deezer`, `musixmatch`, `shazam`, `download`, `count`, `access`, `song/[videoId]`, `youtube-iframe-api`, `playlist-card`). `playlist-card` answers `/playlist/…` only for link-preview crawlers (a user-agent rewrite in `vercel.json`); people still get `index.html` |
 | `rpc/` | SweetEscape RPC, the Discord tray app (`sweetescape_rpc.pyw`) with hash-pinned requirements. Released as an exe by `.github/workflows/rpc-release.yml` on an `rpc-vX.Y.Z` tag; bump `VERSION` there and `DISCORD_APP_VERSION` in `script.js` together. Read `rpc/README.md` before changing what it accepts |
 | `public/llms.txt` | Plain-text summary of the site for AI assistants; keep it in step with `introduction.html` |
 | `vercel.json` | Rewrites + `Cache-Control`. `script.js`, the CSS and the favicon keep fixed names, so they are sent `max-age=0, must-revalidate`; never mark them `immutable` or clients stay stale. New versions reach open tabs through `SW_UPDATED` and the Refresh prompt (`showUpdatePrompt`) |
@@ -79,6 +79,11 @@ usage (its rate limit only stops runaway scripts). Repeats are still served from
   only misses count. Limits are set well above what a person can click, including bulk downloads; a
   limited reply is `429 { error: 'rate_limited', retryAfter }` with `Retry-After`, and the download queue
   waits and retries on it instead of failing. Keep new limits that generous.
+- Access codes lift every limit. They live only in the `RATE_LIMIT_BYPASS_CODES` env var (comma-separated,
+  24+ characters, compared as SHA-256; remove one to revoke it). The client keeps the code in localStorage
+  `accessCode` (deliberately not in `BACKUP_LOCAL_KEYS` or the `settings` store, so backups and share
+  links never carry it) and sends it as `X-SweetEscape-Access`. Call rate-limited endpoints through
+  `this.apiFetch()`, not `fetch()`. `/api/access` checks a code and is itself limited.
 
 ## Content Security Policy
 

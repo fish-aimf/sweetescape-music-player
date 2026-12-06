@@ -1193,6 +1193,13 @@ Another Playlist{
                         <button type="button" id="shareSettingsBtn" class="ui-btn"><i class="fas fa-share-nodes"></i> Share settings</button>
                      </div>
                      <div class="setting-group">
+                        <label for="accessCodeInput">Access Code:</label>
+                        <p class="setting-description">Lifts the download, search and lyrics limits on this device, for downloading a whole library at once. It stays on this device: share links and backups never include it.</p>
+                        <input type="password" id="accessCodeInput" class="ui-input" autocomplete="off" spellcheck="false" placeholder="Paste your access code">
+                        <button type="button" id="saveAccessCodeBtn" class="ui-btn"><i class="fas fa-key"></i> Save code</button>
+                        <p class="setting-description" id="accessCodeStatus" aria-live="polite"></p>
+                     </div>
+                     <div class="setting-group">
                         <label>SweetEscape Lite:</label>
                         <p class="setting-description">Offline songs, playlists and lyrics only. Works without internet. <a href="/lite">Open SweetEscape Lite</a></p>
                      </div>
