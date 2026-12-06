@@ -7,6 +7,7 @@
     "find-songs",
     "modify-library",
     "library-home",
+    "library-layout",
     "explorer",
     "control-bar",
     "transport",
@@ -84,17 +85,25 @@
       "target": "#songLibrary",
       "prepare": { "tab": "library" },
       "title": "Your library",
-      "body": "With the search empty this is your home screen: favourites, playlists, and a shuffled grid of your songs. In a list, every song has favourite, play, add to playlist, delete and edit buttons.",
+      "body": "With the search empty this is your home screen: favourites, playlists and your songs, laid out the way you choose. In a list, every song has favourite, play, add to playlist, delete and edit buttons.",
       "tips": [
         "Right-click a cover or a play button to add the song to the queue instead of playing it.",
         "Drag an audio file from your computer onto a song to play it from that file."
       ]
     },
     {
+      "id": "library-layout",
+      "target": "#libLayoutBtn",
+      "prepare": { "tab": "library" },
+      "title": "Library layout",
+      "body": "Opens Settings, Library. Pick a look for this page (Classic, Gallery, Compact or Just songs), then show, hide, drag, rename or resize each shelf and choose its look and order. The page changes as you click.",
+      "tips": ["When Favourites is hidden, the Favorites playlist becomes the first tile on the Playlists shelf."]
+    },
+    {
       "id": "favourites",
       "target": ".favorites-card",
       "title": "Favourites",
-      "body": "Every song you've starred. Scroll it sideways with the mouse wheel. Play plays them all in order, All shows them as a list.",
+      "body": "Every song you've starred. Scroll it sideways with the mouse wheel. Play plays them all in order, All shows them as a list. Set it to Banner in Settings, Library for one slim row.",
       "tips": ["Right-click a cover to queue it."]
     },
     {
@@ -107,7 +116,7 @@
       "id": "song-grid",
       "target": ".discovery-card",
       "title": "From your library",
-      "body": "A shuffled grid of your own songs, for when you don't know what to play. Shuffle deals a new set, Show all lists everything.",
+      "body": "A shuffled grid of your own songs, for when you don't know what to play. Shuffle deals a new set, Show all lists everything. Settings, Library can turn it into a full list, or order it newest first or like your library.",
       "tips": ["Right-click a cover to queue it."]
     },
     {
@@ -264,7 +273,7 @@
       "title": "Playlists",
       "body": "Every playlist as a cover tile, with Favorites first. Click one to play it. Hover it for the pencil (open the editor) and the bin (delete, after you confirm, with Undo). New playlist starts an empty one. The editor has a Name box for renaming, your songs on the left to drag, shuffle, reverse or remove, and your library on the right to add from. Changes save as you go.",
       "tips": [
-        "Drag a tile to reorder your playlists. The library shelf follows the same order.",
+        "Drag a tile to reorder your playlists. The library shelf follows the same order once it is set to Your order in Settings, Library.",
         "Right-click a cover to add the whole playlist to the queue.",
         "The search box also finds playlists by the songs and artists in them. Enter plays the top match."
       ]

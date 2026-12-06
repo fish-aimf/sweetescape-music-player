@@ -8,8 +8,6 @@ const DEVICE_KEYS = new Set([ 'listeningTime', 'offlineFolder', 'downloadFolder'
 
 const LOCAL_KEYS = [ 'controlBarVisible', 'controlsLayout', 'disguiseCustomUrl', 'faviconDisguise', 'lyricsStageMode', 'playlistSidebarMode', 'playlistSidebarSides' ];
 
-const KEYBIND_ROWS = [ 'keybindsV2', 'keybinds' ];
-
 const THEME_KEY = /^(themeMode|custom[A-Z]\w*|surfaceStyle|glass(Tint|Blur|Sat)|background(Kind|Gradient|Fit|Dim|Blur|AlbumArt)|albumArt(Blur|Sat)|visualizerColor(Mode)?)$/;
 
 const WORD = /^[\w-]{0,40}$/;
@@ -38,7 +36,7 @@ const CUSTOM_DEFAULTS = {
 
 const KIND = Object.fromEntries([ [ 'boolean', 'allowDuplicates autoplay confirmLeave explorerFit isLooping isPlaylistLooping libraryReverseOrder librarySortAlphabetically listeningStatsEnabled visualizerEnabled backgroundAlbumArt' ], [ 'number', 'volume playbackSpeed recentlyPlayedLimit visualizerGain glassTint glassBlur glassSat backgroundDim backgroundBlur albumArtBlur albumArtSat' ], [ 'object', 'batterySaver dataSaver toolbarLayout searchHistory' ], [ 'array', 'sectionOrder' ] ].flatMap(([kind, keys]) => keys.split(' ').map(key => [ key, kind ])));
 
-const GROUPS = [ [ 'Theme', 'fa-palette', /^(themeMode|savedThemes|custom[A-Z])/ ], [ 'Appearance', 'fa-image', /^(surfaceStyle|glass|background|albumArt)/ ], [ 'Visualizer', 'fa-wave-square', /^visualizer/ ], [ 'Playback', 'fa-play', /^(volume|playbackSpeed|isLooping|isPlaylistLooping|autoplay|allowDuplicates)$/ ], [ 'Home & library', 'fa-house', /DisplayLimit$|^(recentlyPlayedLimit|sectionOrder|librarySortAlphabetically|libraryReverseOrder|explorerFit)$/ ], [ 'Layout', 'fa-table-columns', /^(toolbarLayout|controlBarVisible|controlsLayout|playlistSidebar|lyricsStageMode)/ ], [ 'Battery & data saver', 'fa-battery-half', /^(batterySaver|dataSaver)$/ ], [ 'Privacy', 'fa-user-shield', /^(confirmLeave|searchHistory|listeningStatsEnabled|faviconDisguise|disguiseCustomUrl)$/ ] ];
+const GROUPS = [ [ 'Theme', 'fa-palette', /^(themeMode|savedThemes|custom[A-Z])/ ], [ 'Appearance', 'fa-image', /^(surfaceStyle|glass|background|albumArt)/ ], [ 'Visualizer', 'fa-wave-square', /^visualizer/ ], [ 'Playback', 'fa-play', /^(volume|playbackSpeed|isLooping|isPlaylistLooping|autoplay|allowDuplicates)$/ ], [ 'Home & library', 'fa-house', /DisplayLimit$|^(recentlyPlayedLimit|sectionOrder|libraryLayout|librarySortAlphabetically|libraryReverseOrder|explorerFit)$/ ], [ 'Layout', 'fa-table-columns', /^(toolbarLayout|controlBarVisible|controlsLayout|playlistSidebar|lyricsStageMode)/ ], [ 'Battery & data saver', 'fa-battery-half', /^(batterySaver|dataSaver)$/ ], [ 'Privacy', 'fa-user-shield', /^(confirmLeave|searchHistory|listeningStatsEnabled|faviconDisguise|disguiseCustomUrl)$/ ], [ 'Keyboard shortcuts', 'fa-keyboard', /^keybinds$/ ] ];
 
 export function start(player, { kind = 'settings', code = null } = {}) {
   const scope = kind === 'theme' ? 'theme' : 'settings';
@@ -118,6 +116,12 @@ function cleanSetting(player, key, value) {
   if (key === 'savedThemes') {
     return typeof value === 'string' ? cleanThemes(value) : undefined;
   }
+  if (key === 'keybinds') {
+    return cleanKeybinds(value);
+  }
+  if (key === 'libraryLayout') {
+    return player._normalizeLibraryLayout(value) || undefined;
+  }
   if (key === 'searchHistory') {
     return isPlain(value) ? {
       enabled: value.enabled !== false
@@ -190,7 +194,6 @@ function sanitize(player, scope, payload) {
     }
   });
   const local = new Map();
-  let keybinds = null;
   if (scope === 'settings') {
     if (isPlain(payload.l)) {
       LOCAL_KEYS.forEach(key => {
@@ -200,20 +203,25 @@ function sanitize(player, scope, payload) {
         }
       });
     }
-    keybinds = payload.k === undefined ? null : cleanKeybinds(payload.k);
+    if (payload.k !== undefined) {
+      const keybinds = cleanKeybinds(payload.k);
+      if (keybinds === undefined) {
+        return null;
+      }
+      settings.set('keybinds', keybinds);
+    }
   }
-  if (keybinds === undefined || !settings.size && !local.size && !keybinds) {
+  if (!settings.size && !local.size) {
     return null;
   }
   return {
     settings,
-    local,
-    keybinds
+    local
   };
 }
 
 async function collect(player, scope) {
-  const [rows, userRows] = await Promise.all([ player._getAllStoreRows('settings'), player._getAllStoreRows('userSettings') ]);
+  const rows = await player._getAllStoreRows('settings');
   const s = {};
   rows.forEach(row => {
     if (row && typeof row.name === 'string' && Object.hasOwn(row, 'value') && inScope(scope, row.name)) {
@@ -240,24 +248,15 @@ async function collect(player, scope) {
   if (Object.keys(l).length) {
     payload.l = l;
   }
-  if (userRows.some(row => KEYBIND_ROWS.includes(row?.category))) {
-    payload.k = cleanKeybinds({
-      binds: player.keybinds,
-      values: player.valueKeybinds
-    });
-  }
   return payload;
 }
 
-function groupsOf(keys, hasKeybinds) {
+function groupsOf(keys) {
   const found = new Map();
   keys.forEach(key => {
     const group = GROUPS.find(([, , test]) => test.test(key)) || [ 'Other preferences', 'fa-sliders' ];
     found.set(group[0], group[1]);
   });
-  if (hasKeybinds) {
-    found.set('Keyboard shortcuts', 'fa-keyboard');
-  }
   return chips([ ...found ]);
 }
 
@@ -276,7 +275,7 @@ async function share(player, scope) {
     icon: theme ? 'fa-palette' : 'fa-share-nodes',
     shareTitle: theme ? 'SweetEscape theme' : 'SweetEscape settings',
     intro: theme ? 'Anyone who opens this link can preview your colours, background and glass style, then keep them.' : 'Open this link on another device to give it the same settings.',
-    before: [ keys.length || payload.k ? groupsOf(keys, Boolean(payload.k)) : note(theme ? 'Your look is still the default, so the link resets the other device to it.' : 'Everything here is still on its default, so the link resets the other device to the defaults.') ],
+    before: [ keys.length ? groupsOf(keys) : note(theme ? 'Your look is still the default, so the link resets the other device to it.' : 'Everything here is still on its default, so the link resets the other device to the defaults.') ],
     after: [ theme ? null : note('Songs, playlists, history and linked folders stay on this device.'), payload.s.backgroundKind === 'image' ? note('Your background picture is not in the link. The other device will be asked to choose one.') : null ]
   });
 }
@@ -338,7 +337,7 @@ async function receive(player, scope, code) {
     onClose: () => applying || restore?.()
   });
   view.overlay.classList.toggle('share-preview', theme);
-  view.body.append(note(theme ? 'You are looking at a preview of a shared theme:' : 'This link carries settings from another device:'), groupsOf([ ...data.settings.keys(), ...data.local.keys() ], Boolean(data.keybinds)), note(theme ? 'Keep it to replace your colours, background and glass style. Your other settings stay as they are. SweetEscape reloads to apply it.' : 'They replace the settings on this device. Your songs, playlists, history and linked folders are not touched. SweetEscape reloads to apply them.'));
+  view.body.append(note(theme ? 'You are looking at a preview of a shared theme:' : 'This link carries settings from another device:'), groupsOf([ ...data.settings.keys(), ...data.local.keys() ]), note(theme ? 'Keep it to replace your colours, background and glass style. Your other settings stay as they are. SweetEscape reloads to apply it.' : 'They replace the settings on this device. Your songs, playlists, history and linked folders are not touched. SweetEscape reloads to apply them.'));
   const applyBtn = UI.button(theme ? 'Keep theme' : 'Apply settings', {
     variant: 'primary',
     icon: 'fa-check',
@@ -438,7 +437,7 @@ function write(player, scope, data, background) {
   }
   const full = scope === 'settings';
   return new Promise((resolve, reject) => {
-    const tx = player.db.transaction(full ? [ 'settings', 'userSettings' ] : [ 'settings' ], 'readwrite');
+    const tx = player.db.transaction([ 'settings' ], 'readwrite');
     const store = tx.objectStore('settings');
     const existing = store.getAll();
     existing.onsuccess = () => {
@@ -470,16 +469,6 @@ function write(player, scope, data, background) {
         });
       }
     };
-    if (full) {
-      const users = tx.objectStore('userSettings');
-      KEYBIND_ROWS.forEach(category => users.delete(category));
-      if (data.keybinds) {
-        users.put({
-          category: 'keybindsV2',
-          settings: data.keybinds
-        });
-      }
-    }
     tx.oncomplete = () => {
       if (full) {
         LOCAL_KEYS.forEach(key => data.local.has(key) ? localStorage.setItem(key, data.local.get(key)) : localStorage.removeItem(key));

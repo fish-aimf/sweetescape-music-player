@@ -95,8 +95,7 @@ class KaraokePlayer {
           { name: 'songLibrary', keyPath: 'id' },
           { name: 'playlists', keyPath: 'id' },
           { name: 'settings', keyPath: 'name' },
-          { name: 'recentlyPlayed', keyPath: 'type' },
-          { name: 'userSettings', keyPath: 'category' }
+          { name: 'recentlyPlayed', keyPath: 'type' }
         ];
 
         stores.forEach(({ name, keyPath }) => {

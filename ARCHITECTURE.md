@@ -84,9 +84,17 @@ The file has four layers, in order:
   (actions that carry a value, such as Set volume to) are the single source of truth; the settings panel
   is rendered from them. A bind is a string of space-separated steps, each `Ctrl+Alt+Shift+Meta+` then
   a `KeyboardEvent.code` (`Space`, `Ctrl+KeyK`, `KeyG KeyT`). `_buildKeyIndex` turns them into one
-  `Map` plus a prefix `Set`, so a key press is two lookups. Saved as `keybindsV2` in `userSettings`;
-  the old one-key-per-action `keybinds` row is only read, to migrate it. Add a new action to
+  `Map` plus a prefix `Set`, so a key press is two lookups. Saved as the `keybinds` row of the `settings`
+  store. Database version 3 moved them there from the old `userSettings` store and deleted that store
+  (`_keybindsFromRows` also converts the old one-key-per-action format); backups and share links that
+  still carry `userSettings` rows or `k` are converted when imported. Add a new action to
   `KEYBIND_ACTIONS` and a `case` in `runKeybind`; existing users get its default unless the key is taken.
+- Library home: `LIBRARY_SECTIONS` (id → name, icon, looks, orders), `LIBRARY_SIZES` and `LIBRARY_PRESETS`
+  define every look. The `libraryLayout` setting is `{ sections: [{ id, show, style, size, order, title }] }`
+  and always passes through `_normalizeLibraryLayout`, which share links reuse. `renderLibraryView` builds
+  the shown sections in order through `_buildLibrarySection`; Settings, Library and the welcome dialog render
+  from the same tables. A new section needs an entry in `LIBRARY_SECTIONS`, a row in every preset, and a
+  builder in `_buildLibrarySection`. Sizes are CSS variables set by `.library-section.is-size-s|l`.
 - No comments in source files; naming and this document carry the intent.
 
 ### Adding a new dialog
@@ -269,7 +277,7 @@ To add features, fix bugs, or improve performance, you only need to work within 
   - `playlists`
   - `settings`
   - `recentlyPlayed`
-  - `userSettings`
+  - `listeningStats`
 
 ### UI
 - `initializeElements()` — Maps DOM elements  
