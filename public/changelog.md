@@ -924,3 +924,4 @@ YouTube search and playlist import limits raised far higher, since the key pool 
 Removed the leftover third-party hit counter, and every script the site loads from a CDN is now checked against a fixed fingerprint, so a tampered copy is refused instead of run. v85.22.0
 Advertisements fully removed, once and for all: the ad banners, the setting that turned them on and every line of code behind them are gone, so SweetEscape has no ads at all. v85.23.0
 Access codes: paste one into Settings, App to lift the download, search and lyrics limits on that device, for grabbing a whole library at once. The code never leaves the device in share links or backups. v85.24.0
+Offline songs only no longer races through every YouTube song: next and previous jump straight to the nearest song with an offline file, previous works again, and the up next and previous previews only list songs that will actually play. v85.24.1

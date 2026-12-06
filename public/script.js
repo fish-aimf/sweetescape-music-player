@@ -6717,26 +6717,20 @@ class AdvancedMusicPlayer {
     if (this._consumeQueueHead()) {
       return;
     }
-    const source = this.currentPlaylist ? this.currentPlaylist.songs : this.songLibrary;
+    const source = this._getPreviewSource();
     if (!source.length) {
       return;
     }
-    if (this.currentPlaylist && this.temporarilySkippedSongs && this.temporarilySkippedSongs.size > 0) {
-      this.playNextNonSkippedSong();
+    const index = this._playableIndex(1);
+    if (index === null) {
+      this._noPlayableSong();
       return;
     }
-    if (this.currentSongIndex === source.length - 1 && !this.isPlaylistLooping) {
-      if (this.isLocalPlayback && this.localAudio) {
-        this.localAudio.pause();
-      } else if (this.ytPlayer) {
-        this.ytPlayer.stopVideo();
-      }
-      this.isPlaying = false;
-      this.isLocalPlayback = false;
-      this.updatePlayerUI();
+    if (index === -1) {
+      this._haltPlayback();
       return;
     }
-    this.currentSongIndex = (this.currentSongIndex + 1) % source.length;
+    this.currentSongIndex = index;
     const currentSong = source[this.currentSongIndex];
     this.currentSong = currentSong;
     this.saveRecentlyPlayedSong(currentSong);
@@ -6749,30 +6743,16 @@ class AdvancedMusicPlayer {
     this._discordScheduleSend();
   }
   playPreviousSong() {
-    const source = this.currentPlaylist ? this.currentPlaylist.songs : this.songLibrary;
+    const source = this._getPreviewSource();
     if (!source.length) {
       return;
     }
-    if (this.currentPlaylist && this.temporarilySkippedSongs.size > 0) {
-      const totalSongs = source.length;
-      let prevIndex = (this.currentSongIndex - 1 + totalSongs) % totalSongs;
-      const startIndex = prevIndex;
-      while (this.isSongTemporarilySkipped(source[prevIndex])) {
-        prevIndex = (prevIndex - 1 + totalSongs) % totalSongs;
-        if (prevIndex === startIndex) {
-          return;
-        }
-      }
-      this.currentSongIndex = prevIndex;
-      const song = source[this.currentSongIndex];
-      this.currentSong = this.songLibrary.find(s => s.id === song.id) ?? song;
-      this.saveRecentlyPlayedSong(song);
-      this.playSongById(song.videoId);
-      this.updateCurrentSongDisplay();
-      this._discordScheduleSend();
+    const index = this._playableIndex(-1);
+    if (index === null) {
+      this._noPlayableSong();
       return;
     }
-    this.currentSongIndex = (this.currentSongIndex - 1 + source.length) % source.length;
+    this.currentSongIndex = index;
     const song = source[this.currentSongIndex];
     this.currentSong = this.currentPlaylist ? this.songLibrary.find(s => s.id === song.id) ?? song : song;
     this.saveRecentlyPlayedSong(song);
@@ -6831,6 +6811,59 @@ class AdvancedMusicPlayer {
   _getPreviewSource() {
     return this.currentPlaylist ? this.currentPlaylist.songs : this.songLibrary;
   }
+  _offlineSongKeys() {
+    const keys = new Set();
+    const folder = !!this.offlineFolder?.handle;
+    for (const song of this.songLibrary) {
+      if (song.localFileHandle || folder && song.localFileName) {
+        keys.add(song.id);
+        keys.add(song.videoId);
+      }
+    }
+    keys.delete(undefined);
+    return keys;
+  }
+  _navSkipFilter() {
+    const skipped = !!this.currentPlaylist && this.temporarilySkippedSongs?.size > 0;
+    const offline = this.dataSaverActive('offline') ? this._offlineSongKeys() : null;
+    if (!skipped && !offline) {
+      return null;
+    }
+    return song => !song || skipped && this.isSongTemporarilySkipped(song) || !!offline && !offline.has(song.id) && !offline.has(song.videoId);
+  }
+  _playableIndex(step) {
+    const source = this._getPreviewSource();
+    const total = source.length;
+    const skip = this._navSkipFilter();
+    let idx = this.currentSongIndex;
+    for (let steps = 0; steps < total; steps++) {
+      if (step > 0 && idx >= total - 1 && !this.isPlaylistLooping) {
+        return -1;
+      }
+      idx = ((idx + step) % total + total) % total;
+      if (!skip?.(source[idx])) {
+        return idx;
+      }
+    }
+    return null;
+  }
+  _haltPlayback() {
+    if (this.isLocalPlayback && this.localAudio) {
+      this.localAudio.pause();
+    } else if (this.ytPlayer) {
+      this.ytPlayer.stopVideo();
+    }
+    this.isPlaying = false;
+    this.isLocalPlayback = false;
+    this.updatePlayerUI();
+  }
+  _noPlayableSong() {
+    if (this.dataSaverActive('offline')) {
+      this.offlineSkips = 0;
+      this._haltPlayback();
+      this.showStreamingBlocked();
+    }
+  }
   _songToPreviewItem(song) {
     if (!song) {
       return null;
@@ -6866,6 +6899,7 @@ class AdvancedMusicPlayer {
     }
     if (items.length < count && !items.some(i => i.isMarker)) {
       const source = this._getPreviewSource();
+      const skip = this._navSkipFilter();
       if (source.length && this.isLooping) {
         const current = source[this.currentSongIndex];
         if (current) {
@@ -6880,8 +6914,8 @@ class AdvancedMusicPlayer {
           steps++;
           const candidate = source[idx];
           if (!candidate) continue;
-          if (this.currentPlaylist && this.isSongTemporarilySkipped(candidate)) continue;
-          if (idx === this.currentSongIndex && !this.isPlaylistLooping) break;
+          if (idx <= this.currentSongIndex && !this.isPlaylistLooping) break;
+          if (skip?.(candidate)) continue;
           items.push(this._songToPreviewItem(candidate));
           if (idx === this.currentSongIndex) break;
         }
@@ -6896,6 +6930,7 @@ class AdvancedMusicPlayer {
       return items;
     }
     const total = source.length;
+    const skip = this._navSkipFilter();
     let idx = this.currentSongIndex;
     let steps = 0;
     while (items.length < count && steps < total) {
@@ -6903,7 +6938,7 @@ class AdvancedMusicPlayer {
       steps++;
       const candidate = source[idx];
       if (!candidate) continue;
-      if (this.currentPlaylist && this.isSongTemporarilySkipped(candidate)) continue;
+      if (skip?.(candidate)) continue;
       items.push(this._songToPreviewItem(candidate));
       if (idx === this.currentSongIndex) break;
     }
@@ -7217,25 +7252,14 @@ class AdvancedMusicPlayer {
     if (!this.currentPlaylist || !this.currentPlaylist.songs.length) {
       return;
     }
-    const totalSongs = this.currentPlaylist.songs.length;
-    let nextIndex = (this.currentSongIndex + 1) % totalSongs;
-    const startIndex = nextIndex;
-    while (this.isSongTemporarilySkipped(this.currentPlaylist.songs[nextIndex])) {
-      nextIndex = (nextIndex + 1) % totalSongs;
-      if (nextIndex === startIndex) {
-        return;
-      }
-      if (nextIndex === 0 && !this.isPlaylistLooping) {
-        if (this.isLocalPlayback && this.localAudio) {
-          this.localAudio.pause();
-        } else if (this.ytPlayer) {
-          this.ytPlayer.stopVideo();
-        }
-        this.isPlaying = false;
-        this.isLocalPlayback = false;
-        this.updatePlayerUI();
-        return;
-      }
+    const nextIndex = this._playableIndex(1);
+    if (nextIndex === null) {
+      this._noPlayableSong();
+      return;
+    }
+    if (nextIndex === -1) {
+      this._haltPlayback();
+      return;
     }
     this.currentSongIndex = nextIndex;
     this.currentSong = this.currentPlaylist.songs[this.currentSongIndex];
