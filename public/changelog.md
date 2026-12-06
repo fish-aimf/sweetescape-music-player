@@ -917,3 +917,4 @@ Show all in From your library hides the Favourites and Playlists bars so the ful
 When a new version is out, a prompt at the top offers to refresh, and the Refresh button fetches the new files itself, so there is no need for Ctrl + Shift + R. v85.18.0
 Bolder Identify Song icon with thicker strokes that read clearly at toolbar size. v85.18.1
 The Playlists row on the Library tab shows your playlists in a shuffled order each visit, and keeps that order while you use the page. v85.18.2
+Share settings in Settings, App makes a link that copies your theme, appearance, visualizer, keyboard shortcuts and layout to another device. Songs, playlists and linked folders stay put, and a custom background picture is chosen again on the other device. v85.19.0

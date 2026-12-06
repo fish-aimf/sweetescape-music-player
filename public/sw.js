@@ -39,7 +39,7 @@ async function getActiveCacheName() {
   return activeCacheName;
 }
 
-const NETWORK_ONLY_PREFIXES = [ "/api/", "/guide/", "/learn/", "/introduction", "/tutorial" ];
+const NETWORK_ONLY_PREFIXES = [ "/api/", "/guide/", "/learn/", "/share/", "/introduction", "/tutorial" ];
 
 const STATIC_ASSETS = [ "/", "/index.html", "/style.css", "/ui-system.css", "/all.min.css", "/script.js", "/karaoke-encoder.js", "/favicon.svg", "/lite", "/lite.js", "/lite.css", "/register-sw.js", "/webfonts/fa-solid-900.woff2", "/manifest.webmanifest", "/icons/icon-192.png" ];
 

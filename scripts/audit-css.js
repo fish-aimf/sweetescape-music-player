@@ -25,6 +25,11 @@ const GROUPS = [
     sources: [ 'public/guide/guide.js' ]
   },
   {
+    label: 'share',
+    css: [ 'public/share/settings.css' ],
+    sources: [ 'public/share/settings.js' ]
+  },
+  {
     label: 'lite',
     css: [ 'public/lite.css' ],
     sources: [ 'public/lite.html', 'public/lite.js' ]

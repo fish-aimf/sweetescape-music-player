@@ -834,6 +834,7 @@ class AdvancedMusicPlayer {
         this.showWelcomeModal();
       }
       this.checkIncomingPlaylistShare();
+      this.checkIncomingSettingsShare();
       this._offerRelinkAfterRestore();
       this.requestPersistentStorage();
     } catch (error) {
@@ -876,6 +877,7 @@ class AdvancedMusicPlayer {
     this.setupKeyboardControls();
     this.setupMediaSession();
     this.elements.installAppBtn?.addEventListener('click', () => this.installApp());
+    this.elements.shareSettingsBtn?.addEventListener('click', () => this.openSettingsShare());
     this.syncInstallButton();
     this.setupNavigationGuards();
     this.setupGuideHotkey();
@@ -1134,6 +1136,7 @@ class AdvancedMusicPlayer {
       confirmLeaveToggle: document.getElementById('confirmLeaveToggle'),
       installAppGroup: document.getElementById('installAppGroup'),
       installAppBtn: document.getElementById('installAppBtn'),
+      shareSettingsBtn: document.getElementById('shareSettingsBtn'),
       lsPanel: document.getElementById('lsPanel'),
       lsRangeTabs: document.getElementById('lsRangeTabs'),
       listeningStatsToggle: document.getElementById('listeningStatsToggle')
@@ -2114,6 +2117,24 @@ class AdvancedMusicPlayer {
       return;
     }
     this.showSharedPlaylistPrompt(payload);
+  }
+  checkIncomingSettingsShare() {
+    const match = location.pathname.match(/^\/share\/settings(?:\/([^/]*))?\/?$/);
+    if (match) {
+      history.replaceState(null, '', '/' + location.search + location.hash);
+      this.openSettingsShare(match[1] || '');
+    }
+  }
+  openSettingsShare(code = null) {
+    this.settingsSharePromise ??= import('/share/settings.js').then(share => share.start(this, {
+      code
+    })).catch(error => {
+      console.error('Settings sharing failed:', error);
+      this.showNotification('Settings sharing did not work. Check your connection and try again.', 'error');
+    }).finally(() => {
+      this.settingsSharePromise = null;
+    });
+    return this.settingsSharePromise;
   }
   showSharedPlaylistPrompt(payload) {
     const songCount = payload.s.length;

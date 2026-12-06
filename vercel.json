@@ -20,6 +20,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/share/settings/:code*",
+      "destination": "/index.html"
+    },
+    {
       "source": "/song/:videoId",
       "destination": "/api/song/:videoId"
     },
@@ -76,6 +80,12 @@
   "headers": [
     {
       "source": "/guide/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
+      "source": "/share/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "no-store" }
       ]

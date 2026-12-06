@@ -12,12 +12,12 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 | Source | sha256 (first 12) | Lines |
 |---|---|---|
-| `public/script.js` | `53c3b15010c9` | 23489 |
-| `public/index.html` | `5594fffacf82` | 1562 |
+| `public/script.js` | `f3062153f581` | 23514 |
+| `public/index.html` | `4e6cfe068993` | 1567 |
 | `public/lite.js` | `ab24617b0e5c` | 459 |
 | `public/karaoke-player.js` | `3e6bb16779a4` | 682 |
 | `public/karaoke-encoder.js` | `d277db62d9e9` | 147 |
-| `public/sw.js` | `28a24204e15a` | 417 |
+| `public/sw.js` | `edc767823875` | 417 |
 
 ---
 
@@ -38,7 +38,7 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 ---
 
-## `AdvancedMusicPlayer` by topic (876 methods)
+## `AdvancedMusicPlayer` by topic (878 methods)
 
 Names only. `grep -n "^  name(" public/script.js` gives the current line, and a name
 here that you cannot find has been renamed since this file was generated.
@@ -85,7 +85,7 @@ here that you cannot find has been renamed since this file was generated.
 
 ### Settings, import & export
 
-`exportFullBackup` · `importFullBackup` · `_discordSendBackup` · `_discordOfferRestore` · `_songDownloadBtnHtml` · `disguiseIconUrl` · `applyFaviconDisguise` · `showExportDropdown` · `hideExportDropdown` · `addImportedSongsOneByOne` · `setupExportButtonListeners` · `handleOpenSettings` · `handleCloseSettings` · `initializeSettingsContent` · `showSettingsSection` · `getSetting` · `initializeAdvertisementSettings` · `syncMixLabImportButton` · `openSettingsSection` · `initDiscordConnection` · `closeDiscordConnection` · `sendDiscordRPC` · `updateDiscordButtonUI` · `_discordRefreshSteps` · `_discordShowError` · `_discordShowSuccess` · `_discordSyncPreview` · `_discordSyncFields` · `_discordOnFieldEdit` · `_discordResetFields` · `_discordSendNow` · `_discordScheduleSend` · `_discordGetAuto` · `_discordGetEffective` · `_discordSyncLastUpdate` · `_discordStartLastUpdateTick` · `_discordStopLastUpdateTick` · `_discordPlayback` · `_discordAppOutdated` · `_discordRefreshInstallHint` · `_discordLaunchApp` · `_discordRetry`
+`exportFullBackup` · `importFullBackup` · `_discordSendBackup` · `_discordOfferRestore` · `checkIncomingSettingsShare` · `openSettingsShare` · `_songDownloadBtnHtml` · `disguiseIconUrl` · `applyFaviconDisguise` · `showExportDropdown` · `hideExportDropdown` · `addImportedSongsOneByOne` · `setupExportButtonListeners` · `handleOpenSettings` · `handleCloseSettings` · `initializeSettingsContent` · `showSettingsSection` · `getSetting` · `initializeAdvertisementSettings` · `syncMixLabImportButton` · `openSettingsSection` · `initDiscordConnection` · `closeDiscordConnection` · `sendDiscordRPC` · `updateDiscordButtonUI` · `_discordRefreshSteps` · `_discordShowError` · `_discordShowSuccess` · `_discordSyncPreview` · `_discordSyncFields` · `_discordOnFieldEdit` · `_discordResetFields` · `_discordSendNow` · `_discordScheduleSend` · `_discordGetAuto` · `_discordGetEffective` · `_discordSyncLastUpdate` · `_discordStartLastUpdateTick` · `_discordStopLastUpdateTick` · `_discordPlayback` · `_discordAppOutdated` · `_discordRefreshInstallHint` · `_discordLaunchApp` · `_discordRetry`
 
 ### Uncategorised
 
@@ -121,11 +121,11 @@ The rest match their id exactly.
 | `changelogModal` | 657 | `changelog-modal ui-overlay` |
 | `subtitlesImportModal` | 666 | `subtitles-import-modal-overlay ui-overlay` |
 | `settingsModal` | 735 | `settings-modal ui-overlay` |
-| `recentlyPlayedModal` | 1219 | `recently-played-modal-bg ui-overlay` |
-| `lyricsModal` | 1234 | `lyrics-maker-modal hidden ui-overlay` |
-| `downloadModal` | 1385 | `dl-overlay ui-overlay` |
-| `shazamModal` | 1477 | `sz-overlay ui-overlay` |
-| `statsModal` | 1528 | `ls-overlay ui-overlay` |
+| `recentlyPlayedModal` | 1224 | `recently-played-modal-bg ui-overlay` |
+| `lyricsModal` | 1239 | `lyrics-maker-modal hidden ui-overlay` |
+| `downloadModal` | 1390 | `dl-overlay ui-overlay` |
+| `shazamModal` | 1482 | `sz-overlay ui-overlay` |
+| `statsModal` | 1533 | `ls-overlay ui-overlay` |
 
 ---
 

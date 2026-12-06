@@ -422,7 +422,13 @@
       "id": "settings-button",
       "target": "#settingsButton",
       "title": "Settings",
-      "body": "Every setting, as a grid of tiles: theme, background and glass, visualizer, library, offline playback for linking a folder of audio files, Music Explorer, shortcuts, battery saver, metered connection for saving mobile data, privacy and stats, installing the app, and help."
+      "body": "Every setting, as a grid of tiles: theme, background and glass, visualizer, library, offline playback for linking a folder of audio files, Music Explorer, shortcuts, battery saver, metered connection for saving mobile data, privacy and stats, installing the app, sharing your settings with another device, and help."
+    },
+    {
+      "id": "share-settings",
+      "target": "#shareSettingsBtn",
+      "title": "Share settings",
+      "body": "Makes a link that copies your theme, appearance, visualizer, keyboard shortcuts, layout and other settings to another device. Open it there and press Apply settings; the page reloads with them. Songs, playlists, history and linked folders are not in the link. If you use your own background picture, the other device asks you to choose one, because pictures are not part of the link."
     },
     {
       "id": "listening-time",
