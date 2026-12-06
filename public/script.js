@@ -681,7 +681,6 @@ class AdvancedMusicPlayer {
     this.disguiseDialog = null;
     this.webEmbedOverlay = null;
     this.dismissLayers = new Map();
-    this.adsEnabled = false;
     this.visualizerEnabled = true;
     this.batterySaver = this.getBatterySaverDefaults();
     this.dataSaver = this.getDataSaverDefaults();
@@ -885,7 +884,9 @@ class AdvancedMusicPlayer {
     this.renderInitialState();
     this.renderAdditionalDetails();
     this.setupLyricsTabContextMenu();
-    this.initializeAdvertisementSettings();
+    if (this.db?.objectStoreNames.contains('settings')) {
+      this.db.transaction([ 'settings' ], 'readwrite').objectStore('settings').delete('advertisementEnabled');
+    }
     this.initializeVisualizer();
     this.initBatterySaver();
     this.initDataSaver();
@@ -1090,7 +1091,6 @@ class AdvancedMusicPlayer {
       errorColorPicker: document.getElementById('errorColorPicker'),
       errorHoverColorPicker: document.getElementById('errorHoverColorPicker'),
       youtubeRedColorPicker: document.getElementById('youtubeRedColorPicker'),
-      adsToggle: document.getElementById('adsToggle'),
       recentlyPlayedStorageLimit: document.getElementById('recentlyPlayedStorageLimit'),
       saveDiscoverMoreSettings: document.getElementById('saveDiscoverMoreSettings'),
       discordButton: document.getElementById('discordButton'),
@@ -1243,7 +1243,6 @@ class AdvancedMusicPlayer {
       settingsModalClick: this.handleSettingsModalClick.bind(this),
       themeModeChange: this.handleThemeModeChange.bind(this),
       saveCustomTheme: this.handleSaveCustomTheme.bind(this),
-      adsToggle: this.handleAdsToggle.bind(this),
       toggleTopicKeyword: this.toggleTopicKeyword.bind(this),
       librarySearchKeydown: e => {
         if (e.key === 'Enter') {
@@ -1270,7 +1269,7 @@ class AdvancedMusicPlayer {
       refreshRandomRecommendations: () => this.refreshRandomRecommendations(),
       visualizerToggle: e => this.handleVisualizerToggle(e)
     };
-    const simpleBindings = [ [ this.elements.addSongBtn, 'click', handlers.addSong ], [ this.elements.addSongToPlaylistBtn, 'click', handlers.addSongToPlaylist ], [ this.elements.playPauseBtn, 'click', handlers.togglePlayPause ], [ this.elements.prevBtn, 'click', handlers.playPrevious ], [ this.elements.nextBtn, 'click', handlers.playNext ], [ this.elements.loopBtn, 'click', handlers.toggleLoop ], [ this.elements.showPlaylistBtn, 'click', handlers.toggleSidebar ], [ this.elements.closeSidebarBtn, 'click', handlers.toggleSidebar ], [ this.elements.themeToggle, 'click', handlers.toggleTheme ], [ this.elements.autoplayBtn, 'click', handlers.toggleAutoplay ], [ this.elements.speedBtn, 'click', handlers.toggleSpeedOptions ], [ this.elements.volumeSlider, 'input', handlers.volumeChange ], [ this.elements.progressBar, 'click', handlers.seekMusic ], [ this.elements.currentSongName, 'contextmenu', handlers.songNameRightClick ], [ this.elements.toggleControlBarBtn, 'click', handlers.toggleControlBar ], [ this.elements.modifyLibraryBtn, 'click', handlers.openLibraryModal ], [ this.elements.closeLibraryModalBtn, 'click', handlers.closeLibraryModal ], [ this.elements.importLibraryBtn, 'click', handlers.importLibrary ], [ this.elements.exportLibraryBtn, 'click', handlers.exportLibrary ], [ this.elements.libraryModificationTabAddSong, 'click', handlers.libraryModificationTabAddSongClick ], [ this.elements.libraryModificationTabImportExport, 'click', handlers.libraryModificationTabImportExportClick ], [ this.elements.loopPlaylistBtn, 'click', handlers.togglePlaylistLoop ], [ this.elements.discordButton, 'click', handlers.discordClick ], [ this.elements.librarySortToggle, 'change', handlers.librarySortToggle ], [ this.elements.libraryReverseToggle, 'change', handlers.libraryReverseToggle ], [ this.elements.closeImportModalBtn, 'click', handlers.closeImportModal ], [ this.elements.importSongsBtn, 'click', handlers.importSongs ], [ this.elements.playlistSearch, 'input', handlers.filterPlaylists ], [ this.elements.playlistSearch, 'keypress', handlers.playlistSearchEnter ], [ this.elements.newPlaylistBtn, 'click', handlers.newPlaylist ], [ this.elements.artistPlaylistBtn, 'click', handlers.artistPlaylist ], [ this.elements.youtubePlaylistBtn, 'click', handlers.youtubePlaylist ], [ this.elements.songUrlPlaylistHint, 'click', handlers.songUrlPlaylistHint ], [ this.elements.settingsButton, 'click', handlers.openSettings ], [ this.elements.settingsCloseBtn, 'click', handlers.closeSettings ], [ this.elements.settingsModal, 'click', handlers.settingsModalClick ], [ this.elements.themeMode, 'change', handlers.themeModeChange ], [ this.elements.saveCustomTheme, 'click', handlers.saveCustomTheme ], [ this.elements.adsToggle, 'change', handlers.adsToggle ], [ this.elements.saveDiscoverMoreSettings, 'click', handlers.saveDiscoverMoreSettings ], [ this.elements.visualizerToggle, 'change', handlers.visualizerToggle ], [ this.elements.visualizerStyleGrid, 'click', this.handleVisualizerStyleClick.bind(this) ], [ this.elements.visualizerGain, 'input', this.handleVisualizerGainInput.bind(this) ], [ this.elements.findSongsBtn, 'click', handlers.findSongsOpen ], [ this.elements.closeFindSongs, 'click', handlers.findSongsClose ], [ this.elements.statsButton, 'click', this.openStatsModal.bind(this) ], [ this.elements.disguiseButton, 'click', this.openDisguiseModal.bind(this) ], [ this.elements.lsPanel, 'click', this._handleStatsShowAllClick.bind(this) ], [ this.elements.lsPanel, 'input', this._handleStatsSearchInput.bind(this) ], [ this.elements.lsPanel, 'keydown', this._handleStatsRowKeydown.bind(this) ], [ document.getElementById('lsCloseBtn'), 'click', this.closeStatsModal.bind(this) ], [ this.elements.lsRangeTabs, 'click', this._handleStatsRangeToggle.bind(this) ], [ this.elements.listeningStatsToggle, 'change', this.handleListeningStatsToggle.bind(this) ], [ this.elements.libTopicBtn, 'click', handlers.toggleTopicKeyword ] ];
+    const simpleBindings = [ [ this.elements.addSongBtn, 'click', handlers.addSong ], [ this.elements.addSongToPlaylistBtn, 'click', handlers.addSongToPlaylist ], [ this.elements.playPauseBtn, 'click', handlers.togglePlayPause ], [ this.elements.prevBtn, 'click', handlers.playPrevious ], [ this.elements.nextBtn, 'click', handlers.playNext ], [ this.elements.loopBtn, 'click', handlers.toggleLoop ], [ this.elements.showPlaylistBtn, 'click', handlers.toggleSidebar ], [ this.elements.closeSidebarBtn, 'click', handlers.toggleSidebar ], [ this.elements.themeToggle, 'click', handlers.toggleTheme ], [ this.elements.autoplayBtn, 'click', handlers.toggleAutoplay ], [ this.elements.speedBtn, 'click', handlers.toggleSpeedOptions ], [ this.elements.volumeSlider, 'input', handlers.volumeChange ], [ this.elements.progressBar, 'click', handlers.seekMusic ], [ this.elements.currentSongName, 'contextmenu', handlers.songNameRightClick ], [ this.elements.toggleControlBarBtn, 'click', handlers.toggleControlBar ], [ this.elements.modifyLibraryBtn, 'click', handlers.openLibraryModal ], [ this.elements.closeLibraryModalBtn, 'click', handlers.closeLibraryModal ], [ this.elements.importLibraryBtn, 'click', handlers.importLibrary ], [ this.elements.exportLibraryBtn, 'click', handlers.exportLibrary ], [ this.elements.libraryModificationTabAddSong, 'click', handlers.libraryModificationTabAddSongClick ], [ this.elements.libraryModificationTabImportExport, 'click', handlers.libraryModificationTabImportExportClick ], [ this.elements.loopPlaylistBtn, 'click', handlers.togglePlaylistLoop ], [ this.elements.discordButton, 'click', handlers.discordClick ], [ this.elements.librarySortToggle, 'change', handlers.librarySortToggle ], [ this.elements.libraryReverseToggle, 'change', handlers.libraryReverseToggle ], [ this.elements.closeImportModalBtn, 'click', handlers.closeImportModal ], [ this.elements.importSongsBtn, 'click', handlers.importSongs ], [ this.elements.playlistSearch, 'input', handlers.filterPlaylists ], [ this.elements.playlistSearch, 'keypress', handlers.playlistSearchEnter ], [ this.elements.newPlaylistBtn, 'click', handlers.newPlaylist ], [ this.elements.artistPlaylistBtn, 'click', handlers.artistPlaylist ], [ this.elements.youtubePlaylistBtn, 'click', handlers.youtubePlaylist ], [ this.elements.songUrlPlaylistHint, 'click', handlers.songUrlPlaylistHint ], [ this.elements.settingsButton, 'click', handlers.openSettings ], [ this.elements.settingsCloseBtn, 'click', handlers.closeSettings ], [ this.elements.settingsModal, 'click', handlers.settingsModalClick ], [ this.elements.themeMode, 'change', handlers.themeModeChange ], [ this.elements.saveCustomTheme, 'click', handlers.saveCustomTheme ], [ this.elements.saveDiscoverMoreSettings, 'click', handlers.saveDiscoverMoreSettings ], [ this.elements.visualizerToggle, 'change', handlers.visualizerToggle ], [ this.elements.visualizerStyleGrid, 'click', this.handleVisualizerStyleClick.bind(this) ], [ this.elements.visualizerGain, 'input', this.handleVisualizerGainInput.bind(this) ], [ this.elements.findSongsBtn, 'click', handlers.findSongsOpen ], [ this.elements.closeFindSongs, 'click', handlers.findSongsClose ], [ this.elements.statsButton, 'click', this.openStatsModal.bind(this) ], [ this.elements.disguiseButton, 'click', this.openDisguiseModal.bind(this) ], [ this.elements.lsPanel, 'click', this._handleStatsShowAllClick.bind(this) ], [ this.elements.lsPanel, 'input', this._handleStatsSearchInput.bind(this) ], [ this.elements.lsPanel, 'keydown', this._handleStatsRowKeydown.bind(this) ], [ document.getElementById('lsCloseBtn'), 'click', this.closeStatsModal.bind(this) ], [ this.elements.lsRangeTabs, 'click', this._handleStatsRangeToggle.bind(this) ], [ this.elements.listeningStatsToggle, 'change', this.handleListeningStatsToggle.bind(this) ], [ this.elements.libTopicBtn, 'click', handlers.toggleTopicKeyword ] ];
     simpleBindings.forEach(([element, event, handler]) => {
       if (element) {
         element.addEventListener(event, handler);
@@ -12013,20 +12012,12 @@ class AdvancedMusicPlayer {
     const targetElement = controlBarContainer || document.querySelector('.player-controls').parentElement;
     const layoutToggleBtn = document.querySelector('.layout-toggle-button');
     const isVisible = targetElement.style.visibility !== 'hidden';
-    const leftBanner = document.querySelector('.left-advertisement-banner');
-    const rightBanner = document.querySelector('.right-advertisement-banner');
     if (isVisible) {
       targetElement.style.visibility = 'hidden';
       targetElement.style.position = 'absolute';
       targetElement.style.pointerEvents = 'none';
       localStorage.setItem('controlBarVisible', 'false');
       document.body.classList.add('control-bar-hidden');
-      if (leftBanner) {
-        leftBanner.classList.add('expanded');
-      }
-      if (rightBanner) {
-        rightBanner.classList.add('expanded');
-      }
       if (layoutToggleBtn && !targetElement.contains(layoutToggleBtn)) {
         layoutToggleBtn.style.visibility = 'visible';
         layoutToggleBtn.style.position = '';
@@ -12038,12 +12029,6 @@ class AdvancedMusicPlayer {
       targetElement.style.pointerEvents = 'auto';
       localStorage.setItem('controlBarVisible', 'true');
       document.body.classList.remove('control-bar-hidden');
-      if (leftBanner) {
-        leftBanner.classList.remove('expanded');
-      }
-      if (rightBanner) {
-        rightBanner.classList.remove('expanded');
-      }
     }
   }
   exportLibrary() {
@@ -12583,7 +12568,6 @@ class AdvancedMusicPlayer {
   initializeSettingsContent() {
     this.loadThemeMode();
     this.loadCustomThemeColors();
-    this.loadAdvertisementSettingsInModal();
     this.showSettingsSection(null);
     this.loadDiscoverMoreSettings();
     this.loadLibrarySortSetting();
@@ -12627,11 +12611,6 @@ class AdvancedMusicPlayer {
       if (iframe && !iframe.src) {
         iframe.src = iframe.dataset.src;
       }
-    }
-  }
-  loadAdvertisementSettingsInModal() {
-    if (this.elements.adsToggle) {
-      this.elements.adsToggle.checked = this.adsEnabled;
     }
   }
   loadThemeMode() {
@@ -13899,107 +13878,6 @@ class AdvancedMusicPlayer {
       });
       tx.oncomplete = resolve;
       tx.onerror = reject;
-    });
-  }
-  async loadAdvertisementSettings() {
-    try {
-      if (!this.db || !this.db.objectStoreNames.contains('settings')) {
-        this.adsEnabled = false;
-        this.updateAdvertisementDisplay();
-        return;
-      }
-      const transaction = this.db.transaction([ 'settings' ], 'readonly');
-      const store = transaction.objectStore('settings');
-      const request = store.get('advertisementEnabled');
-      return new Promise(resolve => {
-        request.onsuccess = event => {
-          const result = event.target.result;
-          if (result && typeof result.value !== 'undefined') {
-            this.adsEnabled = result.value;
-          } else {
-            this.adsEnabled = false;
-          }
-          this.updateAdvertisementDisplay();
-          resolve();
-        };
-        request.onerror = () => {
-          console.warn('Error reading advertisement settings, using default');
-          this.adsEnabled = false;
-          this.updateAdvertisementDisplay();
-          resolve();
-        };
-      });
-    } catch (error) {
-      console.error('Error loading advertisement settings:', error);
-      this.adsEnabled = false;
-      this.updateAdvertisementDisplay();
-    }
-  }
-  async saveAdvertisementSettings() {
-    try {
-      if (!this.db) {
-        console.error('Database not available for saving advertisement settings');
-        return;
-      }
-      if (!this.db.objectStoreNames.contains('settings')) {
-        console.error("Settings store doesn't exist");
-        return;
-      }
-      const transaction = this.db.transaction([ 'settings' ], 'readwrite');
-      const store = transaction.objectStore('settings');
-      const settingsData = {
-        name: 'advertisementEnabled',
-        value: this.adsEnabled,
-        lastUpdated: (new Date()).toISOString()
-      };
-      const request = store.put(settingsData);
-      return new Promise((resolve, reject) => {
-        request.onsuccess = () => {
-          resolve();
-        };
-        request.onerror = event => {
-          console.error('Error saving advertisement settings:', event.target.error);
-          reject(event.target.error);
-        };
-      });
-    } catch (error) {
-      console.error('Error in saveAdvertisementSettings:', error);
-    }
-  }
-  handleAdsToggle(event) {
-    this.adsEnabled = event.target.checked;
-    this.updateAdvertisementDisplay();
-    this.saveAdvertisementSettings();
-  }
-  updateAdvertisementDisplay() {
-    const leftBanner = document.querySelector('.left-advertisement-banner');
-    const rightBanner = document.querySelector('.right-advertisement-banner');
-    if (this.adsEnabled) {
-      document.body.classList.add('ads-enabled');
-      if (leftBanner && !leftBanner.querySelector('iframe')) {
-        leftBanner.innerHTML = `<iframe data-aa='2404119' src='//acceptable.a-ads.com/2404119' style='border:0px; padding:0; width:100%; height:100%; overflow:hidden; background-color: transparent;'></iframe>`;
-      }
-      if (rightBanner && !rightBanner.querySelector('iframe')) {
-        rightBanner.innerHTML = `<iframe data-aa='2404119' src='//acceptable.a-ads.com/2404119' style='border:0px; padding:0; width:100%; height:100%; overflow:hidden; background-color: transparent;'></iframe>`;
-      }
-    } else {
-      document.body.classList.remove('ads-enabled');
-      if (leftBanner) {
-        leftBanner.innerHTML = '';
-      }
-      if (rightBanner) {
-        rightBanner.innerHTML = '';
-      }
-    }
-    if (this.elements.adsToggle) {
-      this.elements.adsToggle.checked = this.adsEnabled;
-    }
-  }
-  initializeAdvertisementSettings() {
-    this.loadAdvertisementSettings().catch(error => {
-      console.error('Failed to load advertisement settings:', error);
-      this.adsEnabled = false;
-      this.updateAdvertisementDisplay();
     });
   }
   initializeVisualizer() {

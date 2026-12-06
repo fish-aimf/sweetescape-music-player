@@ -34,7 +34,7 @@ SweetEscape is built by one developer (fish-aimf) in plain HTML, CSS and JavaScr
 - No account and no server-side copy of the library
 - Mix Lab sends only the name and artist of the songs picked as seeds (or the typed mood, genre or artist) to the Deezer music catalog, through the site's API
 - Songs play through YouTube's privacy-enhanced mode (youtube-nocookie.com), and listening sets no advertising or tracking cookies
-- Optional advertising is off by default; listening statistics are off until turned on
+- No ads; listening statistics are off until turned on
 
 ## Common questions
 

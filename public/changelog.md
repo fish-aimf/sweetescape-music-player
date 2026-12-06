@@ -922,3 +922,4 @@ Share links get their own short paths: /settings/ for settings (old /share/setti
 Security hardening that changes nothing you do: song share pages accept only real video ids, everything from the shared song cache, Billboard charts and recognition results is escaped before it is shown, the app page now runs only its own scripts, and the music APIs have per-visitor limits set far above normal use (a long download queue just waits a moment instead of failing). v85.21.0
 YouTube search and playlist import limits raised far higher, since the key pool has plenty of room. v85.21.1
 Removed the leftover third-party hit counter, and every script the site loads from a CDN is now checked against a fixed fingerprint, so a tampered copy is refused instead of run. v85.22.0
+Advertisements fully removed, once and for all: the ad banners, the setting that turned them on and every line of code behind them are gone, so SweetEscape has no ads at all. v85.23.0

@@ -184,8 +184,6 @@ body {
 .toggle-input {
   display: none;
 }
-.ads-enabled .left-advertisement-banner,
-.ads-enabled .right-advertisement-banner,
 .discovery-card.expanded .discovery-expanded-list,
 .favorites-card.expanded .favorites-expanded-list,
 .lyrics-tab.active,
@@ -590,9 +588,6 @@ body {
 .billboard-song-item:last-child,
 .changelog-modal-body li:last-child {
   border-bottom: currentcolor;
-}
-.right-advertisement-banner {
-  right: 0;
 }
 .playlist-sidebar {
   position: fixed;
@@ -1981,22 +1976,6 @@ body:has(#ytPlayer.fullscreen-video) {
   letter-spacing: 0.05em;
   color: var(--text-secondary);
 }
-.left-advertisement-banner,
-.right-advertisement-banner {
-  position: fixed;
-  top: 0;
-  width: calc(-520px + 50vw);
-  height: 75vh;
-  z-index: 1;
-  display: none;
-}
-.left-advertisement-banner {
-  left: 0;
-}
-.ads-enabled .left-advertisement-banner.expanded,
-.ads-enabled .right-advertisement-banner.expanded {
-  height: 100vh;
-}
 .theme-import-export {
   margin-top: var(--ui-space-4);
   padding-top: var(--ui-space-4);
@@ -2823,12 +2802,6 @@ body:has(#ytPlayer.fullscreen-video) {
 .toggle-switch .toggle-input:focus-visible + .toggle-label {
   outline: 2px solid var(--accent-color);
   outline-offset: 2px;
-}
-@media (max-width: 1080px) {
-  .left-advertisement-banner,
-  .right-advertisement-banner {
-    display: none !important;
-  }
 }
 .subtitles-import-modal-overlay {
   position: fixed;
@@ -4305,10 +4278,6 @@ body:has(#ytPlayer.fullscreen-video) {
 }
 .discord-modal-footer .discord-btn-primary {
   margin-left: auto;
-}
-body.playlist-expanded-active .left-advertisement-banner,
-body.playlist-expanded-active .right-advertisement-banner {
-  display: none !important;
 }
 .saved-theme-actions {
   display: flex;
@@ -9594,7 +9563,7 @@ body.playlist-expanded-active .right-advertisement-banner {
 }
 .lyrics-stage-open .app-container > :not(.now-playing, .ui-overlay),
 .global-library-open .app-container > :not(.now-playing, .playlist-sidebar, .ui-overlay),
-:is(.lyrics-stage-open, .global-library-open) :is(.watermark, .version-display, .left-advertisement-banner, .right-advertisement-banner) {
+:is(.lyrics-stage-open, .global-library-open) :is(.watermark, .version-display) {
   display: none;
 }
 .global-library-open .playlist-sidebar {
