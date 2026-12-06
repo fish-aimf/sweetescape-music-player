@@ -148,7 +148,7 @@
       ]
     },
     {
-      "source": "/((?!ai-transcriber|ping).*)",
+      "source": "/((?!ai-transcriber).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -157,7 +157,7 @@
       ]
     },
     {
-      "source": "/(ai-transcriber|ping)(.*)",
+      "source": "/ai-transcriber(.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",

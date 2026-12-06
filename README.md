@@ -68,7 +68,6 @@ SweetEscape is a **self-contained static website** that:
 | Storage            | LocalStorage, SessionStorage, IndexedDB |
 | Backend (optional) | Supabase                                |
 | Hosting            | Vercel (previously Glitch.me )          |
-| Analytics          | Google Analytics, FreeVisitors Counter  |
 
 ---
 

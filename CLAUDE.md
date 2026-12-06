@@ -66,8 +66,12 @@ usage (its rate limit only stops runaway scripts). Repeats are still served from
   the query) and only randomise retries. Never put `Math.random()` or a timestamp in a
   cacheable API URL.
 - A key that answers 403 goes into `exhaustedYouTubeKeys` and is skipped for the session.
-- Third-party scripts are pinned to exact versions (`@supabase/supabase-js@2.118.0`,
-  `pako@2.1.0`), which jsDelivr serves `immutable`. Don't use a range like `@2`.
+- Third-party scripts are pinned to exact versions and an exact file (`@supabase/supabase-js@2.118.0/dist/umd/supabase.js`,
+  `pako@2.1.0/dist/pako.min.js`) with a Subresource Integrity hash. `loadScriptOnce()` refuses a remote
+  URL that has no entry in `SCRIPT_INTEGRITY`; static `<script>`/`<link>` tags to a CDN carry
+  `integrity` + `crossorigin="anonymous"`. Hash with
+  `curl -sL URL | openssl dgst -sha384 -binary | openssl base64 -A`. GitHub Actions are pinned to a
+  commit SHA, never a tag.
 - `api/youtube`, `deezer`, `musixmatch`, `shazam`, `download` and `count` call `rateLimit(req, res, name)`
   from `api/_lib/rate-limit.js` before going upstream. Limits per IP live in `RULES`: an in-memory
   token bucket per instance (zero latency) plus, for the RapidAPI-backed ones, an hourly counter in the
@@ -79,8 +83,8 @@ usage (its rate limit only stops runaway scripts). Repeats are still served from
 ## Content Security Policy
 
 - `vercel.json` sends a site-wide CSP: scripts only from self, jsDelivr, cdnjs and YouTube, no `eval`,
-  no plugins, no foreign `<base>`. `ai-transcriber` and `ping` keep the old open policy because they
-  load third-party scripts. A new script origin must be added there.
+  no plugins, no foreign `<base>`. `ai-transcriber` keeps the old open policy because it loads
+  Puter's unpinned SDK. A new script origin must be added there.
 - `index.html` adds a stricter `<meta>` CSP with **no `'unsafe-inline'` for scripts**. Do not add inline
   `<script>` blocks or `on*=` attributes to it or to markup built in `script.js`: they will not run. Use
   `data-call="method"` (+ `data-args="${this.callArgs(a, b)}"`) and list the method in `INLINE_ACTIONS`

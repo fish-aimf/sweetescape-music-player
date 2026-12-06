@@ -16315,7 +16315,7 @@ class AdvancedMusicPlayer {
       return Promise.resolve(this.supabase);
     }
     if (!this.supabaseReadyPromise) {
-      this.supabaseReadyPromise = loadScriptOnce('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0').then(() => {
+      this.supabaseReadyPromise = loadScriptOnce('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js').then(() => {
         const supabaseUrl = 'https://cwhxanbpymkngzpbsshh.supabase.co';
         const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN3aHhhbmJweW1rbmd6cGJzc2hoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM4NTQzMTksImV4cCI6MjA2OTQzMDMxOX0.6K3eM1XoWaPmyMHsLYgw0mAnSxYjME4clflL4PxQalQ';
         this.supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
@@ -21759,7 +21759,7 @@ class AdvancedMusicPlayer {
           pump();
           return;
         }
-        if (data.status === 'ok' && data.link) {
+        if (data.status === 'ok' && String(data.link || '').startsWith('https://')) {
           item.status = 'done';
           item.link = data.link;
           item.title = data.title ? this.decodeHtmlEntities(data.title) : '';
@@ -23471,13 +23471,27 @@ class AdvancedMusicPlayer {
 
 let karaokeShareDepsPromise = null;
 
+const SCRIPT_INTEGRITY = {
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js': 'sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK',
+  'https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js': 'sha384-rNlaE5fs9dGIjmxWDALQh/RBAaGRYT5ChrzHo6tRfgrZ36iRFAiquP5g41Jsv+0j'
+};
+
 function loadScriptOnce(src) {
   return new Promise((resolve, reject) => {
     if (document.querySelector(`script[src="${src}"]`)) {
       resolve();
       return;
     }
+    const remote = /^https?:/i.test(src);
+    if (remote && !SCRIPT_INTEGRITY[src]) {
+      reject(new Error(`No integrity hash pinned for ${src}`));
+      return;
+    }
     const script = document.createElement('script');
+    if (remote) {
+      script.integrity = SCRIPT_INTEGRITY[src];
+      script.crossOrigin = 'anonymous';
+    }
     script.src = src;
     script.onload = () => resolve();
     script.onerror = () => reject(new Error(`Failed to load ${src}`));
