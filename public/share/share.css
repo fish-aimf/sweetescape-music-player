@@ -1,0 +1,74 @@
+.share-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.share-note {
+  margin: 0;
+  font-size: var(--ui-font-sm);
+  color: var(--text-secondary);
+}
+
+.share-error {
+  color: var(--error-color);
+}
+
+.share-link {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  text-overflow: ellipsis;
+}
+
+.share-list {
+  max-height: 260px;
+  margin: 0;
+  padding: var(--ui-space-1) 0;
+  overflow-y: auto;
+  list-style: none;
+  counter-reset: share-row;
+  border: var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-sunken);
+}
+
+.share-list__item {
+  display: grid;
+  grid-template-columns: 2.5ch minmax(0, 1fr);
+  column-gap: var(--ui-space-2);
+  padding: var(--ui-space-1) var(--ui-space-3);
+  counter-increment: share-row;
+}
+
+.share-list__item::before {
+  content: counter(share-row);
+  grid-row: span 2;
+  font-size: var(--ui-font-xs);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+}
+
+.share-list__name,
+.share-list__detail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.share-list__name {
+  font-size: var(--ui-font-sm);
+  color: var(--text-primary);
+}
+
+.share-list__detail {
+  font-size: var(--ui-font-xs);
+  color: var(--text-secondary);
+}
+
+.share-preview {
+  align-items: flex-end;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}

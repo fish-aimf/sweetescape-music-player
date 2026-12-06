@@ -918,3 +918,4 @@ When a new version is out, a prompt at the top offers to refresh, and the Refres
 Bolder Identify Song icon with thicker strokes that read clearly at toolbar size. v85.18.1
 The Playlists row on the Library tab shows your playlists in a shuffled order each visit, and keeps that order while you use the page. v85.18.2
 Share settings in Settings, App makes a link that copies your theme, appearance, visualizer, keyboard shortcuts and layout to another device. Songs, playlists and linked folders stay put, and a custom background picture is chosen again on the other device. v85.19.0
+Share links get their own short paths: /settings/ for settings (old /share/settings/ links still work), /theme/ to preview and keep someone's look, /queue/ to play a queue in order, and /mix/ to open a Mix Lab mix from the same picks. /add?url= opens a YouTube link ready to add, /search?q= fills in the library search, and /settings opens Settings. v85.20.0

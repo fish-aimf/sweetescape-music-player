@@ -834,7 +834,7 @@ class AdvancedMusicPlayer {
         this.showWelcomeModal();
       }
       this.checkIncomingPlaylistShare();
-      this.checkIncomingSettingsShare();
+      this.checkIncomingLink();
       this._offerRelinkAfterRestore();
       this.requestPersistentStorage();
     } catch (error) {
@@ -877,7 +877,8 @@ class AdvancedMusicPlayer {
     this.setupKeyboardControls();
     this.setupMediaSession();
     this.elements.installAppBtn?.addEventListener('click', () => this.installApp());
-    this.elements.shareSettingsBtn?.addEventListener('click', () => this.openSettingsShare());
+    this.elements.shareSettingsBtn?.addEventListener('click', () => this.openShareLink('settings'));
+    this.elements.shareThemeBtn?.addEventListener('click', () => this.openShareLink('theme'));
     this.syncInstallButton();
     this.setupNavigationGuards();
     this.setupGuideHotkey();
@@ -1137,6 +1138,7 @@ class AdvancedMusicPlayer {
       installAppGroup: document.getElementById('installAppGroup'),
       installAppBtn: document.getElementById('installAppBtn'),
       shareSettingsBtn: document.getElementById('shareSettingsBtn'),
+      shareThemeBtn: document.getElementById('shareThemeBtn'),
       lsPanel: document.getElementById('lsPanel'),
       lsRangeTabs: document.getElementById('lsRangeTabs'),
       listeningStatsToggle: document.getElementById('listeningStatsToggle')
@@ -2118,23 +2120,63 @@ class AdvancedMusicPlayer {
     }
     this.showSharedPlaylistPrompt(payload);
   }
-  checkIncomingSettingsShare() {
-    const match = location.pathname.match(/^\/share\/settings(?:\/([^/]*))?\/?$/);
-    if (match) {
-      history.replaceState(null, '', '/' + location.search + location.hash);
-      this.openSettingsShare(match[1] || '');
+  checkIncomingLink() {
+    const match = location.pathname.match(/^\/(settings|theme|mix|queue|add|search)(?:\/([^/]*))?\/?$/);
+    if (!match) {
+      return;
+    }
+    const [, kind, code = ''] = match;
+    const params = new URLSearchParams(location.search);
+    const takesQuery = kind === 'add' || kind === 'search';
+    document.querySelector('.welcome-modal .ui-modal__close')?.click();
+    history.replaceState(null, '', '/' + (takesQuery ? '' : location.search) + location.hash);
+    if (kind === 'add') {
+      this.openAddLink(params);
+    } else if (kind === 'search') {
+      this.openSearchLink(params.get('q') || '');
+    } else if (kind === 'settings' && !code) {
+      this.handleOpenSettings();
+    } else {
+      this.openShareLink(kind, code);
     }
   }
-  openSettingsShare(code = null) {
-    this.settingsSharePromise ??= import('/share/settings.js').then(share => share.start(this, {
+  openShareLink(kind, code = null) {
+    this.sharePromise ??= import(kind === 'settings' || kind === 'theme' ? '/share/settings.js' : '/share/lists.js').then(share => share.start(this, {
+      kind,
       code
     })).catch(error => {
-      console.error('Settings sharing failed:', error);
-      this.showNotification('Settings sharing did not work. Check your connection and try again.', 'error');
+      console.error('Share link failed:', error);
+      this.showNotification('Sharing did not work. Check your connection and try again.', 'error');
     }).finally(() => {
-      this.settingsSharePromise = null;
+      this.sharePromise = null;
     });
-    return this.settingsSharePromise;
+    return this.sharePromise;
+  }
+  openAddLink(params) {
+    const text = [ params.get('url'), params.get('text'), params.get('title') ].filter(Boolean).join(' ').slice(0, 4096);
+    const link = text.match(/https?:\/\/\S+/g)?.find(url => /youtu\.?be/i.test(url)) || text.trim();
+    if (this.extractYouTubePlaylistId(link)) {
+      this.openYouTubePlaylistImport(link);
+      return;
+    }
+    const videoId = link && this.extractYouTubeId(link);
+    if (videoId) {
+      this.showPastedLinkCard(videoId);
+    } else {
+      this.showNotification('That link has no YouTube song or playlist to add.', 'error');
+    }
+  }
+  openSearchLink(query) {
+    const field = this.elements.librarySearch;
+    if (!field) {
+      return;
+    }
+    this.switchTab('library');
+    field.value = query.trim().slice(0, 200);
+    field.dispatchEvent(new Event('input', {
+      bubbles: true
+    }));
+    field.focus();
   }
   showSharedPlaylistPrompt(payload) {
     const songCount = payload.s.length;
@@ -11279,7 +11321,7 @@ class AdvancedMusicPlayer {
     panel.className = 'qv2-panel';
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-label', 'Song Queue');
-    panel.innerHTML = `\n\t        <div class="qv2-header">\n\t            <div class="qv2-title">\n\t                <span class="qv2-title-icon"><i class="fas fa-list-ol" aria-hidden="true"></i></span>\n\t                <span>Queue</span>\n\t                <span class="qv2-count" id="qv2-count">${this.songQueue.length}</span>\n\t            </div>\n\t            <div class="qv2-header-actions">\n\t                <button class="qv2-btn-ghost" id="qv2-shuffle" title="Shuffle">\n\t                    <i class="fas fa-random" aria-hidden="true"></i>\n\t                </button>\n\t                <button class="qv2-btn-ghost" id="qv2-add-stop" title="Add stop block">\n\t                    <i class="fas fa-stop-circle" aria-hidden="true"></i>\n\t                </button>\n\t\t\t\t\t<button class="qv2-btn-ghost" id="qv2-add-loop" title="Add loop-forever block">\n\t\t\t\t\t    <i class="fas fa-infinity" aria-hidden="true"></i>\n\t\t\t\t\t</button>\n\t                <button class="qv2-btn-ghost" id="qv2-clear" title="Clear all">\n\t                    <i class="fas fa-trash-alt" aria-hidden="true"></i>\n\t                </button>\n\t                <button class="qv2-btn-ghost qv2-close" id="qv2-close" aria-label="Close queue">\n\t                    <i class="fas fa-times" aria-hidden="true"></i>\n\t                </button>\n\t            </div>\n\t        </div>\n\t\n\t        <div class="qv2-add-section">\n\t            <div class="qv2-search-wrap">\n\t                <i class="fas fa-search qv2-search-icon" aria-hidden="true"></i>\n\t                <input\n\t                    id="qv2-search-input"\n\t                    class="qv2-search-input"\n\t                    type="text"\n\t                    placeholder="Add song to queue…"\n\t                    autocomplete="off"\n\t                    spellcheck="false"\n\t                />\n\t            </div>\n\t            <div class="qv2-dropdown" id="qv2-dropdown" hidden></div>\n\t        </div>\n\t\n\t        <div class="qv2-rows" id="qv2-rows" role="list"></div>\n\t\n\t        <div class="qv2-empty" id="qv2-empty" hidden>\n\t            <i class="fas fa-music" aria-hidden="true"></i>\n\t            <p>Queue is empty</p>\n\t            <small>Search above to add songs</small>\n\t        </div>\n\t    `;
+    panel.innerHTML = `\n\t        <div class="qv2-header">\n\t            <div class="qv2-title">\n\t                <span class="qv2-title-icon"><i class="fas fa-list-ol" aria-hidden="true"></i></span>\n\t                <span>Queue</span>\n\t                <span class="qv2-count" id="qv2-count">${this.songQueue.length}</span>\n\t            </div>\n\t            <div class="qv2-header-actions">\n\t                <button class="qv2-btn-ghost" id="qv2-shuffle" title="Shuffle">\n\t                    <i class="fas fa-random" aria-hidden="true"></i>\n\t                </button>\n\t                <button class="qv2-btn-ghost" id="qv2-add-stop" title="Add stop block">\n\t                    <i class="fas fa-stop-circle" aria-hidden="true"></i>\n\t                </button>\n\t\t\t\t\t<button class="qv2-btn-ghost" id="qv2-add-loop" title="Add loop-forever block">\n\t\t\t\t\t    <i class="fas fa-infinity" aria-hidden="true"></i>\n\t\t\t\t\t</button>\n\t                <button class="qv2-btn-ghost" id="qv2-share" title="Share queue">\n\t                    <i class="fas fa-share-nodes" aria-hidden="true"></i>\n\t                </button>\n\t                <button class="qv2-btn-ghost" id="qv2-clear" title="Clear all">\n\t                    <i class="fas fa-trash-alt" aria-hidden="true"></i>\n\t                </button>\n\t                <button class="qv2-btn-ghost qv2-close" id="qv2-close" aria-label="Close queue">\n\t                    <i class="fas fa-times" aria-hidden="true"></i>\n\t                </button>\n\t            </div>\n\t        </div>\n\t\n\t        <div class="qv2-add-section">\n\t            <div class="qv2-search-wrap">\n\t                <i class="fas fa-search qv2-search-icon" aria-hidden="true"></i>\n\t                <input\n\t                    id="qv2-search-input"\n\t                    class="qv2-search-input"\n\t                    type="text"\n\t                    placeholder="Add song to queue…"\n\t                    autocomplete="off"\n\t                    spellcheck="false"\n\t                />\n\t            </div>\n\t            <div class="qv2-dropdown" id="qv2-dropdown" hidden></div>\n\t        </div>\n\t\n\t        <div class="qv2-rows" id="qv2-rows" role="list"></div>\n\t\n\t        <div class="qv2-empty" id="qv2-empty" hidden>\n\t            <i class="fas fa-music" aria-hidden="true"></i>\n\t            <p>Queue is empty</p>\n\t            <small>Search above to add songs</small>\n\t        </div>\n\t    `;
     backdrop.appendChild(panel);
     document.body.appendChild(backdrop);
     this._queueRenderRows();
@@ -11288,6 +11330,7 @@ class AdvancedMusicPlayer {
     document.getElementById('qv2-shuffle').addEventListener('click', () => this.shuffleQueue());
     document.getElementById('qv2-add-stop').addEventListener('click', () => this.addStopBlock());
     document.getElementById('qv2-add-loop').addEventListener('click', () => this.addLoopBlock());
+    document.getElementById('qv2-share').addEventListener('click', () => this.openShareLink('queue'));
     document.getElementById('qv2-clear').addEventListener('click', () => {
       if (!this.songQueue.length) {
         return;
@@ -17099,6 +17142,8 @@ class AdvancedMusicPlayer {
       this.playNextSong();
     } else if (mixAction === 'import') {
       this.importMixLabPlaylist();
+    } else if (mixAction === 'share') {
+      this.openShareLink('mix');
     } else if (mixAction === 'add') {
       this.addMixLabTrackToLibrary(key);
     } else if (mixAction === 'hide') {
@@ -17482,7 +17527,7 @@ class AdvancedMusicPlayer {
     const art = (covers.length === 4 ? covers : covers.slice(0, 1)).map(src => `<img src="${this.escapeHtml(src)}" alt="" decoding="async">`).join('');
     const title = this.escapeHtml(this.mixLabTitle(lab.basis));
     const notes = lab.notes.length ? `<p class="mix-lab__note">Nothing found for ${this.escapeHtml(lab.notes.join(', '))}, so ${lab.notes.length === 1 ? 'it was' : 'they were'} left out.</p>` : '';
-    el.innerHTML = `<div class="mix-lab-hero"><div class="mix-lab-hero__art${covers.length === 4 ? ' mix-lab-hero__art--grid' : ''}">${art}</div><div class="mix-lab-hero__info"><span class="mix-lab-hero__eyebrow">Mix</span><h4 class="mix-lab-hero__title">${title}</h4><p class="mix-lab-hero__meta">${this.escapeHtml(this.mixLabBasisText(lab.basis))}<span class="mix-lab-hero__dot" aria-hidden="true">·</span><span class="mix-lab-hero__summary">${this.mixLabSummaryText()}</span></p><div class="mix-lab-hero__actions"><button type="button" class="mix-lab-hero__play" data-mix-action="play" aria-label="Play mix" title="Play"><i class="fas fa-play"></i></button><button type="button" class="mix-lab-hero__next" data-mix-action="next" aria-label="Next song" title="Next song"><i class="fas fa-forward-step"></i></button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="shuffle"><i class="fas fa-shuffle"></i> Shuffle</button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="refresh"><i class="fas fa-rotate-right"></i> New picks</button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm mix-lab-hero__import" data-mix-action="import"></button></div></div></div>${notes}<div class="mix-lab-list__head" aria-hidden="true"><span>#</span><span>Title</span><span>From</span><span><i class="far fa-clock"></i></span><span></span></div><ol class="mix-lab-list"></ol>`;
+    el.innerHTML = `<div class="mix-lab-hero"><div class="mix-lab-hero__art${covers.length === 4 ? ' mix-lab-hero__art--grid' : ''}">${art}</div><div class="mix-lab-hero__info"><span class="mix-lab-hero__eyebrow">Mix</span><h4 class="mix-lab-hero__title">${title}</h4><p class="mix-lab-hero__meta">${this.escapeHtml(this.mixLabBasisText(lab.basis))}<span class="mix-lab-hero__dot" aria-hidden="true">·</span><span class="mix-lab-hero__summary">${this.mixLabSummaryText()}</span></p><div class="mix-lab-hero__actions"><button type="button" class="mix-lab-hero__play" data-mix-action="play" aria-label="Play mix" title="Play"><i class="fas fa-play"></i></button><button type="button" class="mix-lab-hero__next" data-mix-action="next" aria-label="Next song" title="Next song"><i class="fas fa-forward-step"></i></button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="shuffle"><i class="fas fa-shuffle"></i> Shuffle</button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="refresh"><i class="fas fa-rotate-right"></i> New picks</button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm mix-lab-hero__import" data-mix-action="import"></button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="share"><i class="fas fa-share-nodes"></i> Share</button></div></div></div>${notes}<div class="mix-lab-list__head" aria-hidden="true"><span>#</span><span>Title</span><span>From</span><span><i class="far fa-clock"></i></span><span></span></div><ol class="mix-lab-list"></ol>`;
     this.appendMixLabRows(lab.results);
     this.syncMixLabImportButton();
     this.syncMixLabPlayback();

@@ -26,8 +26,8 @@ const GROUPS = [
   },
   {
     label: 'share',
-    css: [ 'public/share/settings.css' ],
-    sources: [ 'public/share/settings.js' ]
+    css: [ 'public/share/share.css' ],
+    sources: [ 'public/share/common.js', 'public/share/settings.js', 'public/share/lists.js' ]
   },
   {
     label: 'lite',

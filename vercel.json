@@ -20,7 +20,31 @@
       "destination": "/index.html"
     },
     {
-      "source": "/share/settings/:code*",
+      "source": "/settings",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/settings/:code",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/theme/:code",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mix/:code",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/queue/:code",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/add",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/search",
       "destination": "/index.html"
     },
     {
@@ -45,6 +69,11 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/share/settings/:code",
+      "destination": "/settings/:code",
+      "permanent": true
+    },
     {
       "source": "/downloads",
       "destination": "/download",

@@ -41,6 +41,8 @@ async function getActiveCacheName() {
 
 const NETWORK_ONLY_PREFIXES = [ "/api/", "/guide/", "/learn/", "/share/", "/introduction", "/tutorial" ];
 
+const APP_ROUTES = /^\/(playlist|settings|theme|mix|queue)(\/|$)|^\/(add|search)\/?$/;
+
 const STATIC_ASSETS = [ "/", "/index.html", "/style.css", "/ui-system.css", "/all.min.css", "/script.js", "/karaoke-encoder.js", "/favicon.svg", "/lite", "/lite.js", "/lite.css", "/register-sw.js", "/webfonts/fa-solid-900.woff2", "/manifest.webmanifest", "/icons/icon-192.png" ];
 
 const EXTRA_ASSETS = [ "/webfonts/fa-regular-400.woff2", "/webfonts/fa-brands-400.woff2" ];
@@ -276,6 +278,10 @@ self.addEventListener("fetch", event => {
   if (NETWORK_ONLY_PREFIXES.some(prefix => url.pathname.startsWith(prefix))) {
     return;
   }
+  if (event.request.mode === "navigate" && APP_ROUTES.test(url.pathname)) {
+    event.respondWith(handleAppRoute(event.request));
+    return;
+  }
   if (url.pathname === "/current-version.txt") {
     event.respondWith(handleVersionRequest());
     return;
@@ -354,6 +360,23 @@ async function trimThumbnailCache() {
     console.warn("[sw] thumbnail cache trim failed", err);
   } finally {
     thumbTrimPending = false;
+  }
+}
+
+async function handleAppRoute(request) {
+  const cacheName = await getActiveCacheName();
+  const shell = cacheName && (await caches.match("/index.html", {
+    cacheName: cacheName
+  }) || await caches.match("/", {
+    cacheName: cacheName
+  }));
+  if (shell) return shell;
+  try {
+    return await fetch(request);
+  } catch (err) {
+    return new Response("Offline and not cached.", {
+      status: 503
+    });
   }
 }
 

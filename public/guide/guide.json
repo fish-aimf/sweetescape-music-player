@@ -428,7 +428,13 @@
       "id": "share-settings",
       "target": "#shareSettingsBtn",
       "title": "Share settings",
-      "body": "Makes a link that copies your theme, appearance, visualizer, keyboard shortcuts, layout and other settings to another device. Open it there and press Apply settings; the page reloads with them. Songs, playlists, history and linked folders are not in the link. If you use your own background picture, the other device asks you to choose one, because pictures are not part of the link."
+      "body": "Makes a /settings link that copies your theme, appearance, visualizer, keyboard shortcuts, layout and other settings to another device. Open it there and press Apply settings; the page reloads with them. Songs, playlists, history and linked folders are not in the link. If you use your own background picture, the other device asks you to choose one, because pictures are not part of the link."
+    },
+    {
+      "id": "share-theme",
+      "target": "#shareThemeBtn",
+      "title": "Share theme",
+      "body": "Makes a /theme link with just your look: colours, background, glass and visualizer colour. Whoever opens it sees a live preview and can keep it or cancel. Their other settings stay as they are."
     },
     {
       "id": "listening-time",

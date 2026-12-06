@@ -1,10 +1,6 @@
-const BASE = new URL('./', import.meta.url);
+import { state, isPlain, decode, note, chips, modal, fail, readFailure, run, showLink } from './common.js';
 
 const FORMAT = 1;
-
-const MAX_CODE = 32768;
-
-const MAX_BYTES = 262144;
 
 const MAX_IMAGE = 12 * 1024 * 1024;
 
@@ -14,6 +10,8 @@ const LOCAL_KEYS = [ 'controlBarVisible', 'controlsLayout', 'disguiseCustomUrl',
 
 const KEYBIND_ROWS = [ 'keybindsV2', 'keybinds' ];
 
+const THEME_KEY = /^(themeMode|custom[A-Z]\w*|surfaceStyle|glass(Tint|Blur|Sat)|background(Kind|Gradient|Fit|Dim|Blur|AlbumArt)|albumArt(Blur|Sat)|visualizerColor(Mode)?)$/;
+
 const WORD = /^[\w-]{0,40}$/;
 
 const HEX = /^#[0-9a-f]{3,8}$/i;
@@ -22,86 +20,38 @@ const COLOR = /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]{1,60}\))$/i;
 
 const THEME_COLORS = [ 'primary', 'background', 'secondary', 'textPrimary', 'textSecondary', 'hover', 'border', 'accent', 'buttonText', 'shadowHex', 'error', 'errorHover', 'youtubeRed' ];
 
+const CUSTOM_DEFAULTS = {
+  primary: [ 'customPrimary', '#3b82f6' ],
+  background: [ 'customBackground', '#1e293b' ],
+  secondary: [ 'customSecondary', '#334155' ],
+  textPrimary: [ 'customTextPrimary', '#e2e8f0' ],
+  textSecondary: [ 'customTextSecondary', '#94a3b8' ],
+  hover: [ 'customHover', '#2563eb' ],
+  border: [ 'customBorder', '#475569' ],
+  accent: [ 'customAccent', '#3b82f6' ],
+  buttonText: [ 'customButtonText', '#ffffff' ],
+  shadow: [ 'customShadow', 'rgba(0, 0, 0, 0.1)' ],
+  error: [ 'customError', '#dc3545' ],
+  errorHover: [ 'customErrorHover', '#c82333' ],
+  youtubeRed: [ 'customYoutubeRed', '#FF0000' ]
+};
+
 const KIND = Object.fromEntries([ [ 'boolean', 'allowDuplicates autoplay confirmLeave explorerFit isLooping isPlaylistLooping libraryReverseOrder librarySortAlphabetically listeningStatsEnabled visualizerEnabled backgroundAlbumArt advertisementEnabled' ], [ 'number', 'volume playbackSpeed recentlyPlayedLimit visualizerGain glassTint glassBlur glassSat backgroundDim backgroundBlur albumArtBlur albumArtSat' ], [ 'object', 'batterySaver dataSaver toolbarLayout searchHistory' ], [ 'array', 'sectionOrder' ] ].flatMap(([kind, keys]) => keys.split(' ').map(key => [ key, kind ])));
 
 const GROUPS = [ [ 'Theme', 'fa-palette', /^(themeMode|savedThemes|custom[A-Z])/ ], [ 'Appearance', 'fa-image', /^(surfaceStyle|glass|background|albumArt)/ ], [ 'Visualizer', 'fa-wave-square', /^visualizer/ ], [ 'Playback', 'fa-play', /^(volume|playbackSpeed|isLooping|isPlaylistLooping|autoplay|allowDuplicates)$/ ], [ 'Home & library', 'fa-house', /DisplayLimit$|^(recentlyPlayedLimit|sectionOrder|librarySortAlphabetically|libraryReverseOrder|explorerFit)$/ ], [ 'Layout', 'fa-table-columns', /^(toolbarLayout|controlBarVisible|controlsLayout|playlistSidebar|lyricsStageMode)/ ], [ 'Battery & data saver', 'fa-battery-half', /^(batterySaver|dataSaver)$/ ], [ 'Privacy', 'fa-user-shield', /^(confirmLeave|searchHistory|listeningStatsEnabled|faviconDisguise|disguiseCustomUrl|advertisementEnabled)$/ ] ];
 
-let busy = false;
-
-export async function start(player, { code = null } = {}) {
-  if (busy) {
-    return;
-  }
-  busy = true;
-  try {
-    await loadStyles();
-    await (code === null ? share(player) : receive(player, code));
-  } catch (error) {
-    busy = false;
-    throw error;
-  }
+export function start(player, { kind = 'settings', code = null } = {}) {
+  const scope = kind === 'theme' ? 'theme' : 'settings';
+  return run(player, () => code === null ? share(player, scope) : receive(player, scope, code));
 }
 
-function loadStyles() {
-  if (document.querySelector('link[data-settings-share]')) {
-    return Promise.resolve();
-  }
-  return new Promise((resolve, reject) => {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = new URL('settings.css', BASE).href;
-    link.dataset.settingsShare = '';
-    link.onload = resolve;
-    link.onerror = () => {
-      link.remove();
-      reject(new Error('settings.css failed to load'));
-    };
-    document.head.appendChild(link);
-  });
-}
-
-function supported() {
-  return typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
-}
-
-async function encode(data) {
-  const stream = new Blob([ JSON.stringify(data) ]).stream().pipeThrough(new CompressionStream('deflate-raw'));
-  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += 32768) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
-  }
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-async function decode(code) {
-  const binary = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
-  const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-  const reader = new Blob([ bytes ]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
-  const chunks = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) {
-      break;
-    }
-    size += value.length;
-    if (size > MAX_BYTES) {
-      reader.cancel();
-      throw new Error('Settings link is too large');
-    }
-    chunks.push(value);
-  }
-  return JSON.parse(await new Blob(chunks).text());
+function inScope(scope, key) {
+  return scope === 'settings' || THEME_KEY.test(key);
 }
 
 function cssSafe(text) {
   const plain = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\\([0-9a-f]{1,6})\s?/gi, (_, hex) => String.fromCodePoint(Math.min(parseInt(hex, 16), 1114111) || 65533)).replace(/\\(.)/g, '$1');
   return !/\b(url|src|image(-set)?|element)\s*\(|@import|expression\s*\(|javascript:|[<>"]/i.test(plain);
-}
-
-function isPlain(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) && [ Object.prototype, null ].includes(Object.getPrototypeOf(value));
 }
 
 function cleanTree(value, depth = 0) {
@@ -228,27 +178,30 @@ function cleanKeybinds(raw) {
   };
 }
 
-function sanitize(player, payload) {
-  if (!isPlain(payload) || !isPlain(payload.s)) {
+function sanitize(player, scope, payload) {
+  if (!isPlain(payload) || payload.v !== FORMAT || !isPlain(payload.s)) {
     return null;
   }
   const settings = new Map();
   Object.entries(payload.s).slice(0, 500).forEach(([key, value]) => {
-    const clean = cleanSetting(player, key, value);
+    const clean = inScope(scope, key) ? cleanSetting(player, key, value) : undefined;
     if (clean !== undefined) {
       settings.set(key, clean);
     }
   });
   const local = new Map();
-  if (isPlain(payload.l)) {
-    LOCAL_KEYS.forEach(key => {
-      const clean = cleanLocal(player, key, payload.l[key]);
-      if (clean !== undefined) {
-        local.set(key, clean);
-      }
-    });
+  let keybinds = null;
+  if (scope === 'settings') {
+    if (isPlain(payload.l)) {
+      LOCAL_KEYS.forEach(key => {
+        const clean = cleanLocal(player, key, payload.l[key]);
+        if (clean !== undefined) {
+          local.set(key, clean);
+        }
+      });
+    }
+    keybinds = payload.k === undefined ? null : cleanKeybinds(payload.k);
   }
-  const keybinds = payload.k === undefined ? null : cleanKeybinds(payload.k);
   if (keybinds === undefined || !settings.size && !local.size && !keybinds) {
     return null;
   }
@@ -259,17 +212,24 @@ function sanitize(player, payload) {
   };
 }
 
-async function collect(player) {
+async function collect(player, scope) {
   const [rows, userRows] = await Promise.all([ player._getAllStoreRows('settings'), player._getAllStoreRows('userSettings') ]);
   const s = {};
   rows.forEach(row => {
-    if (row && typeof row.name === 'string' && Object.hasOwn(row, 'value')) {
+    if (row && typeof row.name === 'string' && Object.hasOwn(row, 'value') && inScope(scope, row.name)) {
       const clean = cleanSetting(player, row.name, row.value);
       if (clean !== undefined) {
         s[row.name] = clean;
       }
     }
   });
+  const payload = {
+    v: FORMAT,
+    s
+  };
+  if (scope === 'theme') {
+    return payload;
+  }
   const l = {};
   LOCAL_KEYS.forEach(key => {
     const clean = cleanLocal(player, key, localStorage.getItem(key));
@@ -277,10 +237,6 @@ async function collect(player) {
       l[key] = clean;
     }
   });
-  const payload = {
-    v: FORMAT,
-    s
-  };
   if (Object.keys(l).length) {
     payload.l = l;
   }
@@ -302,150 +258,105 @@ function groupsOf(keys, hasKeybinds) {
   if (hasKeybinds) {
     found.set('Keyboard shortcuts', 'fa-keyboard');
   }
-  return found;
+  return chips([ ...found ]);
 }
 
-function chips(found) {
-  const wrap = UI.el('div', 'settings-share__chips');
-  found.forEach((icon, label) => {
-    const chip = UI.el('span', 'ui-chip', UI.icon(icon));
-    chip.append(` ${label}`);
-    wrap.append(chip);
-  });
-  return wrap;
-}
-
-function note(text) {
-  return UI.el('p', 'settings-share__note', text);
-}
-
-function dialog(options) {
-  return UI.modal({
-    size: 'sm',
-    bodyClassName: 'ui-modal__body--stack',
-    ...options,
-    onClose: () => {
-      busy = false;
-      options.onClose?.();
-    }
-  });
-}
-
-function fail(player, message) {
-  busy = false;
-  player.showNotification(message, 'error');
-}
-
-async function share(player) {
-  if (!supported()) {
-    fail(player, 'This browser cannot make settings links. Update it and try again.');
-    return;
-  }
+async function share(player, scope) {
   if (!player.db) {
     fail(player, 'Settings are not available right now. Reload the page and try again.');
     return;
   }
-  const payload = await collect(player);
-  const url = `${location.origin}/share/settings/${await encode(payload)}`;
+  const payload = await collect(player, scope);
   const keys = [ ...Object.keys(payload.s), ...Object.keys(payload.l || {}) ];
-  const view = dialog({
-    title: 'Share settings',
-    icon: 'fa-share-nodes'
+  const theme = scope === 'theme';
+  await showLink(player, {
+    kind: scope,
+    data: payload,
+    title: theme ? 'Share theme' : 'Share settings',
+    icon: theme ? 'fa-palette' : 'fa-share-nodes',
+    shareTitle: theme ? 'SweetEscape theme' : 'SweetEscape settings',
+    intro: theme ? 'Anyone who opens this link can preview your colours, background and glass style, then keep them.' : 'Open this link on another device to give it the same settings.',
+    before: [ keys.length || payload.k ? groupsOf(keys, Boolean(payload.k)) : note(theme ? 'Your look is still the default, so the link resets the other device to it.' : 'Everything here is still on its default, so the link resets the other device to the defaults.') ],
+    after: [ theme ? null : note('Songs, playlists, history and linked folders stay on this device.'), payload.s.backgroundKind === 'image' ? note('Your background picture is not in the link. The other device will be asked to choose one.') : null ]
   });
-  const field = UI.el('input', 'ui-input settings-share__link');
-  field.type = 'text';
-  field.readOnly = true;
-  field.value = url;
-  field.setAttribute('aria-label', 'Settings link');
-  field.addEventListener('focus', () => field.select());
-  view.body.append(note('Open this link on another device to give it the same settings.'));
-  if (keys.length || payload.k) {
-    view.body.append(chips(groupsOf(keys, Boolean(payload.k))));
-  } else {
-    view.body.append(note('Everything here is still on its default, so the link resets the other device to the defaults.'));
-  }
-  view.body.append(field, note('Songs, playlists, history and linked folders stay on this device.'));
-  if (payload.s.backgroundKind === 'image') {
-    view.body.append(note('Your background picture is not in the link. The other device will be asked to choose one.'));
-  }
-  const copyBtn = UI.button('Copy link', {
-    variant: 'primary',
-    icon: 'fa-copy',
-    onClick: async () => {
-      try {
-        await navigator.clipboard.writeText(url);
-      } catch {
-        field.focus();
-        field.select();
-        if (!document.execCommand('copy')) {
-          player.showNotification('Copy the link from the box above.', 'info');
-          return;
-        }
-      }
-      copyBtn.innerHTML = `${UI.icon('fa-check')} Copied`;
-    }
-  });
-  const data = {
-    title: 'SweetEscape settings',
-    url
-  };
-  if (navigator.share && navigator.canShare?.(data)) {
-    view.addFooter(UI.button('Share', {
-      variant: 'ghost',
-      icon: 'fa-share-nodes',
-      onClick: () => navigator.share(data).catch(error => error.name === 'AbortError' || player.showNotification('Could not open the share sheet.', 'error'))
-    }));
-  }
-  view.addFooter(copyBtn);
-  view.open();
-  copyBtn.focus();
 }
 
-async function receive(player, code) {
-  if (!supported()) {
-    fail(player, 'This browser cannot read settings links. Update it and try again.');
-    return;
+function preview(player, settings) {
+  const root = document.documentElement;
+  const saved = {
+    style: root.getAttribute('style'),
+    theme: root.getAttribute('data-theme'),
+    appearance: {
+      ...player.appearance
+    }
+  };
+  const mode = settings.get('themeMode') || 'dark';
+  if (mode === 'custom') {
+    player.applyCustomColors(Object.fromEntries(Object.entries(CUSTOM_DEFAULTS).map(([name, [key, fallback]]) => [ name, settings.get(key) || fallback ])));
   }
+  root.setAttribute('data-theme', mode);
+  const appearance = player.getAppearanceDefaults();
+  Object.keys(appearance).forEach(key => {
+    if (settings.has(key)) {
+      appearance[key] = settings.get(key);
+    }
+  });
+  if (appearance.backgroundKind === 'image' && !player.backgroundObjectUrl) {
+    appearance.backgroundKind = 'none';
+  }
+  player.appearance = appearance;
+  player.applyAppearance();
+  return () => {
+    player.appearance = saved.appearance;
+    if (saved.style === null) {
+      root.removeAttribute('style');
+    } else {
+      root.setAttribute('style', saved.style);
+    }
+    root.setAttribute('data-theme', saved.theme || 'dark');
+    player.applyAppearance();
+  };
+}
+
+async function receive(player, scope, code) {
   if (!player.db) {
     fail(player, 'Settings cannot be saved in this browser, so the link was not applied.');
     return;
   }
-  let payload = null;
-  if (code && code.length <= MAX_CODE && /^[\w-]+$/.test(code)) {
-    try {
-      payload = await decode(code);
-    } catch {}
-  }
-  if (isPlain(payload) && Number.isInteger(payload.v) && payload.v > FORMAT) {
-    fail(player, 'This settings link was made by a newer version of SweetEscape. Reload the page to update, then open the link again.');
-    return;
-  }
-  const data = payload?.v === FORMAT ? sanitize(player, payload) : null;
+  const theme = scope === 'theme';
+  const payload = await decode(code);
+  const data = sanitize(player, scope, payload);
   if (!data) {
-    fail(player, 'This settings link is broken or incomplete. Ask for a new link and make sure it was copied in full.');
+    readFailure(player, payload, FORMAT, theme ? 'theme' : 'settings');
     return;
   }
-  const keys = [ ...data.settings.keys(), ...data.local.keys() ];
-  const view = dialog({
-    title: 'Apply shared settings?',
-    icon: 'fa-sliders'
+  const restore = theme ? preview(player, data.settings) : null;
+  let applying = false;
+  const view = modal({
+    title: theme ? 'Use this theme?' : 'Apply shared settings?',
+    icon: theme ? 'fa-palette' : 'fa-sliders',
+    onClose: () => applying || restore?.()
   });
-  view.body.append(note('This link carries settings from another device:'), chips(groupsOf(keys, Boolean(data.keybinds))), note('They replace the settings on this device. Your songs, playlists, history and linked folders are not touched. SweetEscape reloads to apply them.'));
-  const applyBtn = UI.button('Apply settings', {
+  view.overlay.classList.toggle('share-preview', theme);
+  view.body.append(note(theme ? 'You are looking at a preview of a shared theme:' : 'This link carries settings from another device:'), groupsOf([ ...data.settings.keys(), ...data.local.keys() ], Boolean(data.keybinds)), note(theme ? 'Keep it to replace your colours, background and glass style. Your other settings stay as they are. SweetEscape reloads to apply it.' : 'They replace the settings on this device. Your songs, playlists, history and linked folders are not touched. SweetEscape reloads to apply them.'));
+  const applyBtn = UI.button(theme ? 'Keep theme' : 'Apply settings', {
     variant: 'primary',
     icon: 'fa-check',
     onClick: async () => {
+      applying = true;
       view.close();
-      busy = true;
+      state.busy = true;
       const background = data.settings.get('backgroundKind') === 'image' ? await chooseBackground(player) : {};
       if (!background) {
-        busy = false;
+        state.busy = false;
+        restore?.();
         return;
       }
       try {
-        await write(player, data, background);
+        await write(player, scope, data, background);
       } catch (error) {
         console.error('Could not apply shared settings:', error);
+        restore?.();
         fail(player, 'Could not save the shared settings. Nothing was changed.');
       }
     }
@@ -475,7 +386,7 @@ async function chooseBackground(player) {
       view.close();
     };
     const error = note('');
-    error.classList.add('settings-share__error');
+    error.classList.add('share-error');
     error.hidden = true;
     const input = UI.el('input');
     input.type = 'file';
@@ -496,7 +407,7 @@ async function chooseBackground(player) {
         });
       }
     });
-    view.body.append(note('These settings use a custom background picture. Pictures are not part of the link, so choose one from this device.'), error, input);
+    view.body.append(note('This look uses a custom background picture. Pictures are not part of the link, so choose one from this device.'), error, input);
     view.addFooter(UI.button('No picture', {
       variant: 'ghost',
       onClick: () => finish({
@@ -520,25 +431,25 @@ async function chooseBackground(player) {
   });
 }
 
-function write(player, data, background) {
+function write(player, scope, data, background) {
   const settings = new Map(data.settings);
   if (background.none) {
     settings.set('backgroundKind', 'none');
   }
+  const full = scope === 'settings';
   return new Promise((resolve, reject) => {
-    const tx = player.db.transaction([ 'settings', 'userSettings' ], 'readwrite');
+    const tx = player.db.transaction(full ? [ 'settings', 'userSettings' ] : [ 'settings' ], 'readwrite');
     const store = tx.objectStore('settings');
-    const users = tx.objectStore('userSettings');
     const existing = store.getAll();
     existing.onsuccess = () => {
       const rows = new Map(existing.result.map(row => [ row.name, row ]));
-      if (!settings.has('searchHistory') && rows.has('searchHistory')) {
+      if (full && !settings.has('searchHistory') && rows.has('searchHistory')) {
         settings.set('searchHistory', {
           enabled: true
         });
       }
       rows.forEach((row, name) => {
-        if (!settings.has(name) && Object.hasOwn(row, 'value') && !DEVICE_KEYS.has(name)) {
+        if (!settings.has(name) && Object.hasOwn(row, 'value') && !DEVICE_KEYS.has(name) && inScope(scope, name)) {
           store.delete(name);
         }
       });
@@ -559,15 +470,20 @@ function write(player, data, background) {
         });
       }
     };
-    KEYBIND_ROWS.forEach(category => users.delete(category));
-    if (data.keybinds) {
-      users.put({
-        category: 'keybindsV2',
-        settings: data.keybinds
-      });
+    if (full) {
+      const users = tx.objectStore('userSettings');
+      KEYBIND_ROWS.forEach(category => users.delete(category));
+      if (data.keybinds) {
+        users.put({
+          category: 'keybindsV2',
+          settings: data.keybinds
+        });
+      }
     }
     tx.oncomplete = () => {
-      LOCAL_KEYS.forEach(key => data.local.has(key) ? localStorage.setItem(key, data.local.get(key)) : localStorage.removeItem(key));
+      if (full) {
+        LOCAL_KEYS.forEach(key => data.local.has(key) ? localStorage.setItem(key, data.local.get(key)) : localStorage.removeItem(key));
+      }
       player._restoringBackup = true;
       player._reloadingForUpdate = true;
       location.reload();

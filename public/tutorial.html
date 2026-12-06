@@ -814,8 +814,19 @@ Dreams, https://www.youtube.com/watch?v=5oWyMakvQew, Fleetwood Mac
 }</code></pre>
           <p>Songs already in your library are skipped, and commas inside song names are handled.</p>
           <h3 id="share-settings">Copying your settings to another device</h3>
-          <p><strong>Settings, App, Share settings</strong> makes a <code>/share/settings/…</code> link. Open it on another device and press <strong>Apply settings</strong>: the theme, background and glass, visualizer, keyboard shortcuts, toolbar and home layout, playback options, battery and data saver, and privacy settings are copied over, replacing what was there, and the page reloads. Songs, playlists, listening history and linked folders stay where they are.</p>
+          <p><strong>Settings, App, Share settings</strong> makes a <code>/settings/…</code> link. Open it on another device and press <strong>Apply settings</strong>: the theme, background and glass, visualizer, keyboard shortcuts, toolbar and home layout, playback options, battery and data saver, and privacy settings are copied over, replacing what was there, and the page reloads. Songs, playlists, listening history and linked folders stay where they are.</p>
           <p>A background picture you chose yourself is not part of the link. The other device asks you to choose a picture of its own, keep the one it has, or go without.</p>
+          <h3 id="share-theme">Sharing a theme</h3>
+          <p><strong>Settings, Theme, Share theme</strong> makes a <code>/theme/…</code> link with just your look: colours, background, glass and visualizer colour. Whoever opens it sees the app in that theme straight away, with <strong>Keep theme</strong> or <strong>Cancel</strong>. Cancel puts their own theme back, and keeping it leaves the rest of their settings alone.</p>
+          <h3 id="share-queue">Sharing the queue or a mix</h3>
+          <p>The share button at the top of the queue makes a <code>/queue/…</code> link with the songs in order, including repeats and stop or loop blocks. The person opening it can <strong>Play now</strong> or <strong>Add to queue</strong>, and nothing is added to their library.</p>
+          <p><strong>Share</strong> on a Mix Lab mix makes a <code>/mix/…</code> link with your picks. Opening it builds a fresh mix from the same songs and moods. Picked songs the other person does not have are added to their library first, because Mix Lab starts from library songs.</p>
+          <h3 id="link-shortcuts">Links into the app</h3>
+          <ul>
+            <li><code>/add?url=…</code> opens the add card for a YouTube song, or the import for a YouTube playlist. It also finds the link inside longer text in <code>?text=…</code>, so it works as a bookmarklet.</li>
+            <li><code>/search?q=…</code> opens the Library tab with that search filled in.</li>
+            <li><code>/settings</code> opens Settings.</li>
+          </ul>
         </div>
         <figure class="shot shot--small">
           <img src="/learn/shots/import-songs.jpg" width="560" height="688" loading="lazy" alt="The Import Songs dialog explaining the simple and playlist formats.">
