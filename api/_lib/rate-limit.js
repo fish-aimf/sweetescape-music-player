@@ -7,7 +7,7 @@ const KV_TOKEN = process.env.VISITOR_KV_KV_REST_API_TOKEN;
 const KV_TIMEOUT_MS = 400;
 
 const RULES = {
-  youtube: { burst: 300, perMinute: 120 },
+  youtube: { burst: 2000, perMinute: 1000 },
   deezer: { burst: 300, perMinute: 300 },
   musixmatch: { burst: 60, perMinute: 30, perHour: 600 },
   shazam: { burst: 20, perMinute: 10, perHour: 200 },

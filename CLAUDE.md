@@ -55,7 +55,8 @@ There is no bundler, no package.json, no test suite. Edit the file, reload the p
 
 ## API caching and quota
 
-YouTube search quota is the scarcest resource, so repeats are served from Vercel's edge:
+The YouTube key rotation pool is large and in practice never runs dry, so be generous with YouTube
+usage (its rate limit only stops runaway scripts). Repeats are still served from Vercel's edge:
 
 - `api/youtube.js`, `api/deezer.js` and `api/musixmatch.js` set `s-maxage` on successful
   responses only. Errors, quota failures and Deezer's `artist_radio` (random on purpose, it
