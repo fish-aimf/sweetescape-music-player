@@ -1,3 +1,5 @@
+import { rateLimit } from './_lib/rate-limit.js';
+
 export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', 'https://sweetescape.vercel.app');
     res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
@@ -13,6 +15,8 @@ export default async function handler(req, res) {
     if (!query && ['search', 'search_artist', 'search_playlist'].includes(type)) {
         return res.status(400).json({ error: 'Missing query parameter' });
     }
+
+    if (!(await rateLimit(req, res, 'deezer'))) return;
 
     try {
         let url;

@@ -1,3 +1,6 @@
+import { rateLimit } from './_lib/rate-limit.js';
+
+const VIDEO_ID = /^[\w-]{11}$/;
 const KEYS = [
   process.env.RAPIDAPI_KEY_1,
   process.env.RAPIDAPI_KEY_2,
@@ -26,7 +29,9 @@ export default async function handler(req, res) {
 
   const { videoId } = req.query;
   if (!videoId) return res.status(400).json({ error: 'Missing videoId' });
+  if (!VIDEO_ID.test(videoId)) return res.status(400).json({ error: 'Invalid videoId' });
   if (KEYS.length === 0) return res.status(500).json({ error: 'No RapidAPI keys configured' });
+  if (!(await rateLimit(req, res, 'download'))) return;
 
   let lastError = null;
   let quotaFails = 0;
@@ -34,7 +39,7 @@ export default async function handler(req, res) {
   for (const key of keysInOrder()) {
     try {
       const response = await fetch(
-        `https://youtube-mp36.p.rapidapi.com/dl?id=${videoId}`,
+        `https://youtube-mp36.p.rapidapi.com/dl?id=${encodeURIComponent(videoId)}`,
         {
           method: 'GET',
           headers: {

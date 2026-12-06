@@ -1,3 +1,5 @@
+import { rateLimit } from './_lib/rate-limit.js';
+
 const SEARCH_CACHE = 'public, s-maxage=86400, stale-while-revalidate=604800';
 const SHORT_CACHE = 'public, s-maxage=3600, stale-while-revalidate=86400';
 
@@ -8,6 +10,7 @@ export default async function handler(req, res) {
     
     if (req.method === 'OPTIONS') return res.status(200).end();
     if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
+    if (!(await rateLimit(req, res, 'youtube'))) return;
     
     const YOUTUBE_API_KEYS = process.env.YOUTUBE_API_KEYS.split(',');
     const { query, keyIndex, maxResults, type = 'search', pageToken } = req.query;

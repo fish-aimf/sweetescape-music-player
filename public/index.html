@@ -2,6 +2,7 @@
 <html lang="en">
    <head>
 
+        <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net https://www.youtube.com https://s.ytimg.com; object-src 'none'; base-uri 'self'">
         <base href="/">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -832,14 +833,14 @@ Another Playlist{
                            </div>
                         </div>
                         <div class="theme-buttons">
-                           <button id="saveCustomTheme" onclick="musicPlayer.handleSaveCustomTheme()">Save Theme</button>
-                           <button onclick="musicPlayer.resetCustomTheme()">Reset to Defaults</button>
+                           <button id="saveCustomTheme" data-call="handleSaveCustomTheme">Save Theme</button>
+                           <button data-call="resetCustomTheme">Reset to Defaults</button>
                         </div>
                         <div class="theme-import-export">
                            <h4>Import/Export Theme</h4>
                            <div class="import-export-group">
-                              <button onclick="musicPlayer.exportTheme()">Export Theme to Clipboard</button>
-                              <button onclick="musicPlayer.importTheme()">Import Theme</button>
+                              <button data-call="exportTheme">Export Theme to Clipboard</button>
+                              <button data-call="importTheme">Import Theme</button>
                            </div>
                            <div class="theme-input-group">
                               <label for="themeImportText">Paste Theme Code:</label>
@@ -850,7 +851,7 @@ Another Playlist{
                           <h4>Saved Themes</h4>
                           <div class="save-theme-row">
                             <input type="text" id="savedThemeName" placeholder="Name this theme…" maxlength="40" />
-                            <button onclick="musicPlayer.saveNamedTheme()">Save Current</button>
+                            <button data-call="saveNamedTheme">Save Current</button>
                           </div>
                           <div class="saved-themes-list" id="savedThemesList"></div>
                         </div>
@@ -1345,7 +1346,7 @@ Another Playlist{
          <div class="find-songs-body">
             <div class="recommendations-panel" id="recommendationsPanel">
                <div class="recommendation-section">
-                  <h3 class="recommendation-title" style="cursor: pointer;" onclick="musicPlayer.openBillboardHot100Modal()">
+                  <h3 class="recommendation-title" style="cursor: pointer;" data-call="openBillboardHot100Modal">
                       Billboard Hot 100
                       <div style="font-size: 10px; font-weight: normal; color: var(--text-secondary); margin-top: 2px;" id="billboardLastUpdated">Loading...</div>
                   </h3>
@@ -1554,16 +1555,7 @@ Another Playlist{
       <script src="script.js" defer fetchpriority="high"></script>
       <script src="/register-sw.js" defer></script>
 
-      <script src="/api/youtube-iframe-api" defer onerror="var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)"></script>
-      <script>
-        window.addEventListener('load', () => {
-          fetch('/api/count')
-            .then(r => r.json())
-            .then(d => {
-              document.getElementById('visitor-count').textContent = d.count.toLocaleString();
-            });
-        });
-      </script>
+      <script src="/api/youtube-iframe-api" defer data-fallback="https://www.youtube.com/iframe_api"></script>
 
 
       <div id="ytPlayer"></div>

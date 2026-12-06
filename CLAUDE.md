@@ -67,6 +67,27 @@ YouTube search quota is the scarcest resource, so repeats are served from Vercel
 - A key that answers 403 goes into `exhaustedYouTubeKeys` and is skipped for the session.
 - Third-party scripts are pinned to exact versions (`@supabase/supabase-js@2.118.0`,
   `pako@2.1.0`), which jsDelivr serves `immutable`. Don't use a range like `@2`.
+- `api/youtube`, `deezer`, `musixmatch`, `shazam`, `download` and `count` call `rateLimit(req, res, name)`
+  from `api/_lib/rate-limit.js` before going upstream. Limits per IP live in `RULES`: an in-memory
+  token bucket per instance (zero latency) plus, for the RapidAPI-backed ones, an hourly counter in the
+  `VISITOR_KV` Upstash store that fails open after 400 ms. Edge-cached hits never reach the function, so
+  only misses count. Limits are set well above what a person can click, including bulk downloads; a
+  limited reply is `429 { error: 'rate_limited', retryAfter }` with `Retry-After`, and the download queue
+  waits and retries on it instead of failing. Keep new limits that generous.
+
+## Content Security Policy
+
+- `vercel.json` sends a site-wide CSP: scripts only from self, jsDelivr, cdnjs and YouTube, no `eval`,
+  no plugins, no foreign `<base>`. `ai-transcriber` and `ping` keep the old open policy because they
+  load third-party scripts. A new script origin must be added there.
+- `index.html` adds a stricter `<meta>` CSP with **no `'unsafe-inline'` for scripts**. Do not add inline
+  `<script>` blocks or `on*=` attributes to it or to markup built in `script.js`: they will not run. Use
+  `data-call="method"` (+ `data-args="${this.callArgs(a, b)}"`) and list the method in `INLINE_ACTIONS`
+  at the bottom of `script.js`, or `data-fallback="url"` on an `<img>`/`<script>` for an error fallback.
+- `api/song/[videoId].js` validates the id (`/^[w-]{11}$/`) and allows only its own inline script by
+  hash. Keep that script free of interpolated values; pass data through `data-` attributes.
+- Values headed for an `href`/`src` from an API go through `safeUrl()` (blocks `javascript:`/`data:`).
+  Every interpolation in an HTML template goes through `escapeHtml()`, ids and URLs included.
 
 ## Editing: the files are CRLF
 
@@ -178,8 +199,8 @@ The intro and tutorial promise that listening sets no advertising or tracking co
 - Every `new YT.Player` passes `host: AdvancedMusicPlayer.YOUTUBE_HOST` (`youtube-nocookie.com`), and plain
   embeds use `youtube-nocookie.com/embed/`. The karaoke page and `api/song/[videoId].js` do the same.
 - Pages load the IFrame API from `/api/youtube-iframe-api`, which re-serves YouTube's loader without its
-  `Set-Cookie` headers. The inline `onerror` fallback to `www.youtube.com/iframe_api` only runs if that
-  function fails. Never point a script tag at `www.youtube.com` directly.
+  `Set-Cookie` headers. The `data-fallback` to `www.youtube.com/iframe_api` (handled by the capturing
+  `error` listener in `script.js`) only runs if that function fails. Never point a script tag at `www.youtube.com` directly.
 - Verify with a fresh Playwright context: play a song, then `context.cookies()` should hold nothing for
   `youtube.com` or `doubleclick.net`. The function does not run under the dev server, so stub
   `/api/youtube-iframe-api` with `route.fulfill` using the upstream body.

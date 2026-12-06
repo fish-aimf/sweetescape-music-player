@@ -6,7 +6,8 @@ const path = require('path');
 const root = path.join(__dirname, '..', 'public');
 const port = Number(process.argv[2] || process.env.PORT || 4173);
 const vercel = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
-const siteHeaders = Object.fromEntries((vercel.headers || []).filter(rule => rule.source === '/(.*)').flatMap(rule => rule.headers).map(header => [ header.key, header.value ]));
+const headerRules = (vercel.headers || []).map(rule => ({ pattern: new RegExp('^' + rule.source + '$'), headers: rule.headers }));
+const siteHeaders = urlPath => Object.fromEntries(headerRules.filter(rule => rule.pattern.test(urlPath.split('?')[0])).flatMap(rule => rule.headers).map(header => [ header.key, header.value ]));
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -64,12 +65,12 @@ const server = http.createServer((req, res) => {
   const body = fs.readFileSync(file);
   const etag = '"' + crypto.createHash('sha1').update(body).digest('hex') + '"';
   if (req.headers['if-none-match'] === etag) {
-    res.writeHead(304, { ...siteHeaders, ETag: etag, 'Cache-Control': 'no-store' });
+    res.writeHead(304, { ...siteHeaders(req.url), ETag: etag, 'Cache-Control': 'no-store' });
     res.end();
     return;
   }
   res.writeHead(200, {
-    ...siteHeaders,
+    ...siteHeaders(req.url),
     'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream',
     'Cache-Control': 'no-store',
     ETag: etag

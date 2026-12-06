@@ -1,3 +1,5 @@
+import { rateLimit } from './_lib/rate-limit.js';
+
 const KEYS = [process.env.RAPIDAPI_KEY_1, process.env.RAPIDAPI_KEY_2].filter(Boolean);
 const BENCH_MS = 60 * 60 * 1000;
 const benchedUntil = new Map();
@@ -161,6 +163,8 @@ export default async function handler(req, res) {
     res.status(400).json({ status: 400, error: 'Missing required "song" query parameter' });
     return;
   }
+
+  if (!(await rateLimit(req, res, 'musixmatch'))) return;
 
   const terms = searchTerms(song, artist);
   let lastError = null;

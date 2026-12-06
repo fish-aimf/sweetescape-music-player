@@ -1,13 +1,19 @@
+import { createHash } from 'node:crypto';
+
+const VIDEO_ID = /^[\w-]{11}$/;
+
 export default async function handler(req, res) {
-  const { videoId } = req.query;
-  
-  if (!videoId) {
-    return res.status(400).send('Missing video ID');
+  const videoId = String(req.query.videoId || '');
+
+  if (!VIDEO_ID.test(videoId)) {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, s-maxage=86400');
+    return res.status(404).send('Song not found');
   }
 
   try {
     const response = await fetch(
-      `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`
+      `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`
     );
     
     if (!response.ok) {
@@ -22,13 +28,16 @@ export default async function handler(req, res) {
 
     const html = generateHTML(title, author, thumbnail, pageUrl, videoId);
     
-    res.setHeader('Content-Type', 'text/html');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Content-Security-Policy', PAGE_CSP);
     res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate');
     res.status(200).send(html);
     
   } catch (error) {
     console.error('Error:', error);
     const html = generateHTML('Unknown Song', 'Unknown Artist', '', '', videoId);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Content-Security-Policy', PAGE_CSP);
     res.status(200).send(html);
   }
 }
@@ -270,7 +279,7 @@ function generateHTML(title, author, thumbnail, pageUrl, videoId) {
         }
     </style>
 </head>
-<body>
+<body data-video-id="${videoId}">
     <div class="container">
         <div class="video-container">
             <iframe 
@@ -322,8 +331,13 @@ function generateHTML(title, author, thumbnail, pageUrl, videoId) {
         </div>
     </div>
 
-    <script>
-        const VIDEO_ID = '${videoId}';
+    <script>${PAGE_SCRIPT}</script>
+</body>
+</html>`;
+}
+
+const PAGE_SCRIPT = `
+        const VIDEO_ID = document.body.dataset.videoId;
         
         class SongPage {
             constructor() {
@@ -496,7 +510,15 @@ function generateHTML(title, author, thumbnail, pageUrl, videoId) {
         }
 
         new SongPage();
-    </script>
-</body>
-</html>`;
-}
+    `;
+
+const PAGE_CSP = [
+  "default-src 'none'",
+  `script-src 'sha256-${createHash('sha256').update(PAGE_SCRIPT).digest('base64')}'`,
+  "style-src 'unsafe-inline'",
+  "img-src https: data:",
+  'frame-src https://www.youtube-nocookie.com',
+  "base-uri 'none'",
+  "form-action 'none'",
+  "object-src 'none'"
+].join('; ');

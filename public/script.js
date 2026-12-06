@@ -3187,7 +3187,7 @@ class AdvancedMusicPlayer {
     }
     const isFav = song.favorite;
     const indicatorsHtml = this._songIndicatorsHtml(song);
-    songElement.innerHTML = `\n\t        <span class="song-name" data-song-id="${song.id}">\n\t            ${art ? `<span class="song-item-title">${this.escapeHtml(song.name)}</span>` : this.escapeHtml(song.name)}\n\t            ${song.author ? `<small class="song-author">by ${this.escapeHtml(song.author)}</small>` : ''}\n\t        </span>\n\t        <div class="song-item-right">\n\t            ${indicatorsHtml}\n\t            <div class="song-actions">\n\t                <button class="song-card-btn favorite-btn" data-song-id="${song.id}" title="${isFav ? 'Unfavourite' : 'Favourite'}">\n\t                    <i class="${isFav ? 'fas fa-star' : 'far fa-star'}"></i>\n\t                </button>\n\t                <button class="song-card-btn play-btn" data-song-id="${song.id}" title="Play">\n\t                    <i class="fas fa-play"></i>\n\t                </button>\n\t                <button class="song-card-btn playlist-add-btn" data-song-id="${song.id}" title="Add to playlist">\n\t                    <i class="fas fa-plus"></i>\n\t                </button>${this._songDownloadBtnHtml(song)}\n\t                <button class="song-card-btn delete-btn" data-song-id="${song.id}" title="Delete">\n\t                    <i class="fas fa-trash"></i>\n\t                </button>\n\t                <button class="song-card-btn edit-btn" data-song-id="${song.id}" title="Edit">\n\t                    <i class="fas fa-pen"></i>\n\t                </button>\n\t            </div>\n\t        </div>\n\t    `;
+    songElement.innerHTML = `\n\t        <span class="song-name" data-song-id="${this.escapeHtml(song.id)}">\n\t            ${art ? `<span class="song-item-title">${this.escapeHtml(song.name)}</span>` : this.escapeHtml(song.name)}\n\t            ${song.author ? `<small class="song-author">by ${this.escapeHtml(song.author)}</small>` : ''}\n\t        </span>\n\t        <div class="song-item-right">\n\t            ${indicatorsHtml}\n\t            <div class="song-actions">\n\t                <button class="song-card-btn favorite-btn" data-song-id="${this.escapeHtml(song.id)}" title="${isFav ? 'Unfavourite' : 'Favourite'}">\n\t                    <i class="${isFav ? 'fas fa-star' : 'far fa-star'}"></i>\n\t                </button>\n\t                <button class="song-card-btn play-btn" data-song-id="${this.escapeHtml(song.id)}" title="Play">\n\t                    <i class="fas fa-play"></i>\n\t                </button>\n\t                <button class="song-card-btn playlist-add-btn" data-song-id="${this.escapeHtml(song.id)}" title="Add to playlist">\n\t                    <i class="fas fa-plus"></i>\n\t                </button>${this._songDownloadBtnHtml(song)}\n\t                <button class="song-card-btn delete-btn" data-song-id="${this.escapeHtml(song.id)}" title="Delete">\n\t                    <i class="fas fa-trash"></i>\n\t                </button>\n\t                <button class="song-card-btn edit-btn" data-song-id="${this.escapeHtml(song.id)}" title="Edit">\n\t                    <i class="fas fa-pen"></i>\n\t                </button>\n\t            </div>\n\t        </div>\n\t    `;
     if (art) {
       const img = document.createElement('img');
       img.className = 'song-item-art';
@@ -3210,7 +3210,7 @@ class AdvancedMusicPlayer {
     return badges && `<div class="song-status-indicators">${badges}</div>`;
   }
   _songDownloadBtnHtml(song) {
-    return song.videoId && !song.localFileHandle ? `<button class="song-card-btn download-btn" data-song-id="${song.id}" title="Download"><i class="fas fa-download"></i></button>` : '';
+    return song.videoId && !song.localFileHandle ? `<button class="song-card-btn download-btn" data-song-id="${this.escapeHtml(song.id)}" title="Download"><i class="fas fa-download"></i></button>` : '';
   }
   _syncSongRow(song) {
     document.querySelectorAll(`.song-item .favorite-btn[data-song-id="${song.id}"]`).forEach(favoriteBtn => {
@@ -3259,8 +3259,12 @@ class AdvancedMusicPlayer {
     });
     this._setupSongItemDragDrop();
   }
-  escapeJsStringForAttribute(text) {
-    return this.escapeHtml((text === null || text === undefined ? '' : String(text)).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+  callArgs(...values) {
+    return this.escapeHtml(JSON.stringify(values.map(value => value === null || value === undefined ? '' : String(value))));
+  }
+  safeUrl(url) {
+    const text = url === null || url === undefined ? '' : String(url).trim();
+    return /^(javascript|data|vbscript|file|blob):/i.test(text.replace(/[\u0000-\u0020\u007f]/g, '')) ? '#' : this.escapeHtml(text);
   }
   escapeHtml(text) {
     return (text === null || text === undefined ? '' : String(text)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
@@ -6885,7 +6889,7 @@ class AdvancedMusicPlayer {
         row.classList.add('transport-preview-marker');
         row.innerHTML = `<i class="fas fa-info-circle"></i><span>${this.escapeHtml(item.name)}</span>`;
       } else {
-        row.innerHTML = `\n          <img class="transport-preview-thumb" src="${item.thumbnailUrl}" alt="" loading="lazy">\n          <div class="transport-preview-info">\n            <div class="transport-preview-name">${this.escapeHtml(item.name)}</div>\n            ${item.author ? `<div class="transport-preview-author">${this.escapeHtml(item.author)}</div>` : ''}\n          </div>\n        `;
+        row.innerHTML = `\n          <img class="transport-preview-thumb" src="${this.escapeHtml(item.thumbnailUrl)}" alt="" loading="lazy">\n          <div class="transport-preview-info">\n            <div class="transport-preview-name">${this.escapeHtml(item.name)}</div>\n            ${item.author ? `<div class="transport-preview-author">${this.escapeHtml(item.author)}</div>` : ''}\n          </div>\n        `;
       }
       popup.appendChild(row);
     });
@@ -11397,7 +11401,7 @@ class AdvancedMusicPlayer {
     } else {
       const isInf = block.repeat === -1;
       const repeatVal = isInf ? '∞' : block.repeat;
-      row.innerHTML = `\n\t            <span class="qv2-drag-handle" aria-hidden="true"><i class="fas fa-grip-vertical"></i></span>\n\t            <span class="qv2-row-num">${idx + 1}</span>\n\t            <div class="qv2-row-info">\n\t                <span class="qv2-row-name">${this.escapeHtml(block.name)}</span>\n\t                ${block.author ? `<span class="qv2-row-author">${this.escapeHtml(block.author)}</span>` : ''}\n\t            </div>\n\t            <div class="qv2-repeat-control">\n\t                <button class="qv2-repeat-btn" data-action="dec" title="Less" ${isInf ? 'disabled' : ''}>−</button>\n\t                <input class="qv2-repeat-input" type="text" value="${repeatVal}"\n\t                    data-inf="${isInf}" aria-label="Repeat count"\n\t                    style="width:28px;text-align:center;background:transparent;border:none;color:inherit;font-size:13px;" />\n\t                <button class="qv2-repeat-btn" data-action="inc" title="More" ${isInf ? 'disabled' : ''}>+</button>\n\t            </div>\n\t            <div class="qv2-row-actions">\n\t                <button class="qv2-row-btn" data-action="duplicate" title="Duplicate"><i class="fas fa-copy"></i></button>\n\t                <button class="qv2-row-btn qv2-row-btn--remove" data-action="remove" title="Remove"><i class="fas fa-times"></i></button>\n\t            </div>`;
+      row.innerHTML = `\n\t            <span class="qv2-drag-handle" aria-hidden="true"><i class="fas fa-grip-vertical"></i></span>\n\t            <span class="qv2-row-num">${idx + 1}</span>\n\t            <div class="qv2-row-info">\n\t                <span class="qv2-row-name">${this.escapeHtml(block.name)}</span>\n\t                ${block.author ? `<span class="qv2-row-author">${this.escapeHtml(block.author)}</span>` : ''}\n\t            </div>\n\t            <div class="qv2-repeat-control">\n\t                <button class="qv2-repeat-btn" data-action="dec" title="Less" ${isInf ? 'disabled' : ''}>−</button>\n\t                <input class="qv2-repeat-input" type="text" value="${this.escapeHtml(repeatVal)}"\n\t                    data-inf="${isInf}" aria-label="Repeat count"\n\t                    style="width:28px;text-align:center;background:transparent;border:none;color:inherit;font-size:13px;" />\n\t                <button class="qv2-repeat-btn" data-action="inc" title="More" ${isInf ? 'disabled' : ''}>+</button>\n\t            </div>\n\t            <div class="qv2-row-actions">\n\t                <button class="qv2-row-btn" data-action="duplicate" title="Duplicate"><i class="fas fa-copy"></i></button>\n\t                <button class="qv2-row-btn qv2-row-btn--remove" data-action="remove" title="Remove"><i class="fas fa-times"></i></button>\n\t            </div>`;
       const input = row.querySelector('.qv2-repeat-input');
       input.addEventListener('change', () => {
         const v = input.value.trim();
@@ -11882,7 +11886,8 @@ class AdvancedMusicPlayer {
     } catch (error) {
       console.warn('Navigation redirect failed:', error);
     }
-    document.body.innerHTML = '<div style="text-align: center; padding: 50px; background: #1a1a1a; color: #fff; position: fixed; top: 0; left: 0; right: 0; bottom: 0;"><h1>Session Ended</h1><p>Your music session has ended. The app has been closed.</p><button onclick="window.location.reload()" style="padding: 10px 20px; margin-top: 20px; background: #3498db; border: none; color: white; border-radius: 4px; cursor: pointer;">Restart App</button></div>';
+    document.body.innerHTML = '<div style="text-align: center; padding: 50px; background: #1a1a1a; color: #fff; position: fixed; top: 0; left: 0; right: 0; bottom: 0;"><h1>Session Ended</h1><p>Your music session has ended. The app has been closed.</p><button style="padding: 10px 20px; margin-top: 20px; background: #3498db; border: none; color: white; border-radius: 4px; cursor: pointer;">Restart App</button></div>';
+    document.body.querySelector('button')?.addEventListener('click', () => window.location.reload());
     const scripts = document.getElementsByTagName('script');
     for (let i = scripts.length - 1; i >= 0; i--) {
       if (scripts[i].parentNode) {
@@ -13821,9 +13826,9 @@ class AdvancedMusicPlayer {
           day: 'numeric',
           year: '2-digit'
         });
-        const swatches = [ d.background, d.secondary, d.primary, d.accent, d.textPrimary ].map(c => `<div class="saved-theme-swatch" style="background:${c}"></div>`).join('');
-        const safeName = d.name ? d.name.replace(/</g, '&lt;') : t.name.replace(/</g, '&lt;');
-        return `\n\t\t\t\t<div class="saved-theme-item" data-id="${t.id}">\n\t\t\t\t  <div class="saved-theme-swatches">${swatches}</div>\n\t\t\t\t  <span class="saved-theme-name">${t.name.replace(/</g, '&lt;')}</span>\n\t\t\t\t  <span class="saved-theme-date">${date}</span>\n\t\t\t\t  <div class="saved-theme-actions">\n\t\t\t\t\t<button class="load-theme-btn" title="Apply" onclick="musicPlayer.applySavedTheme('${t.id}')"><i class="fa-solid fa-check"></i></button>\n\t\t\t\t\t<button class="delete-theme-btn" title="Delete" onclick="musicPlayer.deleteSavedTheme('${t.id}')"><i class="fa-solid fa-trash"></i></button>\n\t\t\t\t  </div>\n\t\t\t\t</div>`;
+        const swatches = [ d.background, d.secondary, d.primary, d.accent, d.textPrimary ].map(c => `<div class="saved-theme-swatch" style="background:${this.escapeHtml(c)}"></div>`).join('');
+        const safeName = this.escapeHtml(d.name || t.name);
+        return `\n\t\t\t\t<div class="saved-theme-item" data-id="${this.escapeHtml(t.id)}">\n\t\t\t\t  <div class="saved-theme-swatches">${swatches}</div>\n\t\t\t\t  <span class="saved-theme-name">${this.escapeHtml(t.name)}</span>\n\t\t\t\t  <span class="saved-theme-date">${date}</span>\n\t\t\t\t  <div class="saved-theme-actions">\n\t\t\t\t\t<button class="load-theme-btn" title="Apply" data-call="applySavedTheme" data-args="${this.callArgs(t.id)}"><i class="fa-solid fa-check"></i></button>\n\t\t\t\t\t<button class="delete-theme-btn" title="Delete" data-call="deleteSavedTheme" data-args="${this.callArgs(t.id)}"><i class="fa-solid fa-trash"></i></button>\n\t\t\t\t  </div>\n\t\t\t\t</div>`;
       }).join('');
     });
   }
@@ -16436,15 +16441,15 @@ class AdvancedMusicPlayer {
     let html = '';
     if (artists.length > 0) {
       html += `<div class="global-library-suggestions-section-label">Artists</div>`;
-      html += artists.map(a => `\n\t            <div class="global-library-suggestion-artist-card" data-artist-id="${a.id}" data-artist-name="${this.escapeHtml(a.name)}">\n\t                <img src="${a.picture_medium || a.picture}" alt="" class="global-library-suggestion-artist-thumb" loading="lazy">\n\t                <div class="global-library-suggestion-artist-name">${this.escapeHtml(a.name)}</div>\n\t            </div>\n\t        `).join('');
+      html += artists.map(a => `\n\t            <div class="global-library-suggestion-artist-card" data-artist-id="${this.escapeHtml(a.id)}" data-artist-name="${this.escapeHtml(a.name)}">\n\t                <img src="${this.escapeHtml(a.picture_medium || a.picture)}" alt="" class="global-library-suggestion-artist-thumb" loading="lazy">\n\t                <div class="global-library-suggestion-artist-name">${this.escapeHtml(a.name)}</div>\n\t            </div>\n\t        `).join('');
     }
     if (tracks.length > 0) {
       html += `<div class="global-library-suggestions-section-label">Songs</div>`;
-      html += tracks.map(t => `\n\t            <div class="global-library-suggestion-track-card"\n\t                 data-song-name="${this.escapeHtml(t.title)}"\n\t                 data-artist-name="${this.escapeHtml(t.artist.name)}"\n\t                 data-album-cover="${t.album?.cover_medium || ''}"\n\t                 data-deezer-track-id="${t.id}">\n\t                <img src="${t.album?.cover_medium || ''}" alt="" class="global-library-suggestion-track-thumb" loading="lazy">\n\t                <div class="global-library-suggestion-track-meta">\n\t                    <div class="global-library-suggestion-track-title">${this.escapeHtml(t.title)}</div>\n\t                    <div class="global-library-suggestion-track-artist">${this.escapeHtml(t.artist.name)}</div>\n\t                </div>\n\t            </div>\n\t        `).join('');
+      html += tracks.map(t => `\n\t            <div class="global-library-suggestion-track-card"\n\t                 data-song-name="${this.escapeHtml(t.title)}"\n\t                 data-artist-name="${this.escapeHtml(t.artist.name)}"\n\t                 data-album-cover="${this.escapeHtml(t.album?.cover_medium)}"\n\t                 data-deezer-track-id="${this.escapeHtml(t.id)}">\n\t                <img src="${this.escapeHtml(t.album?.cover_medium)}" alt="" class="global-library-suggestion-track-thumb" loading="lazy">\n\t                <div class="global-library-suggestion-track-meta">\n\t                    <div class="global-library-suggestion-track-title">${this.escapeHtml(t.title)}</div>\n\t                    <div class="global-library-suggestion-track-artist">${this.escapeHtml(t.artist.name)}</div>\n\t                </div>\n\t            </div>\n\t        `).join('');
     }
     if (playlists.length > 0) {
       html += `<div class="global-library-suggestions-section-label">Playlists</div>`;
-      html += playlists.map(p => `\n\t            <div class="global-library-suggestion-playlist-card" data-playlist-id="${p.id}" data-playlist-name="${this.escapeHtml(p.name)}">\n\t                <div class="global-library-suggestion-playlist-icon">🎶</div>\n\t                <div class="global-library-suggestion-track-title">${this.escapeHtml(p.name)}</div>\n\t            </div>\n\t        `).join('');
+      html += playlists.map(p => `\n\t            <div class="global-library-suggestion-playlist-card" data-playlist-id="${this.escapeHtml(p.id)}" data-playlist-name="${this.escapeHtml(p.name)}">\n\t                <div class="global-library-suggestion-playlist-icon">🎶</div>\n\t                <div class="global-library-suggestion-track-title">${this.escapeHtml(p.name)}</div>\n\t            </div>\n\t        `).join('');
     }
     dropdown.innerHTML = html;
     dropdown.classList.add('visible');
@@ -16495,7 +16500,7 @@ class AdvancedMusicPlayer {
     }
     container.classList.add('visible');
     if (!appendMode) {
-      container.innerHTML = `\n\t            <div class="global-library-artist-grid-header">\n\t                <button id="globalLibraryArtistGridBackBtn" class="global-library-artist-grid-back-btn">← Back</button>\n\t                <h3>${ctx.name}</h3>\n\t            </div>\n\t            <div id="globalLibraryArtistGridSongsList" class="global-library-artist-grid-songs-list"></div>\n\t            <button id="globalLibraryArtistGridLoadMoreBtn" class="global-library-artist-grid-load-more-btn" style="display:none;">Load more</button>\n\t        `;
+      container.innerHTML = `\n\t            <div class="global-library-artist-grid-header">\n\t                <button id="globalLibraryArtistGridBackBtn" class="global-library-artist-grid-back-btn">← Back</button>\n\t                <h3>${this.escapeHtml(ctx.name)}</h3>\n\t            </div>\n\t            <div id="globalLibraryArtistGridSongsList" class="global-library-artist-grid-songs-list"></div>\n\t            <button id="globalLibraryArtistGridLoadMoreBtn" class="global-library-artist-grid-load-more-btn" style="display:none;">Load more</button>\n\t        `;
       document.getElementById('globalLibraryArtistGridBackBtn').addEventListener('click', () => this.closeGlobalLibraryArtistSongsGrid());
       document.getElementById('globalLibraryArtistGridLoadMoreBtn').addEventListener('click', () => this.loadMoreGlobalLibraryArtistSongs());
     }
@@ -16507,7 +16512,7 @@ class AdvancedMusicPlayer {
       document.getElementById('globalLibraryArtistGridSpinner')?.remove();
       const tracks = result.data && result.data.data || [];
       ctx.songs.push(...tracks);
-      listEl.insertAdjacentHTML('beforeend', tracks.map(t => `\n\t            <div class="global-library-artist-grid-song-row"\n\t                 data-song-name="${this.escapeHtml(t.title)}"\n\t                 data-artist-name="${this.escapeHtml(ctx.name)}"\n\t                 data-album-cover="${t.album?.cover_medium || ''}">\n\t                <img src="${t.album?.cover_medium || ''}" alt="" class="global-library-artist-grid-song-thumb" loading="lazy">\n\t                <div class="global-library-artist-grid-song-title">${this.escapeHtml(t.title)}</div>\n\t            </div>\n\t        `).join(''));
+      listEl.insertAdjacentHTML('beforeend', tracks.map(t => `\n\t            <div class="global-library-artist-grid-song-row"\n\t                 data-song-name="${this.escapeHtml(t.title)}"\n\t                 data-artist-name="${this.escapeHtml(ctx.name)}"\n\t                 data-album-cover="${this.escapeHtml(t.album?.cover_medium)}">\n\t                <img src="${this.escapeHtml(t.album?.cover_medium)}" alt="" class="global-library-artist-grid-song-thumb" loading="lazy">\n\t                <div class="global-library-artist-grid-song-title">${this.escapeHtml(t.title)}</div>\n\t            </div>\n\t        `).join(''));
       listEl.querySelectorAll('.global-library-artist-grid-song-row:not([data-bound])').forEach(el => {
         el.setAttribute('data-bound', 'true');
         el.addEventListener('click', () => this.handleGlobalLibrarySongCardClick({
@@ -16557,7 +16562,7 @@ class AdvancedMusicPlayer {
       return;
     }
     card.classList.add('visible');
-    card.innerHTML = `\n\t        <button id="globalLibrarySongDetailCloseBtn" class="global-library-song-detail-close-btn">×</button>\n\t        <div class="global-library-song-detail-loading">\n\t            <img src="${song.albumCover || ''}" alt="" class="global-library-song-detail-thumb-placeholder">\n\t            <div>Finding "${song.name}"…</div>\n\t        </div>\n\t    `;
+    card.innerHTML = `\n\t        <button id="globalLibrarySongDetailCloseBtn" class="global-library-song-detail-close-btn">×</button>\n\t        <div class="global-library-song-detail-loading">\n\t            <img src="${this.escapeHtml(song.albumCover)}" alt="" class="global-library-song-detail-thumb-placeholder">\n\t            <div>Finding "${this.escapeHtml(song.name)}"…</div>\n\t        </div>\n\t    `;
     document.getElementById('globalLibrarySongDetailCloseBtn').addEventListener('click', () => this.closeGlobalLibrarySongDetailCard());
   }
   renderGlobalLibrarySongDetailCardError() {
@@ -16580,7 +16585,7 @@ class AdvancedMusicPlayer {
       month: 'long',
       day: 'numeric'
     }) : 'Date unavailable';
-    card.innerHTML = `\n\t        <button id="globalLibrarySongDetailCloseBtn" class="global-library-song-detail-close-btn">×</button>\n\t        <img src="${thumbUrl}" alt="" class="global-library-song-detail-thumb">\n\t        <div class="global-library-song-detail-info">\n\t            <div class="global-library-song-detail-title">${songRow.name}</div>\n\t            <div class="global-library-song-detail-artist">${songRow.artist}</div>\n\t            <div class="global-library-song-detail-meta">${viewsText} · ${dateText}</div>\n\t        </div>\n\t        <div class="global-library-song-detail-actions">\n\t\t\t    <button id="globalLibrarySongDetailListenBtn" class="listen-temp-song-btn" title="Preview this song">▶ Listen</button>\n\t\t\t    <button id="globalLibrarySongDetailAddBtn" class="global-library-song-detail-add-btn">+ Add to local library</button>\n\t\t\t</div>\n\t    `;
+    card.innerHTML = `\n\t        <button id="globalLibrarySongDetailCloseBtn" class="global-library-song-detail-close-btn">×</button>\n\t        <img src="${this.escapeHtml(thumbUrl)}" alt="" class="global-library-song-detail-thumb">\n\t        <div class="global-library-song-detail-info">\n\t            <div class="global-library-song-detail-title">${this.escapeHtml(songRow.name)}</div>\n\t            <div class="global-library-song-detail-artist">${this.escapeHtml(songRow.artist)}</div>\n\t            <div class="global-library-song-detail-meta">${this.escapeHtml(viewsText)} · ${this.escapeHtml(dateText)}</div>\n\t        </div>\n\t        <div class="global-library-song-detail-actions">\n\t\t\t    <button id="globalLibrarySongDetailListenBtn" class="listen-temp-song-btn" title="Preview this song">▶ Listen</button>\n\t\t\t    <button id="globalLibrarySongDetailAddBtn" class="global-library-song-detail-add-btn">+ Add to local library</button>\n\t\t\t</div>\n\t    `;
     document.getElementById('globalLibrarySongDetailCloseBtn').addEventListener('click', () => this.closeGlobalLibrarySongDetailCard());
     document.getElementById('globalLibrarySongDetailAddBtn').addEventListener('click', () => this.populateAddSongToLibraryModalFromGlobalLibrary(songRow));
     document.getElementById('globalLibrarySongDetailListenBtn').addEventListener('click', () => this.samplePlayTemporarySong(`https://www.youtube.com/watch?v=${songRow.yt_id}`, songRow));
@@ -19244,7 +19249,7 @@ class AdvancedMusicPlayer {
     container.innerHTML = songs.map(song => {
       const youtubeUrl = `https://www.youtube.com/watch?v=${song.yt_id}`;
       const thumbnailUrl = `https://i.ytimg.com/vi/${song.yt_id}/mqdefault.jpg`;
-      return `\n\t            <div class="recommendation-song-item" onclick="musicPlayer.samplePlayTemporarySong('${youtubeUrl}')" style="cursor: pointer;" title="Click to preview">\n\t                <img src="${thumbnailUrl}" \n\t                     alt="Thumbnail" \n\t                     class="song-thumbnail" loading="lazy" decoding="async" \n\t                     onerror="this.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30' viewBox='0 0 40 30'%3E%3Crect fill='%23ddd' width='40' height='30'/%3E%3Ctext x='20' y='18' text-anchor='middle' font-size='8' fill='%23666'%3E♪%3C/text%3E%3C/svg%3E'">\n\t                <div class="recommendation-song-info">\n\t                    <div class="recommendation-song-name">${song.name}</div>\n\t                    <div class="recommendation-song-author">by ${song.artist || 'Unknown'}</div>\n\t                </div>\n\t            </div>\n\t        `;
+      return `\n\t            <div class="recommendation-song-item" data-call="samplePlayTemporarySong" data-args="${this.callArgs(youtubeUrl)}" style="cursor: pointer;" title="Click to preview">\n\t                <img src="${this.escapeHtml(thumbnailUrl)}" \n\t                     alt="Thumbnail" \n\t                     class="song-thumbnail" loading="lazy" decoding="async" \n\t                     data-fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30' viewBox='0 0 40 30'%3E%3Crect fill='%23ddd' width='40' height='30'/%3E%3Ctext x='20' y='18' text-anchor='middle' font-size='8' fill='%23666'%3E♪%3C/text%3E%3C/svg%3E">\n\t                <div class="recommendation-song-info">\n\t                    <div class="recommendation-song-name">${this.escapeHtml(song.name)}</div>\n\t                    <div class="recommendation-song-author">by ${this.escapeHtml(song.artist || 'Unknown')}</div>\n\t                </div>\n\t            </div>\n\t        `;
     }).join('');
   }
   async loadBillboardHot100Top3() {
@@ -19276,7 +19281,7 @@ class AdvancedMusicPlayer {
     }
     container.innerHTML = top3Songs.map(song => {
       const thumbnailUrl = this.getYouTubeThumbnail(song.youtube_url);
-      return `\n            <div class="recommendation-song-item" onclick="musicPlayer.samplePlayTemporarySong('${song.youtube_url}')" style="cursor: pointer;" title="Click to preview">\n                <img src="${thumbnailUrl}" \n                     alt="Thumbnail" \n                     class="song-thumbnail" \n                     onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'40\\' height=\\'30\\' viewBox=\\'0 0 40 30\\'%3E%3Crect fill=\\'%23ddd\\' width=\\'40\\' height=\\'30\\'/%3E%3Ctext x=\\'20\\' y=\\'18\\' text-anchor=\\'middle\\' font-size=\\'8\\' fill=\\'%23666\\'%3E♪%3C/text%3E%3C/svg%3E'">\n                <div class="recommendation-song-info">\n                    <div class="recommendation-song-name">${song.song}</div>\n                    <div class="recommendation-song-author">by ${song.artist}</div>\n                </div>\n            </div>\n        `;
+      return `\n            <div class="recommendation-song-item" data-call="samplePlayTemporarySong" data-args="${this.callArgs(song.youtube_url)}" style="cursor: pointer;" title="Click to preview">\n                <img src="${this.escapeHtml(thumbnailUrl)}" \n                     alt="Thumbnail" \n                     class="song-thumbnail" \n                     data-fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30' viewBox='0 0 40 30'%3E%3Crect fill='%23ddd' width='40' height='30'/%3E%3Ctext x='20' y='18' text-anchor='middle' font-size='8' fill='%23666'%3E♪%3C/text%3E%3C/svg%3E">\n                <div class="recommendation-song-info">\n                    <div class="recommendation-song-name">${this.escapeHtml(song.song)}</div>\n                    <div class="recommendation-song-author">by ${this.escapeHtml(song.artist)}</div>\n                </div>\n            </div>\n        `;
     }).join('');
   }
   getTimeAgo(date) {
@@ -19319,7 +19324,7 @@ class AdvancedMusicPlayer {
     const modal = document.createElement('div');
     modal.className = 'billboard-hot-100-modal ui-overlay';
     modal.id = 'billboardHot100Modal';
-    modal.innerHTML = `\n        <div class="billboard-modal-content ui-modal ui-modal--full">\n            <div class="billboard-modal-header ui-modal__header">\n                <h2 class="ui-modal__title"><i class="fas fa-chart-line"></i> Billboard Hot 100</h2>\n                <button class="billboard-close-btn ui-modal__close" title="Close" onclick="musicPlayer.closeBillboardHot100Modal()"><i class="fas fa-times"></i></button>\n            </div>\n            <div class="billboard-songs-container ui-modal__body">\n                ${songs.map(song => this.createBillboardSongElementInModal(song)).join('')}\n            </div>\n        </div>\n    `;
+    modal.innerHTML = `\n        <div class="billboard-modal-content ui-modal ui-modal--full">\n            <div class="billboard-modal-header ui-modal__header">\n                <h2 class="ui-modal__title"><i class="fas fa-chart-line"></i> Billboard Hot 100</h2>\n                <button class="billboard-close-btn ui-modal__close" title="Close" data-call="closeBillboardHot100Modal"><i class="fas fa-times"></i></button>\n            </div>\n            <div class="billboard-songs-container ui-modal__body">\n                ${songs.map(song => this.createBillboardSongElementInModal(song)).join('')}\n            </div>\n        </div>\n    `;
     document.body.appendChild(modal);
     modal.addEventListener('click', e => {
       if (e.target === modal) {
@@ -19351,7 +19356,7 @@ class AdvancedMusicPlayer {
       movementClass = 'billboard-steady-item';
     }
     const thumbnailUrl = this.getYouTubeThumbnail(song.youtube_url);
-    return `\n        <div class="billboard-song-item ${movementClass}">\n            <div class="billboard-position-badge ${isPeakPosition ? 'billboard-peak' : ''}">#${song.this_week}</div>\n            <img src="${thumbnailUrl}" \n                 alt="${this.escapeHtml(song.song)}" \n                 class="billboard-song-thumbnail" loading="lazy" decoding="async"\n                 onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'60\\' height=\\'60\\' viewBox=\\'0 0 60 60\\'%3E%3Crect fill=\\'%23ddd\\' width=\\'60\\' height=\\'60\\'/%3E%3Ctext x=\\'30\\' y=\\'35\\' text-anchor=\\'middle\\' font-size=\\'14\\' fill=\\'%23666\\'%3E♪%3C/text%3E%3C/svg%3E'">\n            <div class="billboard-song-details">\n                <div class="billboard-song-title">${this.escapeHtml(song.song)}</div>\n                <div class="billboard-song-artist">${this.escapeHtml(song.artist)}</div>\n                <div class="billboard-song-stats">\n                    <span class="billboard-stat">Peak: #${song.peak_position}</span>\n                    <span class="billboard-stat">Weeks: ${song.weeks_on_chart}</span>\n                    ${song.last_week ? `<span class="billboard-stat">Last: #${song.last_week}</span>` : ''}\n                </div>\n            </div>\n            <div class="billboard-song-actions">\n                ${movementIndicator}\n                <button class="billboard-add-btn" \n                        onclick="musicPlayer.addBillboardSongToLibrary('${this.escapeJsStringForAttribute(song.song)}', '${this.escapeJsStringForAttribute(song.artist)}', '${song.youtube_url}')"\n                        title="Add to Library">+ Add</button>\n                <button class="billboard-play-btn" \n\t\t\t\t        onclick="musicPlayer.samplePlayTemporarySong('${song.youtube_url}')"\n\t\t\t\t        title="Preview song">▶</button>\n            </div>\n        </div>\n    `;
+    return `\n        <div class="billboard-song-item ${movementClass}">\n            <div class="billboard-position-badge ${isPeakPosition ? 'billboard-peak' : ''}">#${this.escapeHtml(song.this_week)}</div>\n            <img src="${this.escapeHtml(thumbnailUrl)}" \n                 alt="${this.escapeHtml(song.song)}" \n                 class="billboard-song-thumbnail" loading="lazy" decoding="async"\n                 data-fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Crect fill='%23ddd' width='60' height='60'/%3E%3Ctext x='30' y='35' text-anchor='middle' font-size='14' fill='%23666'%3E♪%3C/text%3E%3C/svg%3E">\n            <div class="billboard-song-details">\n                <div class="billboard-song-title">${this.escapeHtml(song.song)}</div>\n                <div class="billboard-song-artist">${this.escapeHtml(song.artist)}</div>\n                <div class="billboard-song-stats">\n                    <span class="billboard-stat">Peak: #${this.escapeHtml(song.peak_position)}</span>\n                    <span class="billboard-stat">Weeks: ${this.escapeHtml(song.weeks_on_chart)}</span>\n                    ${song.last_week ? `<span class="billboard-stat">Last: #${this.escapeHtml(song.last_week)}</span>` : ''}\n                </div>\n            </div>\n            <div class="billboard-song-actions">\n                ${movementIndicator}\n                <button class="billboard-add-btn" \n                        data-call="addBillboardSongToLibrary" data-args="${this.callArgs(song.song, song.artist, song.youtube_url)}"\n                        title="Add to Library">+ Add</button>\n                <button class="billboard-play-btn" \n\t\t\t\t        data-call="samplePlayTemporarySong" data-args="${this.callArgs(song.youtube_url)}"\n\t\t\t\t        title="Preview song">▶</button>\n            </div>\n        </div>\n    `;
   }
   async addBillboardSongToLibrary(songName, artist, youtubeUrl) {
     const videoId = this.extractYouTubeId(youtubeUrl);
@@ -19524,10 +19529,10 @@ class AdvancedMusicPlayer {
     const uploadDate = this.formatYouTubeUploadDate(publishedAt);
     const viewCount = video.statistics?.viewCount ? this.formatYouTubeViewCount(parseInt(video.statistics.viewCount)) : null;
     const meta = viewCount ? `${viewCount} • ${uploadDate}` : uploadDate;
-    const actionButton = this.getReplaceTargetSong() ? `<button class="youtube-result-replace-btn" data-video-id="${videoId}" title="Use this video for the song">\n                <i class="fas fa-arrows-rotate"></i> Replace\n            </button>` : `<button class="youtube-result-add-btn" data-video-id="${videoId}" data-title="${this.escapeHtml(title)}" data-channel="${this.escapeHtml(channel)}">\n                <i class="fas fa-plus"></i> Add\n            </button>`;
+    const actionButton = this.getReplaceTargetSong() ? `<button class="youtube-result-replace-btn" data-video-id="${this.escapeHtml(videoId)}" title="Use this video for the song">\n                <i class="fas fa-arrows-rotate"></i> Replace\n            </button>` : `<button class="youtube-result-add-btn" data-video-id="${this.escapeHtml(videoId)}" data-title="${this.escapeHtml(title)}" data-channel="${this.escapeHtml(channel)}">\n                <i class="fas fa-plus"></i> Add\n            </button>`;
     const card = document.createElement('div');
     card.classList.add('youtube-library-result-card');
-    card.innerHTML = `\n        <img src="${thumbnail}" alt="${this.escapeHtml(title)}" class="youtube-result-thumbnail" loading="lazy" decoding="async">\n        <div class="youtube-result-info">\n            <div class="youtube-result-title">${this.escapeHtml(title)}</div>\n            <div class="youtube-result-channel">${this.escapeHtml(channel)}</div>\n            <div class="youtube-result-meta">${meta}</div>\n        </div>\n        <div class="youtube-result-actions">\n            <button class="youtube-result-preview-btn" data-video-id="${videoId}" title="Preview">\n                <i class="fas fa-play"></i> Preview\n            </button>\n            ${actionButton}\n        </div>\n    `;
+    card.innerHTML = `\n        <img src="${this.escapeHtml(thumbnail)}" alt="${this.escapeHtml(title)}" class="youtube-result-thumbnail" loading="lazy" decoding="async">\n        <div class="youtube-result-info">\n            <div class="youtube-result-title">${this.escapeHtml(title)}</div>\n            <div class="youtube-result-channel">${this.escapeHtml(channel)}</div>\n            <div class="youtube-result-meta">${meta}</div>\n        </div>\n        <div class="youtube-result-actions">\n            <button class="youtube-result-preview-btn" data-video-id="${this.escapeHtml(videoId)}" title="Preview">\n                <i class="fas fa-play"></i> Preview\n            </button>\n            ${actionButton}\n        </div>\n    `;
     return card;
   }
   setupYouTubeLibraryResultsDelegation() {
@@ -21705,7 +21710,7 @@ class AdvancedMusicPlayer {
         downloadAllLabel.textContent = `Download all (${totalDone}/${this.dlQueue.length})`;
       }
       downloadAllBtn.disabled = notOpened === 0;
-      queueList.innerHTML = this.dlQueue.map((item, i) => `<div class="dl-queue-item${item.opened ? ' dl-qi-opened' : ''}" data-idx="${i}"><div class="dl-qi-thumb" style="background-image:url(https://i.ytimg.com/vi/${item.videoId}/mqdefault.jpg)"></div><div class="dl-qi-info"><div class="dl-qi-name">${this.escapeHtml(item.name)}</div><div class="dl-qi-status ${item.status}">${statusHtml(item)}${item.before || item.opened ? ` ${downloadedHtml(downloadedTitle(item) || 'Downloaded')}` : ''}</div></div><div class="dl-qi-actions">${actionHtml(item)}<button class="dl-qi-remove" title="Remove"><i class="fas fa-times"></i></button></div></div>`).join('');
+      queueList.innerHTML = this.dlQueue.map((item, i) => `<div class="dl-queue-item${item.opened ? ' dl-qi-opened' : ''}" data-idx="${i}"><div class="dl-qi-thumb" style="background-image:url(https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/mqdefault.jpg)"></div><div class="dl-qi-info"><div class="dl-qi-name">${this.escapeHtml(item.name)}</div><div class="dl-qi-status ${this.escapeHtml(item.status)}">${statusHtml(item)}${item.before || item.opened ? ` ${downloadedHtml(downloadedTitle(item) || 'Downloaded')}` : ''}</div></div><div class="dl-qi-actions">${actionHtml(item)}<button class="dl-qi-remove" title="Remove"><i class="fas fa-times"></i></button></div></div>`).join('');
     };
     queueList.addEventListener('click', e => {
       const btn = e.target.closest('button');
@@ -21743,6 +21748,17 @@ class AdvancedMusicPlayer {
       try {
         const res = await fetch(`/api/download?videoId=${item.videoId}`);
         const data = await res.json();
+        if (res.status === 429 && data.error === 'rate_limited') {
+          item.status = 'idle';
+          item.waiting = true;
+          renderQueue();
+          setTimeout(() => {
+            item.waiting = false;
+            pump();
+          }, Math.min(Math.max(Number(data.retryAfter) || 10, 1), 3600) * 1e3);
+          pump();
+          return;
+        }
         if (data.status === 'ok' && data.link) {
           item.status = 'done';
           item.link = data.link;
@@ -22120,20 +22136,20 @@ class AdvancedMusicPlayer {
       artEl.style.backgroundImage = artwork ? `url(${artwork})` : '';
       rLinks.innerHTML = '';
       if (track.url) {
-        rLinks.innerHTML += `<a class="ui-chip" href="${track.url}" target="_blank" rel="noopener">Shazam</a>`;
+        rLinks.innerHTML += `<a class="ui-chip" href="${this.safeUrl(track.url)}" target="_blank" rel="noopener">Shazam</a>`;
       }
       if (Array.isArray(track.hub?.providers)) {
         for (const provider of track.hub.providers) {
           const uri = provider.actions?.[0]?.uri;
           if (uri) {
-            rLinks.innerHTML += `<a class="ui-chip" href="${uri}" target="_blank" rel="noopener">${provider.type || 'Listen'}</a>`;
+            rLinks.innerHTML += `<a class="ui-chip" href="${this.safeUrl(uri)}" target="_blank" rel="noopener">${this.escapeHtml(provider.type || 'Listen')}</a>`;
           }
         }
       }
       if (track.hub?.type === 'APPLEMUSIC') {
         const appleUri = track.hub.actions?.find(a => a.type === 'uri')?.uri;
         if (appleUri) {
-          rLinks.innerHTML += `<a class="ui-chip" href="${appleUri}" target="_blank" rel="noopener">Apple Music</a>`;
+          rLinks.innerHTML += `<a class="ui-chip" href="${this.safeUrl(appleUri)}" target="_blank" rel="noopener">Apple Music</a>`;
         }
       }
       lastMatchedTrack = track;
@@ -23535,6 +23551,38 @@ navigator.serviceWorker?.addEventListener('message', event => {
     pendingAppUpdate = true;
     musicPlayer?.showUpdatePrompt();
   }
+});
+
+const INLINE_ACTIONS = new Set([ 'handleSaveCustomTheme', 'resetCustomTheme', 'exportTheme', 'importTheme', 'saveNamedTheme', 'openBillboardHot100Modal', 'closeBillboardHot100Modal', 'applySavedTheme', 'deleteSavedTheme', 'samplePlayTemporarySong', 'addBillboardSongToLibrary' ]);
+
+document.addEventListener('click', event => {
+  const target = event.target.closest?.('[data-call]');
+  if (!target || !musicPlayer || !INLINE_ACTIONS.has(target.dataset.call)) {
+    return;
+  }
+  musicPlayer[target.dataset.call](...(target.dataset.args ? JSON.parse(target.dataset.args) : []));
+});
+
+document.addEventListener('error', event => {
+  const target = event.target;
+  const fallback = target?.dataset?.fallback;
+  if (!fallback) {
+    return;
+  }
+  delete target.dataset.fallback;
+  if (target.tagName === 'SCRIPT') {
+    const script = document.createElement('script');
+    script.src = fallback;
+    document.head.appendChild(script);
+  } else {
+    target.src = fallback;
+  }
+}, true);
+
+window.addEventListener('load', () => {
+  fetch('/api/count').then(r => r.json()).then(d => {
+    document.getElementById('visitor-count').textContent = d.count.toLocaleString();
+  });
 });
 
 function initializeMusicPlayer() {
