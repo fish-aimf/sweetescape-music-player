@@ -2381,6 +2381,7 @@ button.settings-tile {
 [data-surface="glass"] .undo-toast,
 [data-surface="glass"] .paste-card,
 [data-surface="glass"] .search-history,
+[data-surface="glass"] .library-edit-head,
 [data-surface="glass"] .export-dropdown {
   background-color: color-mix(in srgb, var(--bg-secondary-base) max(min(calc(var(--glass-tint) * var(--glass-float-ratio) * 1%), var(--glass-float-cap)), var(--glass-float-floor)), transparent);
   backdrop-filter: blur(calc(var(--glass-blur) * 1.4)) saturate(var(--glass-sat));

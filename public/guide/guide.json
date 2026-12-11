@@ -93,17 +93,33 @@
     },
     {
       "id": "library-layout",
-      "target": "#libLayoutBtn",
+      "target": ".library-customize-btn",
       "prepare": { "tab": "library" },
-      "title": "Library layout",
-      "body": "Opens Settings, Library. Pick a look for this page (Classic, Gallery, Compact or Just songs), then show, hide, drag, rename or resize each shelf and choose its look and order. The page changes as you click.",
-      "tips": ["When Favourites is hidden, the Favorites playlist becomes the first tile on the Playlists shelf."]
+      "title": "Customize this page",
+      "body": "Turns this page into an editor. Pick a starting layout (Classic, Shelves, Compact or Just songs) and one cover size for the whole page, then move, hide, rename and restyle each part, with a live preview of each. Press Done or Esc when you are finished.",
+      "tips": [
+        "Jump back in and Artists start hidden: press Show on them to add those rows.",
+        "When Favourites is hidden, the Favorites playlist becomes the first tile on the Playlists shelf."
+      ]
+    },
+    {
+      "id": "recent-row",
+      "target": "[data-library-section=\"recent\"]",
+      "title": "Jump back in",
+      "body": "The songs and playlists you played last, newest first. Click one to play it again.",
+      "tips": ["Right-click a song to queue it."]
+    },
+    {
+      "id": "artists-row",
+      "target": "[data-library-section=\"artists\"]",
+      "title": "Artists",
+      "body": "Everyone in your library, with how many of their songs you have. Click an artist to search for their songs."
     },
     {
       "id": "favourites",
       "target": ".favorites-card",
       "title": "Favourites",
-      "body": "Every song you've starred. Scroll it sideways with the mouse wheel. Play plays them all in order, All shows them as a list. Set it to Banner in Settings, Library for one slim row.",
+      "body": "Every song you've starred. Scroll it sideways with the mouse wheel. Play plays them all in order, All shows them as a list. Set it to Banner with Customize this page for one slim row.",
       "tips": ["Right-click a cover to queue it."]
     },
     {
@@ -116,7 +132,7 @@
       "id": "song-grid",
       "target": ".discovery-card",
       "title": "From your library",
-      "body": "A shuffled grid of your own songs, for when you don't know what to play. Shuffle deals a new set, Show all lists everything. Settings, Library can turn it into a full list, or order it newest first or like your library.",
+      "body": "A shuffled grid of your own songs, for when you don't know what to play. Shuffle deals a new set, Show all lists everything. Customize this page can turn it into a full list with covers, or order it newest first or like your library.",
       "tips": ["Right-click a cover to queue it."]
     },
     {
@@ -273,7 +289,7 @@
       "title": "Playlists",
       "body": "Every playlist as a cover tile, with Favorites first. Click one to play it. Hover it for the pencil (open the editor) and the bin (delete, after you confirm, with Undo). New playlist starts an empty one. The editor has a Name box for renaming, your songs on the left to drag, shuffle, reverse or remove, and your library on the right to add from. Changes save as you go.",
       "tips": [
-        "Drag a tile to reorder your playlists. The library shelf follows the same order once it is set to Your order in Settings, Library.",
+        "Drag a tile to reorder your playlists. The library shelf follows the same order once it is set to Your order with Customize this page.",
         "Right-click a cover to add the whole playlist to the queue.",
         "The search box also finds playlists by the songs and artists in them. Enter plays the top match."
       ]

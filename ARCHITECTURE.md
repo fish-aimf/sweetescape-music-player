@@ -89,12 +89,16 @@ The file has four layers, in order:
   (`_keybindsFromRows` also converts the old one-key-per-action format); backups and share links that
   still carry `userSettings` rows or `k` are converted when imported. Add a new action to
   `KEYBIND_ACTIONS` and a `case` in `runKeybind`; existing users get its default unless the key is taken.
-- Library home: `LIBRARY_SECTIONS` (id → name, icon, looks, orders), `LIBRARY_SIZES` and `LIBRARY_PRESETS`
-  define every look. The `libraryLayout` setting is `{ sections: [{ id, show, style, size, order, title }] }`
-  and always passes through `_normalizeLibraryLayout`, which share links reuse. `renderLibraryView` builds
-  the shown sections in order through `_buildLibrarySection`; Settings, Library and the welcome dialog render
-  from the same tables. A new section needs an entry in `LIBRARY_SECTIONS`, a row in every preset, and a
-  builder in `_buildLibrarySection`. Sizes are CSS variables set by `.library-section.is-size-s|l`.
+- Library home: `LIBRARY_SECTIONS` (id → name, icon, looks, orders, empty text), `LIBRARY_SIZES` and
+  `LIBRARY_PRESETS` define every look. The `libraryLayout` setting is
+  `{ size, sections: [{ id, show, style, order, title }] }` and always passes through `_normalizeLibraryLayout`,
+  which share links reuse; it appends any missing section hidden and turns the old per-section `size` into the
+  page size. `renderLibraryView` builds the shown sections in order through `_buildLibrarySection`, or, while
+  `libraryEditing` is on (`customizeLibrary` / `finishLibraryEditing`), every section inside an edit frame with
+  an inert preview. Settings, Library and the welcome dialog only offer the presets. A new section needs an
+  entry in `LIBRARY_SECTIONS` and a builder in `_buildLibrarySection`; presets list only what they show. Row
+  sections reuse `_buildShelfSection` and the `.playlist-shelf-tile` styles. Cover sizes are CSS variables set
+  by `.compact-library-view.is-size-s|l`, so one size applies to the whole page.
 - No comments in source files; naming and this document carry the intent.
 
 ### Adding a new dialog
