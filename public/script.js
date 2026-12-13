@@ -3331,7 +3331,7 @@ class AdvancedMusicPlayer {
     };
   }
   _libraryHeadButton(label, icon, onClick, { primary = false, trailing = false } = {}) {
-    const button = UI.el('button', primary ? 'lib-sec__btn is-primary' : 'lib-sec__btn', trailing ? `<span></span>${UI.icon(icon)}` : `${UI.icon(icon)}<span></span>`);
+    const button = UI.el('button', `ui-btn ui-btn--sm ${primary ? 'ui-btn--primary' : 'ui-btn--ghost'} lib-sec__btn`, trailing ? `<span></span>${UI.icon(icon)}` : `${UI.icon(icon)}<span></span>`);
     button.type = 'button';
     button.title = label;
     button.querySelector('span').textContent = label;
@@ -3556,7 +3556,7 @@ class AdvancedMusicPlayer {
     const frame = UI.el('div', section.show ? 'library-edit-frame' : 'library-edit-frame is-hidden');
     frame.dataset.id = section.id;
     const name = this.escapeHtml(this._librarySectionTitle(section));
-    const move = (edit, icon, label, disabled) => `<button type="button" class="library-edit-move" data-edit="${edit}" title="${label}" aria-label="${label}: ${name}"${disabled ? ' disabled' : ''}><i class="fas ${icon}"></i></button>`;
+    const move = (edit, icon, label, disabled) => `<button type="button" class="ui-btn ui-btn--ghost ui-btn--sm library-edit-move" data-edit="${edit}" title="${label}" aria-label="${label}: ${name}"${disabled ? ' disabled' : ''}><i class="fas ${icon}"></i></button>`;
     let middle = `<span class="library-edit-label"><i class="fas ${spec.icon}" aria-hidden="true"></i><span>${name}</span></span>`;
     if (section.show) {
       const looks = Object.keys(spec.styles).length > 1 ? this._libraryTabsHtml('style', spec.styles, section.style, `${spec.name} look`) : '';

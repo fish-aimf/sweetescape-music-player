@@ -602,10 +602,10 @@ const scenes = {
   },
   async extras(ctx) {
     const page = await boot(ctx);
-    await page.click('[data-library-section="favorites"] .lib-sec__btn:not(.is-primary)');
+    await page.click('[data-library-section="favorites"] .lib-sec__btn:not(.ui-btn--primary)');
     await sleep(1200);
     await save(page, 'favourites-all', '.player-area', 8);
-    await page.click('[data-library-section="favorites"] .lib-sec__btn:not(.is-primary)');
+    await page.click('[data-library-section="favorites"] .lib-sec__btn:not(.ui-btn--primary)');
     await sleep(500);
     await page.click('.tab[data-tab="lyrics"]', { button: 'right' });
     await sleep(900);
