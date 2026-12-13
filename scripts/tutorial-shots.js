@@ -233,6 +233,7 @@ async function seed(ctx) {
     await new Promise(r => { tx.oncomplete = r; });
     p.listeningTime = 4 * 3600 + 23 * 60;
     p.saveSetting?.('listeningTime', p.listeningTime);
+    p._setLibraryLayout(p.libraryLayout);
     return [p.songLibrary.length, p.songLibrary.filter(s => s.favorite).length, !!tw.lyrics];
   }, LYRICS);
   console.log('seeded', out);
@@ -601,10 +602,10 @@ const scenes = {
   },
   async extras(ctx) {
     const page = await boot(ctx);
-    await page.click('.fav-expand-btn');
+    await page.click('[data-library-section="favorites"] .lib-sec__btn:not(.is-primary)');
     await sleep(1200);
     await save(page, 'favourites-all', '.player-area', 8);
-    await page.click('.fav-expand-btn');
+    await page.click('[data-library-section="favorites"] .lib-sec__btn:not(.is-primary)');
     await sleep(500);
     await page.click('.tab[data-tab="lyrics"]', { button: 'right' });
     await sleep(900);

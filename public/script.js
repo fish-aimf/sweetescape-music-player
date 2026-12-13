@@ -555,7 +555,9 @@ class AdvancedMusicPlayer {
       icon: 'fa-clock-rotate-left',
       empty: 'Songs and playlists you play show up here.',
       styles: {
-        shelf: 'Row'
+        row: 'Row',
+        grid: 'Grid',
+        list: 'List'
       },
       orders: {}
     },
@@ -563,7 +565,9 @@ class AdvancedMusicPlayer {
       name: 'Favourites',
       icon: 'fa-star',
       styles: {
-        strip: 'Row',
+        row: 'Row',
+        grid: 'Grid',
+        list: 'List',
         banner: 'Banner'
       },
       orders: {
@@ -576,8 +580,9 @@ class AdvancedMusicPlayer {
       name: 'Playlists',
       icon: 'fa-list',
       styles: {
-        shelf: 'Row',
-        grid: 'Grid'
+        row: 'Row',
+        grid: 'Grid',
+        list: 'List'
       },
       orders: {
         shuffle: 'Shuffled',
@@ -591,56 +596,176 @@ class AdvancedMusicPlayer {
       icon: 'fa-microphone-lines',
       empty: 'Artists show up here once your songs have one.',
       styles: {
-        shelf: 'Row'
+        row: 'Row',
+        grid: 'Grid',
+        list: 'List'
       },
       orders: {
         count: 'Most songs',
-        name: 'A to Z'
+        name: 'A to Z',
+        shuffle: 'Shuffled'
       }
     },
     songs: {
       name: 'From your library',
       icon: 'fa-music',
       styles: {
-        tiles: 'Tiles',
+        grid: 'Grid',
+        row: 'Row',
         list: 'List'
       },
       orders: {
         shuffle: 'Shuffled',
         sorted: 'Library order',
-        recent: 'Newest first'
+        recent: 'Newest first',
+        name: 'A to Z'
       }
     }
   };
-  static LIBRARY_SIZES = {
-    s: 'Small',
-    m: 'Medium',
-    l: 'Large'
+  static LIBRARY_STYLE_ALIASES = {
+    strip: 'row',
+    shelf: 'row',
+    tiles: 'grid'
+  };
+  static LIBRARY_ROWS = {
+    1: '1 row',
+    2: '2 rows',
+    3: '3 rows',
+    4: '4 rows',
+    fit: 'Fill the page',
+    all: 'Everything'
+  };
+  static LIBRARY_LOOK = {
+    size: {
+      label: 'Covers',
+      fallback: 'm',
+      options: {
+        s: 'Small',
+        m: 'Medium',
+        l: 'Large'
+      }
+    },
+    shape: {
+      label: 'Shape',
+      fallback: 'square',
+      options: {
+        square: 'Square',
+        wide: 'Wide'
+      }
+    },
+    corners: {
+      label: 'Corners',
+      fallback: 'soft',
+      options: {
+        sharp: 'Sharp',
+        soft: 'Soft',
+        round: 'Round'
+      }
+    },
+    frame: {
+      label: 'Panels',
+      fallback: 'cards',
+      options: {
+        cards: 'Cards',
+        open: 'Open',
+        lines: 'Lines'
+      }
+    },
+    headings: {
+      label: 'Titles',
+      fallback: 'caps',
+      options: {
+        caps: 'Small caps',
+        bold: 'Large'
+      }
+    },
+    captions: {
+      label: 'Names',
+      fallback: 'below',
+      options: {
+        below: 'Below',
+        hover: 'On hover'
+      }
+    },
+    spacing: {
+      label: 'Spacing',
+      fallback: 'normal',
+      options: {
+        tight: 'Tight',
+        normal: 'Normal',
+        airy: 'Airy'
+      }
+    }
   };
   static LIBRARY_PRESETS = {
     classic: {
       name: 'Classic',
-      hint: 'Favourites, a row of playlists and a wall of songs',
-      size: 'm',
-      sections: [ [ 'favorites', 'strip', 'shuffle' ], [ 'playlists', 'shelf', 'shuffle' ], [ 'songs', 'tiles', 'shuffle' ] ]
+      hint: 'Favourites, playlists and a wall of songs',
+      look: {},
+      sections: [ [ 'favorites', 'row', 'shuffle' ], [ 'playlists', 'row', 'shuffle' ], [ 'songs', 'grid', 'shuffle', 'fit' ] ]
     },
     shelves: {
       name: 'Shelves',
       hint: 'Rows of recent plays, playlists and artists',
-      size: 'm',
-      sections: [ [ 'recent', 'shelf', '' ], [ 'playlists', 'shelf', 'custom' ], [ 'artists', 'shelf', 'count' ], [ 'favorites', 'strip', 'shuffle' ] ]
+      look: {
+        frame: 'open',
+        headings: 'bold'
+      },
+      sections: [ [ 'recent', 'row', '' ], [ 'playlists', 'row', 'custom' ], [ 'artists', 'row', 'count' ], [ 'favorites', 'row', 'shuffle' ] ]
+    },
+    gallery: {
+      name: 'Gallery',
+      hint: 'Big rounded covers, names on hover',
+      look: {
+        size: 'l',
+        corners: 'round',
+        frame: 'open',
+        headings: 'bold',
+        captions: 'hover',
+        spacing: 'airy'
+      },
+      sections: [ [ 'favorites', 'row', 'shuffle' ], [ 'playlists', 'row', 'custom' ], [ 'songs', 'grid', 'shuffle', 'all' ] ]
+    },
+    mosaic: {
+      name: 'Mosaic',
+      hint: 'A tight wall of square album art',
+      look: {
+        size: 's',
+        corners: 'sharp',
+        frame: 'lines',
+        captions: 'hover',
+        spacing: 'tight'
+      },
+      sections: [ [ 'favorites', 'grid', 'shuffle', '1' ], [ 'songs', 'grid', 'shuffle', 'all' ] ]
+    },
+    videos: {
+      name: 'Videos',
+      hint: 'Wide thumbnails with names below',
+      look: {
+        shape: 'wide',
+        frame: 'open',
+        headings: 'bold'
+      },
+      sections: [ [ 'recent', 'row', '' ], [ 'favorites', 'row', 'shuffle' ], [ 'songs', 'grid', 'recent', 'all' ] ]
     },
     compact: {
       name: 'Compact',
       hint: 'Small covers and every song in a list',
-      size: 's',
-      sections: [ [ 'favorites', 'banner', 'shuffle' ], [ 'playlists', 'shelf', 'custom' ], [ 'songs', 'list', 'sorted' ] ]
+      look: {
+        size: 's',
+        frame: 'lines',
+        spacing: 'tight'
+      },
+      sections: [ [ 'favorites', 'banner', 'shuffle' ], [ 'playlists', 'row', 'custom' ], [ 'songs', 'list', 'sorted', 'all' ] ]
     },
     songs: {
       name: 'Just songs',
       hint: 'Every song in one list, nothing else',
-      size: 'm',
-      sections: [ [ 'songs', 'list', 'sorted' ] ]
+      look: {
+        frame: 'open',
+        headings: 'bold'
+      },
+      sections: [ [ 'songs', 'list', 'sorted', 'all' ] ]
     }
   };
   static TOOLBAR_ITEMS = [ {
@@ -3037,14 +3162,15 @@ class AdvancedMusicPlayer {
       this.renderSongLibrary(searchTerm);
       return;
     }
-    this._discoveryCleanup?.();
+    this._libraryCleanup?.();
     this._destroyVirtualScroll();
     const editing = this.libraryEditing === true;
     const view = document.createElement('div');
-    view.className = `compact-library-view is-size-${this.libraryLayout.size}`;
+    view.className = `compact-library-view ${this._libraryLookClasses(this.libraryLayout)}`;
+    const pass = this._startLibraryRender(view, editing);
     if (editing) {
       view.classList.add('is-editing');
-      view.appendChild(this._buildLibraryEditHead());
+      view.append(this._buildLibraryEditTop(), this._buildLibraryEditLook());
       this.libraryLayout.sections.forEach((section, index) => view.appendChild(this._buildLibraryEditFrame(section, index)));
       this._bindLibraryEditing(view);
       this.addDismissLayer(view, () => this.finishLibraryEditing());
@@ -3073,38 +3199,286 @@ class AdvancedMusicPlayer {
         }));
         view.appendChild(bar);
       }
+      this._bindLibraryTiles(view);
     }
     const scrollTop = this.elements.songLibrary.scrollTop;
     this.elements.songLibrary.innerHTML = '';
     this.elements.songLibrary.classList.add('is-compact-view');
     this.elements.songLibrary.appendChild(view);
+    pass();
     if (editing) {
       this.elements.songLibrary.scrollTop = scrollTop;
     }
   }
+  _libraryLookClasses(layout) {
+    return Object.keys(AdvancedMusicPlayer.LIBRARY_LOOK).map(key => `look-${key}-${layout[key]}`).join(' ');
+  }
+  _startLibraryRender(view, editing) {
+    const render = {
+      view,
+      editing,
+      cols: 0,
+      chipCols: 0,
+      fills: new Set(),
+      observers: []
+    };
+    let frame = 0;
+    let width = -1;
+    let height = -1;
+    const pass = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (!view.isConnected) {
+        return;
+      }
+      width = view.clientWidth;
+      height = view.clientHeight;
+      this._measureLibraryColumns(render);
+      const fills = [];
+      render.fills.forEach(fill => fill.node.isConnected ? fills.push(fill) : render.fills.delete(fill));
+      fills.filter(fill => !fill.fit).forEach(fill => fill.run());
+      fills.filter(fill => fill.fit).forEach(fill => fill.run());
+    };
+    const observer = new ResizeObserver(() => {
+      if (view.clientWidth === width && (editing || view.clientHeight === height)) {
+        return;
+      }
+      if (!frame) {
+        frame = requestAnimationFrame(pass);
+      }
+    });
+    observer.observe(view);
+    render.observers.push(observer);
+    render.pass = pass;
+    this._libraryRender = render;
+    this._libraryCleanup = () => {
+      cancelAnimationFrame(frame);
+      render.observers.forEach(item => item.disconnect());
+      render.fills.clear();
+      this._libraryCleanup = null;
+    };
+    return pass;
+  }
+  _measureLibraryColumns(render) {
+    const body = [ ...render.view.querySelectorAll('.lib-sec__body') ].find(item => item.clientWidth > 0);
+    if (!body) {
+      return;
+    }
+    const style = getComputedStyle(render.view);
+    const size = name => parseFloat(style.getPropertyValue(name)) || 0;
+    const gap = size('--lib-gap');
+    const width = body.clientWidth;
+    render.cols = Math.max(2, Math.round((width + gap) / (size('--lib-tile') + gap)));
+    render.chipCols = Math.max(1, Math.round((width + gap) / (size('--lib-chip') + gap)));
+    render.view.style.setProperty('--lib-col-min', '0px');
+    render.view.style.setProperty('--lib-cols', render.cols);
+    render.view.style.setProperty('--lib-chip-cols', render.chipCols);
+  }
   _buildLibrarySection(section) {
     const build = {
-      recent: '_buildRecentShelf',
-      favorites: '_buildFavoritesCard',
-      playlists: '_buildPlaylistsShelf',
-      artists: '_buildArtistsShelf',
-      songs: '_buildDiscoveryCard'
+      recent: '_buildRecentSection',
+      favorites: '_buildFavoritesSection',
+      playlists: '_buildPlaylistsSection',
+      artists: '_buildArtistsSection',
+      songs: '_buildSongsSection'
     }[section.id];
-    const element = this[build](section);
-    element.dataset.librarySection = section.id;
-    return element;
+    return this[build](section);
   }
   _refreshLibrarySection(...ids) {
+    if (this.libraryEditing) {
+      return;
+    }
     ids.forEach(id => {
-      const current = this.elements.songLibrary?.querySelector(`[data-library-section="${id}"]`);
+      const current = this.elements.songLibrary?.querySelector(`.compact-library-view > [data-library-section="${id}"]`);
       const section = this.libraryLayout.sections.find(item => item.id === id);
       if (current && section?.show) {
         current.replaceWith(this._buildLibrarySection(section));
       }
     });
+    this._libraryRender?.pass();
+  }
+  _buildLibraryShell(section, { count = null, actions = [], cover = null, sub = '' } = {}) {
+    const spec = AdvancedMusicPlayer.LIBRARY_SECTIONS[section.id];
+    const shell = UI.el('section', `lib-sec lib-sec--${section.style}`, `<div class="lib-sec__head"><h3 class="lib-sec__title"><i class="fas ${spec.icon}" aria-hidden="true"></i><span class="lib-sec__name"></span></h3><div class="lib-sec__actions"></div></div>`);
+    shell.dataset.librarySection = section.id;
+    const head = shell.firstChild;
+    const title = head.firstChild;
+    title.querySelector('.lib-sec__name').textContent = this._librarySectionTitle(section);
+    if (count) {
+      const badge = UI.el('span', 'lib-sec__count');
+      badge.textContent = count;
+      title.appendChild(badge);
+    }
+    head.lastChild.append(...actions);
+    if (section.style === 'banner') {
+      const text = UI.el('div', 'lib-banner__text');
+      const small = UI.el('small', 'lib-banner__sub');
+      small.textContent = sub;
+      title.replaceWith(text);
+      text.append(title, small);
+      cover.classList.add('lib-banner__cover');
+      head.prepend(cover);
+      return {
+        shell,
+        body: null
+      };
+    }
+    const body = UI.el('div', 'lib-sec__body');
+    shell.appendChild(body);
+    return {
+      shell,
+      body
+    };
+  }
+  _libraryHeadButton(label, icon, onClick, { primary = false, trailing = false } = {}) {
+    const button = UI.el('button', primary ? 'lib-sec__btn is-primary' : 'lib-sec__btn', trailing ? `<span></span>${UI.icon(icon)}` : `${UI.icon(icon)}<span></span>`);
+    button.type = 'button';
+    button.title = label;
+    button.querySelector('span').textContent = label;
+    button.addEventListener('click', onClick);
+    return button;
+  }
+  _buildLibraryEmpty(icon, text) {
+    const empty = UI.el('div', 'lib-empty', `<i class="fas ${icon}" aria-hidden="true"></i><span></span>`);
+    empty.lastChild.textContent = text;
+    return empty;
+  }
+  _fillLibraryBody(section, body, items, { tile, chip, extra = null, empty = '' }) {
+    const render = this._libraryRender;
+    const form = section.style;
+    if (items.length === 0 && !extra) {
+      body.appendChild(this._buildLibraryEmpty(AdvancedMusicPlayer.LIBRARY_SECTIONS[section.id].icon, empty));
+      return;
+    }
+    if (form === 'row') {
+      const row = UI.el('div', 'lib-row');
+      let shown = 0;
+      let tail = extra;
+      const more = () => {
+        const next = Math.min(items.length, shown + 40);
+        row.append(...items.slice(shown, next).map(tile));
+        shown = next;
+        if (shown === items.length && tail) {
+          row.appendChild(tail(form));
+          tail = null;
+        }
+      };
+      more();
+      row.addEventListener('scroll', () => {
+        if (shown < items.length && row.scrollLeft + row.clientWidth > row.scrollWidth - 600) {
+          more();
+        }
+      }, {
+        passive: true
+      });
+      body.appendChild(this._buildHorizontalScroller(row));
+      return;
+    }
+    const list = UI.el('div', form === 'list' ? 'lib-list' : 'lib-grid');
+    const make = form === 'list' ? chip : tile;
+    const nodes = [];
+    const end = extra ? extra(form) : null;
+    const show = count => {
+      const room = !!end && items.length < count;
+      const real = Math.min(items.length, count);
+      end?.remove();
+      while (list.childElementCount > real) {
+        list.lastElementChild.remove();
+      }
+      for (let index = list.childElementCount; index < real; index++) {
+        list.appendChild(nodes[index] ||= make(items[index]));
+      }
+      if (room) {
+        list.appendChild(end);
+      }
+      return real;
+    };
+    body.appendChild(list);
+    const perRow = () => (form === 'list' ? render?.chipCols : render?.cols) || (form === 'list' ? 2 : 5);
+    const capped = !!render?.editing && (section.rows === 'all' || section.rows === 'fit');
+    const rows = capped ? '3' : section.rows;
+    if (rows === 'all') {
+      const sentinel = UI.el('div', 'lib-sentinel');
+      body.appendChild(sentinel);
+      let shown = 0;
+      const step = () => {
+        shown = show(Math.min(items.length, shown + 60) + (end ? 1 : 0));
+        if (shown >= items.length) {
+          observer.disconnect();
+          sentinel.remove();
+        } else {
+          observer.unobserve(sentinel);
+          observer.observe(sentinel);
+        }
+      };
+      const observer = new IntersectionObserver(entries => entries.some(entry => entry.isIntersecting) && step(), {
+        root: this.elements.songLibrary,
+        rootMargin: '0px 0px 800px 0px'
+      });
+      render?.observers.push(observer);
+      step();
+      return;
+    }
+    if (rows === 'fit') {
+      const shell = body.parentElement;
+      shell.classList.add('is-fit');
+      show(perRow() * 2);
+      render?.fills.add({
+        node: list,
+        fit: true,
+        run: () => {
+          shell.style.minHeight = '';
+          const cols = perRow();
+          show(cols);
+          const first = list.firstElementChild;
+          if (!first) {
+            return;
+          }
+          const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+          const rowHeight = first.offsetHeight;
+          const space = body.clientHeight;
+          shell.style.minHeight = `${shell.offsetHeight - space + rowHeight}px`;
+          show(cols * Math.max(1, Math.floor((space + gap) / (rowHeight + gap))));
+        }
+      });
+      return;
+    }
+    const run = () => {
+      const shown = show(perRow() * (Number(rows) || 2));
+      body.classList.toggle('is-clipped', capped && shown < items.length);
+    };
+    run();
+    render?.fills.add({
+      node: list,
+      fit: false,
+      run
+    });
+  }
+  _toggleLibraryExpanded(shell, button, songs, art = null) {
+    if (shell.classList.contains('is-expanded')) {
+      this._refreshLibrarySection(shell.dataset.librarySection);
+      this.elements.songLibrary.scrollTop = 0;
+      return;
+    }
+    shell.classList.add('is-expanded');
+    shell.classList.remove('is-fit');
+    shell.style.minHeight = '';
+    button.querySelector('i').className = 'fas fa-chevron-up';
+    button.querySelector('span').textContent = 'Show less';
+    button.title = 'Show less';
+    const expanded = UI.el('div', 'lib-expanded');
+    expanded.append(...songs().map(song => this.createSongElement(song, art)));
+    let body = shell.querySelector('.lib-sec__body');
+    if (!body) {
+      body = UI.el('div', 'lib-sec__body');
+      shell.appendChild(body);
+    }
+    body.classList.remove('is-clipped');
+    body.replaceChildren(expanded);
+    this.elements.songLibrary.scrollTop = 0;
   }
   _buildLibraryLayoutTip() {
-    const tip = UI.el('div', 'library-layout-tip', '<i class="fas fa-pen"></i><span>New: arrange this page your way. Move, hide and restyle each part, or add rows for artists and recent plays.</span>');
+    const tip = UI.el('div', 'library-layout-tip', '<i class="fas fa-pen"></i><span>New: give this page your own style. Pick a look, change covers, corners and panels, or move and restyle each part.</span>');
     tip.append(UI.button('Customize', {
       variant: 'primary',
       size: 'sm',
@@ -3137,7 +3511,6 @@ class AdvancedMusicPlayer {
     if (!this.libraryEditing) {
       return;
     }
-    clearTimeout(this._libraryTitleTimer);
     this.libraryEditing = false;
     this._setLibraryLayout(this.libraryLayout);
     this.elements.songLibrary.scrollTop = 0;
@@ -3145,39 +3518,72 @@ class AdvancedMusicPlayer {
   _libraryTabsHtml(edit, options, value, label) {
     return `<div class="ui-tabs library-edit-tabs" role="radiogroup" aria-label="${label}">${Object.entries(options).map(([ key, text ]) => `<button type="button" class="ui-tab${key === value ? ' active' : ''}" role="radio" aria-checked="${key === value}" data-edit="${edit}" data-value="${key}">${text}</button>`).join('')}</div>`;
   }
-  _buildLibraryEditHead() {
-    const current = this._libraryPresetKey();
-    const presets = Object.entries(AdvancedMusicPlayer.LIBRARY_PRESETS).map(([ key, preset ]) => `<option value="${key}"${key === current ? ' selected' : ''}>${preset.name}</option>`).join('');
-    const head = UI.el('div', 'library-edit-head', `<div class="library-edit-head__top"><div class="library-edit-head__text"><strong>Customize your Library</strong><small>Move, hide, rename and restyle each part. Changes save as you go.</small></div><div class="library-edit-head__actions"></div></div><div class="library-edit-head__fields"><div class="library-edit-field"><span>Layout</span><select class="ui-select library-edit-select" data-edit="preset" aria-label="Layout">${current ? '' : '<option value="" selected>Custom</option>'}${presets}</select></div><div class="library-edit-field"><span>Covers</span>${this._libraryTabsHtml('size', AdvancedMusicPlayer.LIBRARY_SIZES, this.libraryLayout.size, 'Cover size')}</div></div>`);
-    const reset = UI.button('Reset', {
-      variant: 'ghost',
-      size: 'sm',
-      icon: 'fa-rotate-left'
-    });
-    reset.dataset.edit = 'reset';
-    const done = UI.button('Done', {
-      variant: 'primary',
-      size: 'sm',
-      icon: 'fa-check'
-    });
-    done.dataset.edit = 'done';
-    head.querySelector('.library-edit-head__actions').append(reset, done);
-    return head;
+  _librarySelectHtml(edit, options, value, label) {
+    return `<select class="ui-select library-edit-select" data-edit="${edit}" aria-label="${label}">${Object.entries(options).map(([ key, text ]) => `<option value="${key}"${key === value ? ' selected' : ''}>${text}</option>`).join('')}</select>`;
+  }
+  _buildLibraryEditTop() {
+    const top = UI.el('div', 'library-edit-top', '<div class="library-edit-top__text"><strong>Customize your Library</strong><small>Pick a look, then move, hide, rename and restyle each part. Changes save as you go.</small></div><div class="library-edit-top__actions"></div>');
+    const action = (label, edit, icon, variant) => {
+      const button = UI.button(label, {
+        variant,
+        size: 'sm',
+        icon
+      });
+      button.dataset.edit = edit;
+      return button;
+    };
+    top.lastChild.append(action('Surprise me', 'surprise', 'fa-dice', 'ghost'), action('Reset', 'reset', 'fa-rotate-left', 'ghost'), action('Done', 'done', 'fa-check', 'primary'));
+    return top;
+  }
+  _buildLibraryEditLook() {
+    const layout = this.libraryLayout;
+    const label = text => {
+      const node = UI.el('span', 'library-edit-look__label');
+      node.textContent = text;
+      return node;
+    };
+    const presets = UI.el('div', 'library-presets is-compact');
+    presets.setAttribute('role', 'group');
+    presets.setAttribute('aria-label', 'Library layouts');
+    presets.append(...this._buildLibraryPresetCards());
+    const fields = Object.entries(AdvancedMusicPlayer.LIBRARY_LOOK).map(([ key, spec ]) => `<div class="library-edit-field"><span>${spec.label}</span>${this._libraryTabsHtml(key, spec.options, layout[key], spec.label)}</div>`).join('');
+    const panel = UI.el('div', 'library-edit-look');
+    panel.append(label('Start from'), this._buildHorizontalScroller(presets), label('Style for the whole page'), UI.el('div', 'library-edit-fields', fields));
+    return panel;
   }
   _buildLibraryEditFrame(section, index) {
     const spec = AdvancedMusicPlayer.LIBRARY_SECTIONS[section.id];
     const frame = UI.el('div', section.show ? 'library-edit-frame' : 'library-edit-frame is-hidden');
     frame.dataset.id = section.id;
-    const move = (edit, icon, label, disabled) => `<button type="button" class="library-edit-move" data-edit="${edit}" title="${label}" aria-label="${label}: ${spec.name}"${disabled ? ' disabled' : ''}><i class="fas ${icon}"></i></button>`;
-    const looks = Object.keys(spec.styles).length > 1 ? this._libraryTabsHtml('style', spec.styles, section.style, `${spec.name} look`) : '';
-    const orders = Object.keys(spec.orders).length > 1 ? `<select class="ui-select library-edit-select" data-edit="order" aria-label="${spec.name} order">${Object.entries(spec.orders).map(([ key, text ]) => `<option value="${key}"${key === section.order ? ' selected' : ''}>${text}</option>`).join('')}</select>` : '';
-    const options = section.show && (looks || orders) ? `<div class="library-edit-options">${looks}${orders}</div>` : '';
-    const toggle = section.show ? '<i class="fas fa-eye-slash"></i> Hide' : '<i class="fas fa-eye"></i> Show';
-    frame.innerHTML = `<div class="library-edit-bar"><div class="library-edit-moves">${move('up', 'fa-arrow-up', 'Move up', index === 0)}${move('down', 'fa-arrow-down', 'Move down', index === this.libraryLayout.sections.length - 1)}</div><i class="fas ${spec.icon} library-edit-glyph" aria-hidden="true"></i><input type="text" class="ui-input library-edit-name" data-edit="name" maxlength="40" autocomplete="off" spellcheck="false" value="${this.escapeHtml(section.title)}" placeholder="${spec.name}" aria-label="Name for ${spec.name}">${options}<button type="button" class="ui-btn ui-btn--ghost ui-btn--sm library-edit-toggle" data-edit="toggle">${toggle}</button></div>`;
+    const name = this.escapeHtml(this._librarySectionTitle(section));
+    const move = (edit, icon, label, disabled) => `<button type="button" class="library-edit-move" data-edit="${edit}" title="${label}" aria-label="${label}: ${name}"${disabled ? ' disabled' : ''}><i class="fas ${icon}"></i></button>`;
+    let middle = `<span class="library-edit-label"><i class="fas ${spec.icon}" aria-hidden="true"></i><span>${name}</span></span>`;
     if (section.show) {
-      const preview = UI.el('div', 'library-edit-preview');
-      preview.inert = true;
-      preview.appendChild(this._buildLibrarySection(section));
+      const looks = Object.keys(spec.styles).length > 1 ? this._libraryTabsHtml('style', spec.styles, section.style, `${spec.name} look`) : '';
+      const orders = Object.keys(spec.orders).length > 1 ? this._librarySelectHtml('order', spec.orders, section.order, `${spec.name} order`) : '';
+      const rows = section.style === 'grid' || section.style === 'list' ? this._librarySelectHtml('rows', AdvancedMusicPlayer.LIBRARY_ROWS, section.rows, `How much of ${spec.name} to show`) : '';
+      middle = `<div class="library-edit-options">${looks}${orders}${rows}</div>`;
+    }
+    const toggle = section.show ? '<i class="fas fa-eye-slash"></i> Hide' : '<i class="fas fa-eye"></i> Show';
+    frame.innerHTML = `<div class="library-edit-bar"><div class="library-edit-moves">${move('up', 'fa-arrow-up', 'Move up', index === 0)}${move('down', 'fa-arrow-down', 'Move down', index === this.libraryLayout.sections.length - 1)}</div>${middle}<button type="button" class="ui-btn ui-btn--ghost ui-btn--sm library-edit-toggle" data-edit="toggle">${toggle}</button></div>`;
+    if (section.show) {
+      const preview = this._buildLibrarySection(section);
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'library-edit-name';
+      input.dataset.edit = 'name';
+      input.maxLength = 40;
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.value = section.title;
+      input.placeholder = spec.name;
+      input.size = Math.max(6, (section.title || spec.name).length + 1);
+      input.title = 'Type to rename';
+      input.setAttribute('aria-label', `Name for ${spec.name}`);
+      preview.querySelector('.lib-sec__name').replaceWith(input);
+      preview.querySelectorAll('.lib-sec__actions, .lib-sec__body').forEach(part => {
+        part.inert = true;
+      });
       frame.appendChild(preview);
     }
     return frame;
@@ -3185,11 +3591,17 @@ class AdvancedMusicPlayer {
   _bindLibraryEditing(view) {
     const sectionOf = element => this.libraryLayout.sections.find(section => section.id === element.closest('.library-edit-frame')?.dataset.id);
     view.addEventListener('click', e => {
+      const preset = e.target.closest('[data-preset]');
+      if (preset) {
+        this.applyLibraryPreset(preset.dataset.preset);
+        this._focusLibraryEdit(null, 'preset', preset.dataset.preset);
+        return;
+      }
       const control = e.target.closest('button[data-edit]');
       if (!control) {
         return;
       }
-      const edit = control.dataset.edit;
+      const { edit, value } = control.dataset;
       const section = sectionOf(control);
       if (edit === 'done') {
         this.finishLibraryEditing();
@@ -3197,8 +3609,10 @@ class AdvancedMusicPlayer {
       }
       if (edit === 'reset') {
         this.libraryLayout = this._libraryPresetLayout('classic');
-      } else if (edit === 'size') {
-        this.libraryLayout.size = control.dataset.value;
+      } else if (edit === 'surprise') {
+        this._surpriseLibraryLayout();
+      } else if (Object.hasOwn(AdvancedMusicPlayer.LIBRARY_LOOK, edit)) {
+        this.libraryLayout[edit] = value;
       } else if (!section) {
         return;
       } else if (edit === 'up' || edit === 'down') {
@@ -3209,19 +3623,16 @@ class AdvancedMusicPlayer {
       } else if (edit === 'toggle') {
         section.show = !section.show;
       } else if (edit === 'style') {
-        section.style = control.dataset.value;
+        section.style = value;
       }
-      this._commitLibraryEdit(section?.id, edit, control.dataset.value);
+      this._commitLibraryEdit(section?.id, edit, value);
     });
     view.addEventListener('change', e => {
       const edit = e.target.dataset.edit;
-      if (edit === 'preset' && e.target.value) {
-        this.applyLibraryPreset(e.target.value);
-        this._focusLibraryEdit(null, 'preset');
-      } else if (edit === 'order') {
+      if (edit === 'order' || edit === 'rows') {
         const section = sectionOf(e.target);
-        section.order = e.target.value;
-        this._commitLibraryEdit(section.id, 'order');
+        section[edit] = e.target.value;
+        this._commitLibraryEdit(section.id, edit);
       }
     });
     view.addEventListener('input', e => {
@@ -3230,21 +3641,34 @@ class AdvancedMusicPlayer {
       }
       const section = sectionOf(e.target);
       section.title = this._cleanLibraryTitle(e.target.value);
+      e.target.size = Math.max(6, (e.target.value || e.target.placeholder).length + 1);
       this._storeLibraryLayout();
-      clearTimeout(this._libraryTitleTimer);
-      const preview = e.target.closest('.library-edit-frame').querySelector('.library-edit-preview');
-      if (preview) {
-        this._libraryTitleTimer = setTimeout(() => preview.isConnected && preview.replaceChildren(this._buildLibrarySection(section)), 300);
+    });
+    view.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target.dataset.edit === 'name') {
+        e.preventDefault();
+        e.target.blur();
       }
     });
   }
   _commitLibraryEdit(id, edit, value) {
-    clearTimeout(this._libraryTitleTimer);
     this._setLibraryLayout(this.libraryLayout);
     this._focusLibraryEdit(id, edit, value);
   }
   _focusLibraryEdit(id, edit, value) {
-    const scope = id ? this.elements.songLibrary.querySelector(`.library-edit-frame[data-id="${id}"]`) : this.elements.songLibrary;
+    const root = this.elements.songLibrary;
+    if (edit === 'preset') {
+      const card = root.querySelector(`[data-preset="${value}"]`);
+      card?.focus({
+        preventScroll: true
+      });
+      card?.scrollIntoView({
+        block: 'nearest',
+        inline: 'nearest'
+      });
+      return;
+    }
+    const scope = id ? root.querySelector(`.library-edit-frame[data-id="${id}"]`) : root;
     const find = name => scope?.querySelector(`[data-edit="${name}"]${value && name === edit ? `[data-value="${value}"]` : ''}:not(:disabled)`);
     (find(edit) || find(edit === 'up' ? 'down' : 'up'))?.focus({
       preventScroll: true
@@ -3255,6 +3679,37 @@ class AdvancedMusicPlayer {
       });
     }
   }
+  _surpriseLibraryLayout() {
+    const any = options => {
+      const keys = Object.keys(options);
+      return keys[Math.floor(Math.random() * keys.length)];
+    };
+    const layout = this.libraryLayout;
+    Object.entries(AdvancedMusicPlayer.LIBRARY_LOOK).forEach(([ key, spec ]) => {
+      layout[key] = any(spec.options);
+    });
+    const rank = new Map(layout.sections.map(section => [ section.id, Math.random() ]));
+    layout.sections.sort((a, b) => rank.get(a.id) - rank.get(b.id));
+    const count = 2 + Math.floor(Math.random() * 3);
+    layout.sections.forEach((section, index) => {
+      section.show = index < count;
+    });
+    const shown = layout.sections.filter(section => section.show);
+    shown.forEach((section, index) => {
+      const spec = AdvancedMusicPlayer.LIBRARY_SECTIONS[section.id];
+      const last = index === shown.length - 1;
+      section.style = any(last ? {
+        grid: 1,
+        list: 1
+      } : spec.styles);
+      section.order = any(spec.orders) || '';
+      section.rows = last ? 'all' : any({
+        1: 1,
+        2: 1,
+        3: 1
+      });
+    });
+  }
   _librarySectionTitle(section) {
     return section.title || AdvancedMusicPlayer.LIBRARY_SECTIONS[section.id].name;
   }
@@ -3264,23 +3719,28 @@ class AdvancedMusicPlayer {
   _libraryPresetLayout(key) {
     const preset = AdvancedMusicPlayer.LIBRARY_PRESETS[key];
     return this._normalizeLibraryLayout({
-      size: preset.size,
-      sections: preset.sections.map(([ id, style, order ]) => ({
+      ...preset.look,
+      sections: preset.sections.map(([ id, style, order, rows ]) => ({
         id,
         style,
         order,
+        rows,
         show: true
       }))
     });
   }
   _libraryLayoutSection(id, item = {}, show = true) {
     const spec = AdvancedMusicPlayer.LIBRARY_SECTIONS[id];
+    const aliases = AdvancedMusicPlayer.LIBRARY_STYLE_ALIASES;
     const pick = (value, options) => typeof value === 'string' && Object.hasOwn(options, value) ? value : Object.keys(options)[0] || '';
+    const style = pick(typeof item.style === 'string' && Object.hasOwn(aliases, item.style) ? aliases[item.style] : item.style, spec.styles);
+    const rows = String(item.rows ?? '');
     return {
       id,
       show: typeof item.show === 'boolean' ? item.show : show,
-      style: pick(item.style, spec.styles),
+      style,
       order: pick(item.order, spec.orders),
+      rows: Object.hasOwn(AdvancedMusicPlayer.LIBRARY_ROWS, rows) ? rows : item.style === 'tiles' ? 'fit' : style === 'list' ? 'all' : '2',
       title: typeof item.title === 'string' ? this._cleanLibraryTitle(item.title) : ''
     };
   }
@@ -3289,7 +3749,6 @@ class AdvancedMusicPlayer {
       return null;
     }
     const specs = AdvancedMusicPlayer.LIBRARY_SECTIONS;
-    const sizes = AdvancedMusicPlayer.LIBRARY_SIZES;
     const sections = [];
     raw.sections.slice(0, 20).forEach(item => {
       if (item && typeof item === 'object' && typeof item.id === 'string' && Object.hasOwn(specs, item.id) && !sections.some(section => section.id === item.id)) {
@@ -3301,12 +3760,14 @@ class AdvancedMusicPlayer {
         sections.push(this._libraryLayoutSection(id, {}, false));
       }
     });
-    const isSize = value => typeof value === 'string' && Object.hasOwn(sizes, value);
-    const legacy = raw.sections.find(item => item?.show !== false && isSize(item?.size))?.size;
-    return {
-      size: isSize(raw.size) ? raw.size : legacy || 'm',
-      sections
-    };
+    const layout = {};
+    Object.entries(AdvancedMusicPlayer.LIBRARY_LOOK).forEach(([ key, spec ]) => {
+      const valid = value => typeof value === 'string' && Object.hasOwn(spec.options, value);
+      const legacy = key === 'size' ? raw.sections.find(item => item?.show !== false && valid(item?.size))?.size : undefined;
+      layout[key] = valid(raw[key]) ? raw[key] : legacy || spec.fallback;
+    });
+    layout.sections = sections;
+    return layout;
   }
   async loadLibraryLayout() {
     const saved = await this.getSetting('libraryLayout');
@@ -3323,7 +3784,8 @@ class AdvancedMusicPlayer {
     this.renderLibraryView();
   }
   _libraryPresetKey(layout = this.libraryLayout) {
-    const shape = item => item.size + '|' + item.sections.filter(section => section.show).map(({id, style, order}) => `${id} ${style} ${order}`).join('|');
+    const keys = Object.keys(AdvancedMusicPlayer.LIBRARY_LOOK);
+    const shape = item => keys.map(key => item[key]).join(' ') + '|' + item.sections.filter(section => section.show).map(({id, style, order, rows}) => `${id} ${style} ${order} ${style === 'grid' || style === 'list' ? rows : ''}`).join('|');
     const current = shape(layout);
     return Object.keys(AdvancedMusicPlayer.LIBRARY_PRESETS).find(key => shape(this._libraryPresetLayout(key)) === current) || null;
   }
@@ -3336,41 +3798,53 @@ class AdvancedMusicPlayer {
     this._setLibraryLayout(layout);
     this.renderLibraryLayoutPanel();
   }
-  _buildLibraryPresetCards(onPick) {
+  _buildLibraryPresetCards(onPick = null) {
     const current = this._libraryPresetKey();
-    const cards = Object.entries(AdvancedMusicPlayer.LIBRARY_PRESETS).map(([ key, preset ]) => this._buildLibraryPresetCard(preset.name, preset.hint, this._libraryPresetLayout(key), key === current, () => onPick(key)));
+    const cards = Object.entries(AdvancedMusicPlayer.LIBRARY_PRESETS).map(([ key, preset ]) => {
+      const card = this._buildLibraryPresetCard(preset.name, preset.hint, this._libraryPresetLayout(key), key === current);
+      card.dataset.preset = key;
+      if (onPick) {
+        card.addEventListener('click', () => onPick(key));
+      }
+      return card;
+    });
     if (!current) {
-      cards.push(this._buildLibraryPresetCard('Custom', 'Your own arrangement', this.libraryLayout, true, null));
+      cards.push(this._buildLibraryPresetCard('Custom', 'Your own arrangement', this.libraryLayout, true));
     }
     return cards;
   }
-  _buildLibraryPresetCard(name, hint, layout, active, onClick) {
+  _buildLibraryPresetCard(name, hint, layout, active) {
     const card = UI.el('button', 'library-preset', '<span class="library-preset__text"><span class="library-preset__name"></span><span class="library-preset__hint"></span></span>');
     card.type = 'button';
+    card.title = hint;
     card.setAttribute('aria-pressed', String(active));
     card.classList.toggle('is-active', active);
     card.querySelector('.library-preset__name').textContent = name;
     card.querySelector('.library-preset__hint').textContent = hint;
     card.prepend(this._buildLibrarySketch(layout));
-    if (onClick) {
-      card.addEventListener('click', onClick);
-    }
     return card;
   }
   _buildLibrarySketch(layout) {
-    const sketch = UI.el('span', `library-sketch is-size-${layout.size}`);
+    const sketch = UI.el('span', `library-sketch ${this._libraryLookClasses(layout)}`);
     sketch.setAttribute('aria-hidden', 'true');
-    const cells = {
-      strip: 9,
-      banner: 2,
-      shelf: 7,
-      grid: 8,
-      list: 12,
-      tiles: 24
-    };
+    const cols = ({
+      s: 7,
+      m: 5,
+      l: 4
+    }[layout.size] || 5) - (layout.shape === 'wide' ? 2 : 0);
     layout.sections.filter(section => section.show).forEach(section => {
       const part = UI.el('span', `library-sketch__part library-sketch__part--${section.style} library-sketch__part--${section.id}`);
-      for (let i = 0; i < cells[section.style]; i++) {
+      const fill = section.rows === 'fit' || section.rows === 'all';
+      const rows = fill ? 6 : Number(section.rows) || 1;
+      const count = {
+        row: cols + 2,
+        banner: 2,
+        grid: cols * rows,
+        list: 2 * rows
+      }[section.style];
+      part.style.setProperty('--sketch-cols', cols);
+      part.classList.toggle('is-fill', fill && section.style !== 'row');
+      for (let i = 0; i < count; i++) {
         part.appendChild(UI.el('span'));
       }
       sketch.appendChild(part);
@@ -3393,12 +3867,15 @@ class AdvancedMusicPlayer {
   _setupLibraryLayout() {
     document.getElementById('libraryCustomizeBtn')?.addEventListener('click', () => this.customizeLibrary());
   }
-  _orderSongs(songs, order) {
+  _stableShuffle(list, store, key) {
+    const rank = this[store] ||= new Map();
+    list.forEach(item => rank.has(key(item)) || rank.set(key(item), Math.random()));
+    return list.sort((a, b) => rank.get(key(a)) - rank.get(key(b)));
+  }
+  _orderSongs(songs, order, store = '_songRank') {
     const list = [ ...songs ];
     if (order === 'shuffle') {
-      const rank = this._songRank ||= new Map();
-      list.forEach(song => rank.has(song.id) || rank.set(song.id, Math.random()));
-      return list.sort((a, b) => rank.get(a.id) - rank.get(b.id));
+      return this._stableShuffle(list, store, song => song.id);
     }
     if (order === 'recent') {
       return list.sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
@@ -3407,9 +3884,6 @@ class AdvancedMusicPlayer {
       return list.sort((a, b) => this._compareText(a.name, b.name));
     }
     return this._sortLibrarySongs(list);
-  }
-  _rankSongs(songs) {
-    this._songRank = new Map(songs.map((song, index) => [ song.id, index / songs.length ]));
   }
   _sortLibrarySongs(songs) {
     const alphabetical = this.librarySortAlphabetically !== false;
@@ -3421,9 +3895,7 @@ class AdvancedMusicPlayer {
   }
   _orderPlaylists(playlists, order) {
     if (order === 'shuffle') {
-      const rank = this._shelfRank ||= new Map();
-      playlists.forEach(playlist => rank.has(playlist.id) || rank.set(playlist.id, Math.random()));
-      return playlists.sort((a, b) => rank.get(a.id) - rank.get(b.id));
+      return this._stableShuffle(playlists, '_shelfRank', playlist => playlist.id);
     }
     if (order === 'recent') {
       return playlists.sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
@@ -3433,79 +3905,10 @@ class AdvancedMusicPlayer {
     }
     return playlists;
   }
-  _limitGridRows(grid, rows) {
-    const tiles = [ ...grid.children ].slice(0, -1);
-    new ResizeObserver(() => {
-      const room = getComputedStyle(grid).gridTemplateColumns.split(' ').length * rows - 1;
-      tiles.forEach((tile, index) => {
-        tile.style.display = index < room ? '' : 'none';
-      });
-    }).observe(grid);
+  _libraryEmptyText() {
+    return this._hasActiveLibraryFilter() && this.songLibrary.length > 0 ? 'Nothing here matches your filter settings.' : 'Your library is empty. Add some songs to get started.';
   }
-  _libraryEmptyStateHtml() {
-    const hiddenByFilter = this._hasActiveLibraryFilter() && this.songLibrary.length > 0;
-    return `<div class="compact-empty-state"><i class="fas fa-music"></i><span>${hiddenByFilter ? 'Not seeing what you are looking for?' : 'Your library is empty.'}</span><small>${hiddenByFilter ? 'Please check your filter settings.' : 'Add some songs to get started.'}</small></div>`;
-  }
-  _buildPlaylistsShelf(section) {
-    const shelf = document.createElement('div');
-    shelf.className = 'playlists-shelf';
-    shelf.id = 'playlistsShelf';
-    const favPlaylist = this.getFavoritesPlaylist();
-    const playlists = this._orderPlaylists(this._sortedPlaylists().filter(p => p !== favPlaylist), section.order);
-    if (favPlaylist && !this.libraryLayout.sections.find(item => item.id === 'favorites')?.show) {
-      playlists.unshift(favPlaylist);
-    }
-    const header = document.createElement('div');
-    header.className = 'shelf-header';
-    header.innerHTML = `<span class="shelf-title"><i class="fas fa-list"></i> </span>`;
-    header.firstChild.append(this._librarySectionTitle(section));
-    if (playlists.length > 0) {
-      const seeAllBtn = document.createElement('button');
-      seeAllBtn.className = 'shelf-see-all-btn';
-      seeAllBtn.innerHTML = `View all <i class="fas fa-chevron-right"></i>`;
-      seeAllBtn.addEventListener('click', () => this.switchTab('playlists'));
-      header.appendChild(seeAllBtn);
-    }
-    shelf.appendChild(header);
-    const row = document.createElement('div');
-    row.className = section.style === 'grid' ? 'playlist-grid' : 'playlists-shelf-row';
-    if (playlists.length === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'playlists-shelf-empty';
-      empty.innerHTML = `<i class="fas fa-list"></i><span>No playlists yet</span>`;
-      row.appendChild(empty);
-    } else {
-      const library = this._libraryByVideoId();
-      const frag = document.createDocumentFragment();
-      playlists.forEach(playlist => frag.appendChild(this._buildPlaylistTile(playlist, library, playlist === favPlaylist)));
-      row.appendChild(frag);
-    }
-    row.appendChild(this._buildCreatePlaylistShelfTile());
-    if (section.style === 'grid') {
-      shelf.appendChild(row);
-      this._limitGridRows(row, 2);
-    } else {
-      shelf.appendChild(this._buildHorizontalScroller(row));
-    }
-    return shelf;
-  }
-  _buildShelfSection(section, tiles) {
-    const spec = AdvancedMusicPlayer.LIBRARY_SECTIONS[section.id];
-    const shelf = UI.el('div', 'playlists-shelf', `<div class="shelf-header"><span class="shelf-title"><i class="fas ${spec.icon}"></i> </span></div>`);
-    shelf.querySelector('.shelf-title').append(this._librarySectionTitle(section));
-    const row = UI.el('div', 'playlists-shelf-row');
-    if (tiles.length === 0) {
-      const empty = UI.el('div', 'playlists-shelf-empty', `<i class="fas ${spec.icon}"></i><span></span>`);
-      empty.lastChild.textContent = spec.empty;
-      row.appendChild(empty);
-    } else {
-      row.append(...tiles);
-    }
-    this._bindSongTiles(row);
-    shelf.appendChild(this._buildHorizontalScroller(row));
-    return shelf;
-  }
-  _buildRecentShelf(section) {
+  _buildRecentSection(section) {
     const library = this._libraryByVideoId();
     const allowed = new Set(this._applyFilters([ ...this.songLibrary ]));
     const favorites = this.getFavoritesPlaylist();
@@ -3517,8 +3920,106 @@ class AdvancedMusicPlayer {
       time: item.timestamp || 0,
       playlist: this.playlists.find(playlist => playlist.id === item.id)
     })).filter(entry => entry.playlist);
-    const tiles = [ ...songs, ...playlists ].sort((a, b) => b.time - a.time).slice(0, 24).map(entry => entry.song ? this._buildSongShelfTile(entry.song) : this._buildPlaylistTile(entry.playlist, library, entry.playlist === favorites));
-    return this._buildShelfSection(section, tiles);
+    const entries = [ ...songs, ...playlists ].sort((a, b) => b.time - a.time).slice(0, 48);
+    const { shell, body } = this._buildLibraryShell(section);
+    this._fillLibraryBody(section, body, entries, {
+      tile: entry => entry.song ? this._buildSongShelfTile(entry.song) : this._buildPlaylistTile(entry.playlist, library, entry.playlist === favorites),
+      chip: entry => entry.song ? this._buildSongChip(entry.song) : this._buildPlaylistChip(entry.playlist, library),
+      empty: AdvancedMusicPlayer.LIBRARY_SECTIONS.recent.empty
+    });
+    return shell;
+  }
+  _buildFavoritesSection(section) {
+    const starred = this.songLibrary.filter(song => song.favorite);
+    const filtered = this._libFilters?.favorite === false ? [] : this._applyFilters(starred);
+    const songs = this._orderSongs(filtered, section.order, '_favoriteRank');
+    const favPlaylist = this.getFavoritesPlaylist();
+    const empty = this._hasActiveLibraryFilter() && starred.length ? 'No favourites match your filter settings.' : 'Star a song and it shows up here.';
+    const play = this._libraryHeadButton('Play', 'fa-play', () => favPlaylist ? this.playPlaylist(favPlaylist.id) : this.playSong(songs[0].id), {
+      primary: true
+    });
+    play.disabled = songs.length === 0;
+    const actions = [ play ];
+    let shell = null;
+    if (songs.length) {
+      const all = this._libraryHeadButton('Show all', 'fa-chevron-down', () => this._toggleLibraryExpanded(shell, all, () => this._sortLibrarySongs([ ...filtered ]), 'thumb'));
+      actions.push(all);
+    }
+    if (section.style === 'banner') {
+      ({shell} = this._buildLibraryShell(section, {
+        actions,
+        cover: this._buildPlaylistCover({
+          songs
+        }, this._libraryByVideoId()),
+        sub: songs.length ? this._songCountText(songs.length) : empty
+      }));
+      return shell;
+    }
+    const built = this._buildLibraryShell(section, {
+      count: songs.length,
+      actions
+    });
+    shell = built.shell;
+    this._fillLibraryBody(section, built.body, songs, {
+      tile: song => this._buildSongShelfTile(song),
+      chip: song => this._buildSongChip(song),
+      empty
+    });
+    return shell;
+  }
+  _buildPlaylistsSection(section) {
+    const favPlaylist = this.getFavoritesPlaylist();
+    const playlists = this._orderPlaylists(this._sortedPlaylists().filter(playlist => playlist !== favPlaylist), section.order);
+    if (favPlaylist && !this.libraryLayout.sections.find(item => item.id === 'favorites')?.show) {
+      playlists.unshift(favPlaylist);
+    }
+    const library = this._libraryByVideoId();
+    const actions = playlists.length ? [ this._libraryHeadButton('View all', 'fa-chevron-right', () => this.switchTab('playlists'), {
+      trailing: true
+    }) ] : [];
+    const { shell, body } = this._buildLibraryShell(section, {
+      count: playlists.length,
+      actions
+    });
+    this._fillLibraryBody(section, body, playlists, {
+      tile: playlist => this._buildPlaylistTile(playlist, library, playlist === favPlaylist),
+      chip: playlist => this._buildPlaylistChip(playlist, library),
+      extra: form => form === 'list' ? this._buildCreatePlaylistChip() : this._buildCreatePlaylistShelfTile()
+    });
+    return shell;
+  }
+  _buildSongsSection(section) {
+    const filtered = this._applyFilters([ ...this.songLibrary ]);
+    const songs = this._orderSongs(filtered, section.order);
+    const actions = [];
+    let shell = null;
+    if (section.order === 'shuffle' && songs.length > 1) {
+      actions.push(this._libraryHeadButton('Shuffle', 'fa-shuffle', () => {
+        this._songRank = null;
+        this._refreshLibrarySection('songs');
+      }));
+    }
+    if (songs.length && (section.style === 'row' || section.rows !== 'all')) {
+      const all = this._libraryHeadButton('Show all', 'fa-chevron-down', () => this._toggleLibraryExpanded(shell, all, () => section.order === 'shuffle' ? this._sortLibrarySongs([ ...filtered ]) : songs));
+      actions.push(all);
+    }
+    const built = this._buildLibraryShell(section, {
+      count: songs.length,
+      actions
+    });
+    shell = built.shell;
+    this._fillLibraryBody(section, built.body, songs, {
+      tile: song => this._buildSongShelfTile(song),
+      chip: song => this._buildSongChip(song),
+      empty: this._libraryEmptyText()
+    });
+    return shell;
+  }
+  _buildTileMeta(name, sub) {
+    const meta = UI.el('div', 'playlist-shelf-meta', '<div class="playlist-shelf-name"></div><div class="playlist-shelf-count"></div>');
+    meta.firstChild.textContent = name;
+    meta.lastChild.textContent = sub;
+    return meta;
   }
   _buildSongShelfTile(song) {
     const tile = UI.el('div', 'playlist-shelf-tile is-song');
@@ -3529,12 +4030,55 @@ class AdvancedMusicPlayer {
     tile.classList.toggle('is-playing', !!this.currentSong && this.currentSong.videoId === song.videoId);
     const cover = UI.el('div', 'playlist-shelf-thumb has-1', '<div class="playlist-shelf-play-overlay"><i class="fas fa-play"></i></div>');
     cover.prepend(this._buildCoverImage(song));
-    const name = UI.el('div', 'playlist-shelf-name');
-    name.textContent = song.name;
-    const artist = UI.el('div', 'playlist-shelf-count');
-    artist.textContent = song.author || '';
-    tile.append(cover, name, artist);
+    tile.append(cover, this._buildTileMeta(song.name, song.author || ''));
     return tile;
+  }
+  _buildLibraryChip(cover, name, sub) {
+    const chip = UI.el('div', 'lib-chip', '<div class="lib-chip__text"><span class="lib-chip__name"></span><span class="lib-chip__sub"></span></div>');
+    chip.tabIndex = 0;
+    chip.setAttribute('role', 'button');
+    chip.title = sub ? `${name} · ${sub}` : name;
+    chip.querySelector('.lib-chip__name').textContent = name;
+    chip.querySelector('.lib-chip__sub').textContent = sub;
+    chip.prepend(cover);
+    return chip;
+  }
+  _buildSongChip(song) {
+    const cover = UI.el('div', 'lib-chip__cover', '<span class="lib-chip__play"><i class="fas fa-play"></i></span>');
+    cover.prepend(this._buildCoverImage(song));
+    const chip = this._buildLibraryChip(cover, song.name, song.author || '');
+    chip.dataset.songId = song.id;
+    chip.classList.toggle('is-playing', !!this.currentSong && this.currentSong.videoId === song.videoId);
+    return chip;
+  }
+  _buildPlaylistChip(playlist, library) {
+    const cover = this._buildPlaylistCover(playlist, library);
+    cover.classList.add('lib-chip__cover');
+    const chip = this._buildLibraryChip(cover, playlist.name, this._songCountText(playlist.songs.length));
+    chip.dataset.playlistId = playlist.id;
+    chip.classList.toggle('is-playing', this.currentPlaylist?.id === playlist.id);
+    this._bindPlaylistItem(chip, playlist);
+    return chip;
+  }
+  _buildArtistChip(artist) {
+    const cover = UI.el('div', 'lib-chip__cover is-round');
+    cover.appendChild(this._buildCoverImage(artist.songs[0]));
+    const chip = this._buildLibraryChip(cover, artist.name, this._songCountText(artist.songs.length));
+    chip.dataset.artist = artist.name;
+    chip.title = `Show songs by ${artist.name}`;
+    return chip;
+  }
+  _buildCreatePlaylistChip() {
+    const chip = this._buildLibraryChip(UI.el('div', 'lib-chip__cover is-create', UI.icon('fa-plus')), 'New playlist', '');
+    chip.classList.add('is-create');
+    chip.addEventListener('click', () => this.openNewPlaylistDialog());
+    chip.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target === chip) {
+        e.preventDefault();
+        this.openNewPlaylistDialog();
+      }
+    });
+    return chip;
   }
   _libraryArtists(order) {
     const groups = new Map();
@@ -3552,24 +4096,34 @@ class AdvancedMusicPlayer {
       }
       groups.get(key).songs.push(song);
     });
-    return [ ...groups.values() ].sort((a, b) => (order === 'name' ? 0 : b.songs.length - a.songs.length) || this._compareText(a.name, b.name));
+    const artists = [ ...groups.values() ];
+    if (order === 'shuffle') {
+      return this._stableShuffle(artists, '_artistRank', artist => artist.name.toLowerCase());
+    }
+    return artists.sort((a, b) => (order === 'name' ? 0 : b.songs.length - a.songs.length) || this._compareText(a.name, b.name));
   }
-  _buildArtistsShelf(section) {
-    return this._buildShelfSection(section, this._libraryArtists(section.order).slice(0, 40).map(artist => {
-      const tile = UI.el('div', 'playlist-shelf-tile is-artist');
-      tile.dataset.artist = artist.name;
-      tile.tabIndex = 0;
-      tile.setAttribute('role', 'button');
-      tile.title = `Show songs by ${artist.name}`;
-      const cover = UI.el('div', 'playlist-shelf-thumb has-1 is-round');
-      cover.appendChild(this._buildCoverImage(artist.songs[0]));
-      const name = UI.el('div', 'playlist-shelf-name');
-      name.textContent = artist.name;
-      const count = UI.el('div', 'playlist-shelf-count');
-      count.textContent = this._songCountText(artist.songs.length);
-      tile.append(cover, name, count);
-      return tile;
-    }));
+  _buildArtistTile(artist) {
+    const tile = UI.el('div', 'playlist-shelf-tile is-artist');
+    tile.dataset.artist = artist.name;
+    tile.tabIndex = 0;
+    tile.setAttribute('role', 'button');
+    tile.title = `Show songs by ${artist.name}`;
+    const cover = UI.el('div', 'playlist-shelf-thumb has-1 is-round');
+    cover.appendChild(this._buildCoverImage(artist.songs[0]));
+    tile.append(cover, this._buildTileMeta(artist.name, this._songCountText(artist.songs.length)));
+    return tile;
+  }
+  _buildArtistsSection(section) {
+    const artists = this._libraryArtists(section.order);
+    const { shell, body } = this._buildLibraryShell(section, {
+      count: artists.length
+    });
+    this._fillLibraryBody(section, body, artists, {
+      tile: artist => this._buildArtistTile(artist),
+      chip: artist => this._buildArtistChip(artist),
+      empty: AdvancedMusicPlayer.LIBRARY_SECTIONS.artists.empty
+    });
+    return shell;
   }
   showArtistSongs(name) {
     const search = this.elements.librarySearch;
@@ -3578,25 +4132,30 @@ class AdvancedMusicPlayer {
       search.dispatchEvent(new Event('input'));
     }
   }
-  _bindSongTiles(container) {
-    const tileOf = target => target.closest('[data-song-id], [data-artist]');
+  _bindLibraryTiles(view) {
+    const selector = ':is(.playlist-shelf-tile, .lib-chip):is([data-song-id], [data-artist])';
     const activate = tile => {
-      if (tile?.dataset.artist) {
+      if (tile.dataset.artist) {
         this.showArtistSongs(tile.dataset.artist);
-      } else if (tile?.dataset.songId) {
+      } else {
         this.playSong(Number(tile.dataset.songId));
       }
     };
-    container.addEventListener('click', e => activate(tileOf(e.target)));
-    container.addEventListener('keydown', e => {
-      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-song-id], [data-artist]')) {
+    view.addEventListener('click', e => {
+      const tile = e.target.closest(selector);
+      if (tile) {
+        activate(tile);
+      }
+    });
+    view.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches(selector)) {
         e.preventDefault();
         e.stopPropagation();
         activate(e.target);
       }
     });
-    container.addEventListener('contextmenu', e => {
-      const id = tileOf(e.target)?.dataset.songId;
+    view.addEventListener('contextmenu', e => {
+      const id = e.target.closest(selector)?.dataset.songId;
       const song = id && this.songLibrary.find(item => String(item.id) === id);
       if (song) {
         e.preventDefault();
@@ -3661,14 +4220,9 @@ class AdvancedMusicPlayer {
     const badge = isFavorites ? '<span class="playlist-tile-badge" title="Favourites"><i class="fas fa-star"></i></span>' : '';
     const deleteBtn = isFavorites ? '' : '<button type="button" class="playlist-tile-btn delete-btn" title="Delete"><i class="fas fa-trash"></i></button>';
     cover.insertAdjacentHTML('beforeend', `<div class="playlist-shelf-play-overlay play-btn"><i class="fas ${playlist.songs.length ? 'fa-play' : 'fa-plus'}"></i></div>${badge}<div class="playlist-tile-actions"><button type="button" class="playlist-tile-btn edit-btn" title="Edit"><i class="fas fa-pen"></i></button>${deleteBtn}</div>`);
-    const name = document.createElement('div');
-    name.className = 'playlist-shelf-name';
-    name.textContent = playlist.name;
-    name.title = playlist.name;
-    const count = document.createElement('div');
-    count.className = 'playlist-shelf-count';
-    count.textContent = this._songCountText(playlist.songs.length);
-    tile.append(cover, name, count);
+    const meta = this._buildTileMeta(playlist.name, this._songCountText(playlist.songs.length));
+    meta.firstChild.title = playlist.name;
+    tile.append(cover, meta);
     this._bindPlaylistItem(tile, playlist);
     return tile;
   }
@@ -3712,10 +4266,17 @@ class AdvancedMusicPlayer {
     return img;
   }
   _buildCreatePlaylistShelfTile() {
-    const tile = document.createElement('div');
-    tile.className = 'playlist-shelf-tile playlist-shelf-create-tile';
-    tile.innerHTML = `<div class="playlist-shelf-thumb is-empty is-create"><i class="fas fa-plus"></i></div><div class="playlist-shelf-name">New playlist</div>`;
+    const tile = UI.el('div', 'playlist-shelf-tile playlist-shelf-create-tile', '<div class="playlist-shelf-thumb is-empty is-create"><i class="fas fa-plus"></i></div>');
+    tile.tabIndex = 0;
+    tile.setAttribute('role', 'button');
+    tile.appendChild(this._buildTileMeta('New playlist', ''));
     tile.addEventListener('click', () => this.openNewPlaylistDialog());
+    tile.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target === tile) {
+        e.preventDefault();
+        this.openNewPlaylistDialog();
+      }
+    });
     return tile;
   }
   _libraryByVideoId() {
@@ -4131,406 +4692,14 @@ class AdvancedMusicPlayer {
       }
     }
   }
-  _buildFavoritesCard(section) {
-    const banner = section.style === 'banner';
-    const title = this._librarySectionTitle(section);
-    const card = document.createElement('div');
-    card.className = banner ? 'favorites-card is-banner' : 'favorites-card';
-    card.id = 'favoritesCard';
-    const f = this._libFilters;
-    const favoritesExcluded = f?.favorite === false;
-    const favorites = favoritesExcluded ? [] : this._orderSongs(this._applyFilters(this.songLibrary.filter(s => s.favorite)), section.order);
-    const inner = document.createElement('div');
-    inner.className = 'favorites-card-inner';
-    const grid = document.createElement('div');
-    grid.className = 'favorites-thumbnails';
-    if (favorites.length === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'favorites-empty';
-      const hiddenByFilter = this._hasActiveLibraryFilter() && this.songLibrary.some(s => s.favorite);
-      empty.innerHTML = `<i class="far fa-star"></i><span>${hiddenByFilter ? 'No favourites match. Check your filter settings' : 'No favourites yet'}</span>`;
-      grid.appendChild(empty);
-    } else if (!banner) {
-      const shuffled = favorites;
-      let shown = 0;
-      const showMore = () => {
-        const frag = document.createDocumentFragment();
-        shuffled.slice(shown, shown + 20).forEach(song => frag.appendChild(this._buildFavThumb(song)));
-        shown += 20;
-        grid.appendChild(frag);
-      };
-      showMore();
-      grid.addEventListener('scroll', () => {
-        if (shown < shuffled.length && grid.scrollLeft + grid.clientWidth > grid.scrollWidth - 300) {
-          showMore();
-        }
-      }, {
-        passive: true
-      });
-      grid.addEventListener('click', e => {
-        const thumb = e.target.closest('.fav-thumb');
-        if (!thumb) {
-          return;
-        }
-        this.playSong(parseInt(thumb.dataset.songId));
-      });
-      grid.addEventListener('contextmenu', e => {
-        e.preventDefault();
-        const thumb = e.target.closest('.fav-thumb');
-        if (!thumb) {
-          return;
-        }
-        const song = this.songLibrary.find(s => s.id === parseInt(thumb.dataset.songId));
-        if (song) {
-          this.addToQueue(song);
-        }
-      });
-    }
-    const panel = document.createElement('div');
-    panel.className = 'favorites-panel';
-    const favPlaylist = this.getFavoritesPlaylist();
-    panel.innerHTML = `\n\t        <div class="favorites-panel-top">\n\t            <div class="favorites-panel-title">${this.escapeHtml(title)}</div>\n\t            <div class="favorites-panel-count">${favorites.length} <span class="favorites-panel-sublabel">song${favorites.length !== 1 ? 's' : ''}</span></div>\n\t        </div>\n\t        <div class="favorites-panel-bottom"></div>\n\t    `;
-    const playBtn = document.createElement('button');
-    playBtn.className = 'fav-play-btn';
-    playBtn.innerHTML = `<i class="fas fa-play"></i> Play`;
-    playBtn.addEventListener('click', () => {
-      if (favPlaylist) {
-        this.playPlaylist(favPlaylist.id);
-      } else {
-        alert('No favourites playlist found. Star some songs first!');
-      }
-    });
-    const expandBtn = document.createElement('button');
-    expandBtn.className = 'fav-expand-btn';
-    expandBtn.innerHTML = `<i class="fas fa-chevron-down"></i> All`;
-    expandBtn.addEventListener('click', () => {
-      const isExpanded = card.classList.toggle('expanded');
-      expandBtn.classList.toggle('is-expanded', isExpanded);
-      expandBtn.innerHTML = isExpanded ? `<i class="fas fa-chevron-up"></i> Less` : `<i class="fas fa-chevron-down"></i> All`;
-      let expList = card.querySelector('.favorites-expanded-list');
-      if (isExpanded) {
-        if (!expList) {
-          expList = document.createElement('div');
-          expList.className = 'favorites-expanded-list';
-          card.appendChild(expList);
-        }
-        expList.innerHTML = '';
-        const favSongs = favoritesExcluded ? [] : this._applyFilters ? this._applyFilters(this.songLibrary.filter(s => s.favorite)) : this.songLibrary.filter(s => s.favorite);
-        if (favoritesExcluded) {
-          expList.innerHTML = '<div class="empty-library-message">Filter excludes favourites. Check your filter settings.</div>';
-        } else if (favSongs.length === 0) {
-          const hiddenByFilter = this._hasActiveLibraryFilter() && this.songLibrary.some(s => s.favorite);
-          expList.innerHTML = `<div class="empty-library-message">${hiddenByFilter ? 'No favourites match. Check your filter settings.' : 'No favourites yet.'}</div>`;
-        } else {
-          const frag = document.createDocumentFragment();
-          favSongs.forEach(song => frag.appendChild(this.createSongElement(song, 'thumb')));
-          expList.appendChild(frag);
-        }
-      } else if (expList) {
-        expList.innerHTML = '';
-      }
-    });
-    const bottom = panel.querySelector('.favorites-panel-bottom');
-    bottom.appendChild(playBtn);
-    bottom.appendChild(expandBtn);
-    if (banner) {
-      const lead = UI.el('div', 'favorites-banner-lead', '<span class="favorites-banner-text"><strong></strong><small></small></span>');
-      lead.querySelector('strong').textContent = title;
-      lead.querySelector('small').textContent = favorites.length ? this._songCountText(favorites.length) : 'No favourites yet';
-      lead.prepend(this._buildPlaylistCover({
-        songs: favorites
-      }, this._libraryByVideoId()));
-      inner.appendChild(lead);
-    } else {
-      inner.appendChild(this._buildHorizontalScroller(grid));
-    }
-    inner.appendChild(panel);
-    card.appendChild(inner);
-    return card;
-  }
-  _buildFavThumb(song) {
-    const thumb = document.createElement('div');
-    thumb.className = 'fav-thumb';
-    thumb.dataset.songId = song.id;
-    if (this.currentSong && this.currentSong.id === song.id) {
-      thumb.classList.add('is-playing');
-    }
-    const img = document.createElement('img');
-    img.alt = song.name;
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    img.decoding = 'async';
-    img.src = song.thumbnailUrl || `https://i.ytimg.com/vi/${song.videoId}/mqdefault.jpg`;
-    img.onerror = () => {
-      img.onerror = null;
-      img.src = `https://i.ytimg.com/vi/${song.videoId}/default.jpg`;
-    };
-    const label = document.createElement('div');
-    label.className = 'fav-thumb-label';
-    const icon = document.createElement('div');
-    icon.className = 'fav-thumb-play-icon';
-    icon.innerHTML = `<i class="fas fa-play"></i>`;
-    const name = document.createElement('span');
-    name.textContent = song.name;
-    label.appendChild(icon);
-    label.appendChild(name);
-    thumb.appendChild(img);
-    thumb.appendChild(label);
-    return thumb;
-  }
-  _buildDiscoveryCard(section) {
-    if (section.style === 'list') {
-      return this._buildLibrarySongList(section);
-    }
-    const card = document.createElement('div');
-    card.className = 'discovery-card';
-    card.id = 'discoveryCard';
-    const shuffled = this._orderSongs(this._applyFilters([ ...this.songLibrary ]), section.order);
-    const header = document.createElement('div');
-    header.className = 'discovery-header';
-    const left = document.createElement('div');
-    left.className = 'discovery-header-left';
-    const titleSpan = document.createElement('span');
-    titleSpan.className = 'discovery-title';
-    titleSpan.innerHTML = '<i class="fas fa-music"></i> ';
-    titleSpan.append(this._librarySectionTitle(section));
-    left.appendChild(titleSpan);
-    header.appendChild(left);
-    const right = document.createElement('div');
-    right.className = 'discovery-actions';
-    const shuffleBtn = document.createElement('button');
-    shuffleBtn.className = 'discovery-shuffle-btn';
-    shuffleBtn.title = 'Show a different selection';
-    shuffleBtn.innerHTML = `<i class="fas fa-random"></i><span>Shuffle</span>`;
-    const expandBtn = document.createElement('button');
-    expandBtn.className = 'discovery-expand-btn';
-    expandBtn.innerHTML = `<i class="fas fa-chevron-down"></i>`;
-    const expandLabel = document.createElement('span');
-    expandLabel.textContent = 'Show all';
-    expandBtn.appendChild(expandLabel);
-    if (section.order === 'shuffle') {
-      right.appendChild(shuffleBtn);
-    }
-    right.appendChild(expandBtn);
-    const grid = document.createElement('div');
-    grid.className = 'discovery-grid';
-    if (shuffled.length === 0) {
-      grid.innerHTML = this._libraryEmptyStateHtml();
-    } else {
-      const count = document.createElement('span');
-      count.className = 'discovery-count';
-      count.textContent = shuffled.length;
-      left.appendChild(count);
-      header.appendChild(right);
-    }
-    this._bindSongTiles(grid);
-    let rafId = null;
-    let resizeTimer = null;
-    const fillGrid = count => {
-      const want = Math.min(shuffled.length, count);
-      while (grid.children.length > want) {
-        grid.lastElementChild.remove();
-      }
-      if (grid.children.length < want) {
-        grid.append(...shuffled.slice(grid.children.length, want).map(song => this._buildDiscoverySongItem(song)));
-      }
-    };
-    const measureGrid = () => {
-      const style = getComputedStyle(grid);
-      const cols = style.gridTemplateColumns.split(' ').length;
-      const gap = parseFloat(style.rowGap) || 0;
-      const padTop = parseFloat(style.paddingTop);
-      if (grid.children.length < cols) {
-        fillGrid(cols);
-      }
-      const rowHeight = grid.firstElementChild.offsetHeight;
-      const space = grid.clientHeight - padTop - 4;
-      return {
-        cols,
-        gap,
-        space,
-        minHeight: card.offsetHeight - grid.offsetHeight + padTop + 4 + rowHeight,
-        rows: Math.floor((space + gap) / (rowHeight + gap))
-      };
-    };
-    const renderGrid = () => {
-      if (shuffled.length === 0 || !grid.clientWidth) {
-        return;
-      }
-      card.style.minHeight = '0px';
-      card.classList.remove('is-condensed');
-      grid.style.removeProperty('--discovery-tile-size');
-      let layout = measureGrid();
-      if (layout.rows < 2) {
-        card.classList.add('is-condensed');
-        layout = measureGrid();
-        if (layout.rows > 0) {
-          const { gap, space } = layout;
-          if (Math.floor((space - layout.rows * gap) / (layout.rows + 1)) >= 34) {
-            layout.rows++;
-          }
-          const size = Math.min(52, Math.floor((space - (layout.rows - 1) * gap) / layout.rows));
-          grid.style.setProperty('--discovery-tile-size', `${size}px`);
-        }
-      }
-      card.style.minHeight = `${layout.minHeight}px`;
-      fillGrid(layout.cols * Math.max(1, layout.rows));
-    };
-    shuffleBtn.addEventListener('click', () => {
-      this._shuffleArray(shuffled);
-      this._rankSongs(shuffled);
-      grid.replaceChildren();
-      renderGrid();
-    });
-    expandBtn.addEventListener('click', () => {
-      const isExpanded = card.classList.toggle('expanded');
-      expandBtn.classList.toggle('is-expanded', isExpanded);
-      expandLabel.textContent = isExpanded ? 'Show less' : 'Show all';
-      let expList = card.querySelector('.discovery-expanded-list');
-      if (isExpanded) {
-        if (!expList) {
-          expList = document.createElement('div');
-          expList.className = 'discovery-expanded-list';
-          card.appendChild(expList);
-        }
-        expList.innerHTML = '';
-        const allSongs = section.order === 'shuffle' ? this._sortLibrarySongs(this._applyFilters([ ...this.songLibrary ])) : shuffled;
-        const frag = document.createDocumentFragment();
-        allSongs.forEach(song => frag.appendChild(this.createSongElement(song)));
-        expList.appendChild(frag);
-      } else {
-        expList?.replaceChildren();
-        renderGrid();
-      }
-    });
-    card.appendChild(header);
-    card.appendChild(grid);
-    this._discoveryCleanup?.();
-    this._discoveryResizeObserver = new ResizeObserver(() => {
-      if (card.classList.contains('expanded')) {
-        return;
-      }
-      clearTimeout(resizeTimer);
-      if (!grid.firstElementChild) {
-        renderGrid();
-        return;
-      }
-      resizeTimer = setTimeout(renderGrid, 100);
-    });
-    rafId = requestAnimationFrame(() => {
-      renderGrid();
-      this._discoveryResizeObserver.observe(card);
-    });
-    const cleanup = () => {
-      cancelAnimationFrame(rafId);
-      clearTimeout(resizeTimer);
-      if (this._discoveryResizeObserver) {
-        this._discoveryResizeObserver.disconnect();
-        this._discoveryResizeObserver = null;
-      }
-      this._discoveryCleanup = null;
-    };
-    this._discoveryCleanup = cleanup;
-    return card;
-  }
-  _buildLibrarySongList(section) {
-    const card = UI.el('div', 'discovery-card is-condensed is-list');
-    card.id = 'discoveryCard';
-    const songs = this._orderSongs(this._applyFilters([ ...this.songLibrary ]), section.order);
-    const header = UI.el('div', 'discovery-header', '<div class="discovery-header-left"><span class="discovery-title"><i class="fas fa-music"></i> </span></div>');
-    header.querySelector('.discovery-title').append(this._librarySectionTitle(section));
-    const grid = UI.el('div', 'discovery-grid');
-    card.append(header, grid);
-    if (songs.length === 0) {
-      grid.innerHTML = this._libraryEmptyStateHtml();
-      return card;
-    }
-    const count = UI.el('span', 'discovery-count');
-    count.textContent = songs.length;
-    header.firstChild.appendChild(count);
-    let shown = 0;
-    const more = () => {
-      const next = Math.min(songs.length, shown + 60);
-      grid.append(...songs.slice(shown, next).map(song => this._buildDiscoverySongItem(song)));
-      shown = next;
-    };
-    const fill = () => {
-      while (shown < songs.length && grid.clientHeight && grid.scrollTop + grid.clientHeight > grid.scrollHeight - 400) {
-        more();
-      }
-    };
-    more();
-    grid.addEventListener('scroll', fill, {
-      passive: true
-    });
-    requestAnimationFrame(fill);
-    this._bindSongTiles(grid);
-    if (section.order === 'shuffle') {
-      const shuffleBtn = UI.el('button', 'discovery-shuffle-btn', '<i class="fas fa-random"></i><span>Shuffle</span>');
-      shuffleBtn.type = 'button';
-      shuffleBtn.title = 'Shuffle the list';
-      shuffleBtn.addEventListener('click', () => {
-        this._shuffleArray(songs);
-        this._rankSongs(songs);
-        grid.replaceChildren();
-        grid.scrollTop = 0;
-        shown = 0;
-        more();
-        fill();
-      });
-      const actions = UI.el('div', 'discovery-actions');
-      actions.appendChild(shuffleBtn);
-      header.appendChild(actions);
-    }
-    return card;
-  }
-  _buildDiscoverySongItem(song) {
-    const item = document.createElement('div');
-    item.className = 'discovery-song-item';
-    item.dataset.songId = song.id;
-    item.title = song.author ? `${song.name} · ${song.author}` : song.name;
-    if (this.currentSong && this.currentSong.id === song.id) {
-      item.classList.add('is-playing');
-    }
-    const wrap = document.createElement('div');
-    wrap.className = 'discovery-thumb-wrap';
-    const img = document.createElement('img');
-    img.src = song.thumbnailUrl || `https://i.ytimg.com/vi/${song.videoId}/mqdefault.jpg`;
-    img.alt = song.name;
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    img.decoding = 'async';
-    img.onerror = () => {
-      img.onerror = null;
-      img.src = `https://i.ytimg.com/vi/${song.videoId}/default.jpg`;
-    };
-    const overlay = document.createElement('div');
-    overlay.className = 'discovery-play-overlay';
-    overlay.innerHTML = `<span class="discovery-play-btn"><i class="fas fa-play"></i></span>`;
-    const meta = document.createElement('div');
-    meta.className = 'discovery-song-meta';
-    const nameEl = document.createElement('div');
-    nameEl.className = 'discovery-song-name';
-    nameEl.textContent = song.name;
-    const artistEl = document.createElement('div');
-    artistEl.className = 'discovery-song-artist';
-    artistEl.textContent = song.author || '';
-    meta.appendChild(nameEl);
-    meta.appendChild(artistEl);
-    wrap.appendChild(img);
-    wrap.appendChild(overlay);
-    item.appendChild(wrap);
-    item.appendChild(meta);
-    return item;
-  }
   _syncLibraryPlayingState() {
     const videoId = this.currentSong?.videoId;
     const playing = videoId ? this.songLibrary.find(s => s.videoId === videoId) : null;
-    document.querySelectorAll('.discovery-song-item, .fav-thumb, .playlist-shelf-tile.is-song').forEach(el => {
+    document.querySelectorAll('.playlist-shelf-tile.is-song, .lib-chip[data-song-id]').forEach(el => {
       el.classList.toggle('is-playing', !!playing && el.dataset.songId === String(playing.id));
     });
     const playlistId = this.currentPlaylist ? String(this.currentPlaylist.id) : '';
-    document.querySelectorAll('.playlist-shelf-tile[data-playlist-id], .playlist-card[data-playlist-id]').forEach(el => {
+    document.querySelectorAll('.playlist-shelf-tile[data-playlist-id], .playlist-card[data-playlist-id], .lib-chip[data-playlist-id]').forEach(el => {
       el.classList.toggle('is-playing', el.dataset.playlistId === playlistId);
     });
   }
@@ -5218,14 +5387,9 @@ class AdvancedMusicPlayer {
           }
           this._syncSongRow(this.songLibrary.find(s => s.id === song.id) || song);
           if (newVideoId !== song.videoId) {
-            const favThumb = document.querySelector(`.fav-thumb[data-song-id="${song.id}"] img`);
-            if (favThumb) {
-              favThumb.src = `https://i.ytimg.com/vi/${newVideoId}/mqdefault.jpg`;
-            }
-            const discThumb = document.querySelector(`.discovery-song-item[data-song-id="${song.id}"] img`);
-            if (discThumb) {
-              discThumb.src = `https://i.ytimg.com/vi/${newVideoId}/mqdefault.jpg`;
-            }
+            document.querySelectorAll(`:is(.playlist-shelf-tile, .lib-chip)[data-song-id="${song.id}"] img`).forEach(img => {
+              img.src = `https://i.ytimg.com/vi/${newVideoId}/mqdefault.jpg`;
+            });
           }
         }
         this.showNotification('Song updated.', 'success');
@@ -23858,7 +24022,7 @@ class AdvancedMusicPlayer {
   }
   cleanupDiscoveryObserver() {
     try {
-      this._discoveryCleanup?.();
+      this._libraryCleanup?.();
     } catch (error) {
       console.warn('Error disconnecting discovery observer:', error.message);
     }

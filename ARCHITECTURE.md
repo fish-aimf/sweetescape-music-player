@@ -89,16 +89,23 @@ The file has four layers, in order:
   (`_keybindsFromRows` also converts the old one-key-per-action format); backups and share links that
   still carry `userSettings` rows or `k` are converted when imported. Add a new action to
   `KEYBIND_ACTIONS` and a `case` in `runKeybind`; existing users get its default unless the key is taken.
-- Library home: `LIBRARY_SECTIONS` (id → name, icon, looks, orders, empty text), `LIBRARY_SIZES` and
-  `LIBRARY_PRESETS` define every look. The `libraryLayout` setting is
-  `{ size, sections: [{ id, show, style, order, title }] }` and always passes through `_normalizeLibraryLayout`,
-  which share links reuse; it appends any missing section hidden and turns the old per-section `size` into the
-  page size. `renderLibraryView` builds the shown sections in order through `_buildLibrarySection`, or, while
-  `libraryEditing` is on (`customizeLibrary` / `finishLibraryEditing`), every section inside an edit frame with
-  an inert preview. Settings, Library and the welcome dialog only offer the presets. A new section needs an
-  entry in `LIBRARY_SECTIONS` and a builder in `_buildLibrarySection`; presets list only what they show. Row
-  sections reuse `_buildShelfSection` and the `.playlist-shelf-tile` styles. Cover sizes are CSS variables set
-  by `.compact-library-view.is-size-s|l`, so one size applies to the whole page.
+- Library home: `LIBRARY_SECTIONS` (id → name, icon, styles, orders, empty text), `LIBRARY_LOOK` (the page-wide
+  options: size, shape, corners, frame, headings, captions, spacing, each with a fallback), `LIBRARY_ROWS` and
+  `LIBRARY_PRESETS` define every look; `LIBRARY_STYLE_ALIASES` maps the old `strip`/`shelf`/`tiles` styles. The
+  `libraryLayout` setting is `{ size, shape, corners, frame, headings, captions, spacing, sections: [{ id, show, style,
+  order, rows, title }] }` and always passes through `_normalizeLibraryLayout`, which share links reuse; it appends any
+  missing section hidden and fills missing look keys from their fallback. `renderLibraryView` puts one
+  `look-<key>-<value>` class per look key on `.compact-library-view`, where the `--lib-*` variables (tile and chip size,
+  gap, radius, ratio) are set, then builds the shown sections in order through `_buildLibrarySection`, or, while
+  `libraryEditing` is on (`customizeLibrary` / `finishLibraryEditing`), every section inside an edit frame with an
+  inert preview. Each section is a `_buildLibraryShell` (`.lib-sec`) filled by `_fillLibraryBody` as a `.lib-row`
+  scroller or a `.lib-grid` of `.playlist-shelf-tile`s, or a `.lib-list` of `.lib-chip`s. `_startLibraryRender` keeps
+  one ResizeObserver per view: `_measureLibraryColumns` sets `--lib-cols` / `--lib-chip-cols` once for the page so
+  every grid lines up, then each section's fill re-runs (fixed rows first, then Fill the page). Everything renders
+  in pages behind an IntersectionObserver sentinel. Settings, Library and the welcome dialog only offer the presets.
+  A new section needs an entry in `LIBRARY_SECTIONS` and a builder in `_buildLibrarySection`; presets list only
+  what they show. A new look option needs an entry in `LIBRARY_LOOK` and `.look-<key>-<value>` rules for both
+  `.compact-library-view` and the preset thumbnails' `.library-sketch`.
 - No comments in source files; naming and this document carry the intent.
 
 ### Adding a new dialog
