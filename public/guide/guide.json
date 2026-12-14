@@ -96,7 +96,7 @@
       "target": ".library-customize-btn",
       "prepare": { "tab": "library" },
       "title": "Customize this page",
-      "body": "Turns this page into an editor. Start from a layout (Classic, Shelves, Gallery, Mosaic, Videos, Compact or Just songs), set the style for the whole page (cover size, square or wide covers, corners, panels, titles, names on hover, spacing), then move, hide, rename and restyle each part. Surprise me rolls a random layout. Press Done or Esc when you are finished.",
+      "body": "Opens a panel you can drag anywhere, while the page behind it updates live. Hover a section in the panel to outline it on the page. Start from a layout (Classic, Shelves, Gallery, Mosaic, Videos, Compact or Just songs), set the style for the whole page (cover size, square or wide covers, corners, panels, titles, names on hover, spacing), then move, hide, rename and restyle each part. Surprise me rolls a random layout. Press Done or Esc when you are finished.",
       "tips": [
         "Jump back in and Artists start hidden: press Show on them to add those rows.",
         "When Favourites is hidden, the Favorites playlist becomes the first tile on the Playlists shelf."

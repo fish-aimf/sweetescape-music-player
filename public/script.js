@@ -3159,6 +3159,7 @@ class AdvancedMusicPlayer {
     const searchTerm = this.elements.librarySearch ? this.elements.librarySearch.value.toLowerCase().trim() : '';
     if (searchTerm !== '') {
       this.libraryEditing = false;
+      this._closeLibraryPanel();
       this.renderSongLibrary(searchTerm);
       return;
     }
@@ -3167,39 +3168,36 @@ class AdvancedMusicPlayer {
     const editing = this.libraryEditing === true;
     const view = document.createElement('div');
     view.className = `compact-library-view ${this._libraryLookClasses(this.libraryLayout)}`;
-    const pass = this._startLibraryRender(view, editing);
-    if (editing) {
-      view.classList.add('is-editing');
-      view.append(this._buildLibraryEditTop(), this._buildLibraryEditLook());
-      this.libraryLayout.sections.forEach((section, index) => view.appendChild(this._buildLibraryEditFrame(section, index)));
-      this._bindLibraryEditing(view);
-      this.addDismissLayer(view, () => this.finishLibraryEditing());
-    } else {
-      if (!this.libraryLayoutChosen && this.songLibrary.length > 0) {
-        view.appendChild(this._buildLibraryLayoutTip());
-      }
-      const sections = this.libraryLayout.sections.filter(section => section.show);
-      sections.forEach(section => view.appendChild(this._buildLibrarySection(section)));
-      if (sections.length === 0) {
-        const empty = UI.el('div', 'compact-empty-state', '<i class="fas fa-eye-slash"></i><span>Every part of this page is hidden.</span>');
+    const pass = this._startLibraryRender(view);
+    if (!editing && !this.libraryLayoutChosen && this.songLibrary.length > 0) {
+      view.appendChild(this._buildLibraryLayoutTip());
+    }
+    const sections = this.libraryLayout.sections.filter(section => section.show);
+    sections.forEach(section => view.appendChild(this._buildLibrarySection(section)));
+    if (sections.length === 0) {
+      const empty = UI.el('div', 'compact-empty-state', '<i class="fas fa-eye-slash"></i><span>Every part of this page is hidden.</span>');
+      if (!editing) {
         empty.appendChild(UI.button('Customize this page', {
           size: 'sm',
           icon: 'fa-pen',
           onClick: () => this.customizeLibrary()
         }));
-        view.appendChild(empty);
-      } else {
-        const bar = UI.el('div', 'library-customize');
-        bar.appendChild(UI.button('Customize this page', {
-          variant: 'ghost',
-          size: 'sm',
-          icon: 'fa-pen',
-          className: 'library-customize-btn',
-          onClick: () => this.customizeLibrary()
-        }));
-        view.appendChild(bar);
       }
-      this._bindLibraryTiles(view);
+      view.appendChild(empty);
+    } else if (!editing) {
+      const bar = UI.el('div', 'library-customize');
+      bar.appendChild(UI.button('Customize this page', {
+        variant: 'ghost',
+        size: 'sm',
+        icon: 'fa-pen',
+        className: 'library-customize-btn',
+        onClick: () => this.customizeLibrary()
+      }));
+      view.appendChild(bar);
+    }
+    this._bindLibraryTiles(view);
+    if (!editing) {
+      this._closeLibraryPanel();
     }
     const scrollTop = this.elements.songLibrary.scrollTop;
     this.elements.songLibrary.innerHTML = '';
@@ -3213,10 +3211,9 @@ class AdvancedMusicPlayer {
   _libraryLookClasses(layout) {
     return Object.keys(AdvancedMusicPlayer.LIBRARY_LOOK).map(key => `look-${key}-${layout[key]}`).join(' ');
   }
-  _startLibraryRender(view, editing) {
+  _startLibraryRender(view) {
     const render = {
       view,
-      editing,
       cols: 0,
       chipCols: 0,
       fills: new Set(),
@@ -3240,7 +3237,7 @@ class AdvancedMusicPlayer {
       fills.filter(fill => fill.fit).forEach(fill => fill.run());
     };
     const observer = new ResizeObserver(() => {
-      if (view.clientWidth === width && (editing || view.clientHeight === height)) {
+      if (view.clientWidth === width && view.clientHeight === height) {
         return;
       }
       if (!frame) {
@@ -3285,9 +3282,6 @@ class AdvancedMusicPlayer {
     return this[build](section);
   }
   _refreshLibrarySection(...ids) {
-    if (this.libraryEditing) {
-      return;
-    }
     ids.forEach(id => {
       const current = this.elements.songLibrary?.querySelector(`.compact-library-view > [data-library-section="${id}"]`);
       const section = this.libraryLayout.sections.find(item => item.id === id);
@@ -3395,8 +3389,7 @@ class AdvancedMusicPlayer {
     };
     body.appendChild(list);
     const perRow = () => (form === 'list' ? render?.chipCols : render?.cols) || (form === 'list' ? 2 : 5);
-    const capped = !!render?.editing && (section.rows === 'all' || section.rows === 'fit');
-    const rows = capped ? '3' : section.rows;
+    const rows = section.rows;
     if (rows === 'all') {
       const sentinel = UI.el('div', 'lib-sentinel');
       body.appendChild(sentinel);
@@ -3443,10 +3436,7 @@ class AdvancedMusicPlayer {
       });
       return;
     }
-    const run = () => {
-      const shown = show(perRow() * (Number(rows) || 2));
-      body.classList.toggle('is-clipped', capped && shown < items.length);
-    };
+    const run = () => show(perRow() * (Number(rows) || 2));
     run();
     render?.fills.add({
       node: list,
@@ -3502,18 +3492,15 @@ class AdvancedMusicPlayer {
     this.switchTab('library');
     this.libraryEditing = true;
     this.renderLibraryView();
-    this.elements.songLibrary.scrollTop = 0;
-    this.elements.songLibrary.querySelector('[data-edit="done"]')?.focus({
-      preventScroll: true
-    });
+    this._openLibraryPanel();
   }
   finishLibraryEditing() {
     if (!this.libraryEditing) {
       return;
     }
     this.libraryEditing = false;
+    this._closeLibraryPanel();
     this._setLibraryLayout(this.libraryLayout);
-    this.elements.songLibrary.scrollTop = 0;
   }
   _libraryTabsHtml(edit, options, value, label) {
     return `<div class="ui-tabs library-edit-tabs" role="radiogroup" aria-label="${label}">${Object.entries(options).map(([ key, text ]) => `<button type="button" class="ui-tab${key === value ? ' active' : ''}" role="radio" aria-checked="${key === value}" data-edit="${edit}" data-value="${key}">${text}</button>`).join('')}</div>`;
@@ -3521,24 +3508,99 @@ class AdvancedMusicPlayer {
   _librarySelectHtml(edit, options, value, label) {
     return `<select class="ui-select library-edit-select" data-edit="${edit}" aria-label="${label}">${Object.entries(options).map(([ key, text ]) => `<option value="${key}"${key === value ? ' selected' : ''}>${text}</option>`).join('')}</select>`;
   }
-  _buildLibraryEditTop() {
-    const top = UI.el('div', 'library-edit-top', '<div class="library-edit-top__text"><strong>Customize your Library</strong><small>Pick a look, then move, hide, rename and restyle each part. Changes save as you go.</small></div><div class="library-edit-top__actions"></div>');
-    const action = (label, edit, icon, variant) => {
-      const button = UI.button(label, {
-        variant,
-        size: 'sm',
-        icon
-      });
-      button.dataset.edit = edit;
-      return button;
-    };
-    top.lastChild.append(action('Surprise me', 'surprise', 'fa-dice', 'ghost'), action('Reset', 'reset', 'fa-rotate-left', 'ghost'), action('Done', 'done', 'fa-check', 'primary'));
-    return top;
+  _openLibraryPanel() {
+    let panel = document.querySelector('.library-panel');
+    if (!panel) {
+      panel = UI.el('section', 'library-panel');
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-label', 'Customize your Library');
+      this._bindLibraryPanel(panel);
+      document.body.appendChild(panel);
+      this.addDismissLayer(panel, () => this.finishLibraryEditing());
+      this._renderLibraryPanel(panel);
+      this._placeLibraryPanel(panel);
+      const onResize = () => {
+        if (!panel.isConnected) {
+          window.removeEventListener('resize', onResize);
+          return;
+        }
+        const box = panel.getBoundingClientRect();
+        this._placeLibraryPanel(panel, this._libraryPanelSpot?.left ?? box.left, this._libraryPanelSpot?.top ?? box.top);
+      };
+      window.addEventListener('resize', onResize);
+    } else {
+      this._renderLibraryPanel(panel);
+    }
+    panel.querySelector('.library-panel__foot [data-edit="done"]')?.focus({
+      preventScroll: true
+    });
   }
-  _buildLibraryEditLook() {
+  _closeLibraryPanel() {
+    document.querySelector('.library-panel')?.remove();
+    this._spotlightLibrarySection(null);
+  }
+  _placeLibraryPanel(panel, left = null, top = null) {
+    if (window.matchMedia('(max-width: 700px)').matches) {
+      panel.style.left = '';
+      panel.style.top = '';
+      panel.style.maxHeight = '';
+      return;
+    }
+    if (left === null) {
+      const saved = this._libraryPanelSpot;
+      const explorer = document.getElementById('additionalDetails');
+      const spot = explorer?.offsetParent ? explorer.getBoundingClientRect() : null;
+      left = saved ? saved.left : spot ? spot.right - panel.offsetWidth : window.innerWidth - panel.offsetWidth - 16;
+      top = saved ? saved.top : spot ? spot.top : 72;
+    }
+    const maxLeft = Math.max(8, window.innerWidth - panel.offsetWidth - 8);
+    const maxTop = Math.max(8, window.innerHeight - 360);
+    const x = Math.round(Math.min(Math.max(8, left), maxLeft));
+    const y = Math.round(Math.min(Math.max(8, top), maxTop));
+    panel.style.left = `${x}px`;
+    panel.style.top = `${y}px`;
+    panel.style.maxHeight = `${window.innerHeight - y - 12}px`;
+    return {
+      left: x,
+      top: y
+    };
+  }
+  _dragLibraryPanel(e, panel) {
+    if (e.button !== 0 || e.target.closest('button, input, select') || window.matchMedia('(max-width: 700px)').matches) {
+      return;
+    }
+    e.preventDefault();
+    const handle = e.currentTarget;
+    const start = panel.getBoundingClientRect();
+    const dx = e.clientX - start.left;
+    const dy = e.clientY - start.top;
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add('is-dragging');
+    const move = event => {
+      this._libraryPanelSpot = this._placeLibraryPanel(panel, event.clientX - dx, event.clientY - dy);
+    };
+    const end = () => {
+      panel.classList.remove('is-dragging');
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', end);
+      handle.removeEventListener('pointercancel', end);
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
+  }
+  _renderLibraryPanel(panel = document.querySelector('.library-panel')) {
+    if (!panel) {
+      return;
+    }
     const layout = this.libraryLayout;
+    const scroll = panel.querySelector('.library-panel__body')?.scrollTop || 0;
+    const shelf = panel.querySelector('.library-presets')?.scrollLeft || 0;
+    const head = UI.el('div', 'library-panel__head', `<i class="fas fa-grip-lines library-panel__grip" aria-hidden="true"></i><div class="library-panel__title"><strong>Customize your Library</strong><small>The page behind updates as you go.</small></div><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm library-panel__icon" data-edit="done" title="Done (Esc)" aria-label="Done"><i class="fas fa-times"></i></button>`);
+    head.title = 'Drag to move';
+    head.addEventListener('pointerdown', e => this._dragLibraryPanel(e, panel));
     const label = text => {
-      const node = UI.el('span', 'library-edit-look__label');
+      const node = UI.el('h3', 'library-panel__label');
       node.textContent = text;
       return node;
     };
@@ -3546,54 +3608,64 @@ class AdvancedMusicPlayer {
     presets.setAttribute('role', 'group');
     presets.setAttribute('aria-label', 'Library layouts');
     presets.append(...this._buildLibraryPresetCards());
-    const fields = Object.entries(AdvancedMusicPlayer.LIBRARY_LOOK).map(([ key, spec ]) => `<div class="library-edit-field"><span>${spec.label}</span>${this._libraryTabsHtml(key, spec.options, layout[key], spec.label)}</div>`).join('');
-    const panel = UI.el('div', 'library-edit-look');
-    panel.append(label('Start from'), this._buildHorizontalScroller(presets), label('Style for the whole page'), UI.el('div', 'library-edit-fields', fields));
-    return panel;
+    const fields = Object.entries(AdvancedMusicPlayer.LIBRARY_LOOK).map(([ key, spec ]) => `<div class="library-panel__field"><span>${spec.label}</span>${this._libraryTabsHtml(key, spec.options, layout[key], spec.label)}</div>`).join('');
+    const sections = UI.el('div', 'library-panel__sections');
+    layout.sections.forEach((section, index) => sections.appendChild(this._buildLibraryPanelSection(section, index)));
+    const body = UI.el('div', 'library-panel__body');
+    body.append(label('Start from'), this._buildHorizontalScroller(presets), label('Page style'), UI.el('div', 'library-panel__fields', fields), label('Sections'), sections);
+    const foot = UI.el('div', 'library-panel__foot');
+    const action = (text, edit, icon, variant) => {
+      const button = UI.button(text, {
+        variant,
+        size: 'sm',
+        icon
+      });
+      button.dataset.edit = edit;
+      return button;
+    };
+    foot.append(action('Surprise me', 'surprise', 'fa-dice', 'ghost'), action('Reset', 'reset', 'fa-rotate-left', 'ghost'), action('Done', 'done', 'fa-check', 'primary'));
+    panel.replaceChildren(head, body, foot);
+    body.scrollTop = scroll;
+    presets.scrollLeft = shelf;
   }
-  _buildLibraryEditFrame(section, index) {
+  _buildLibraryPanelSection(section, index) {
     const spec = AdvancedMusicPlayer.LIBRARY_SECTIONS[section.id];
-    const frame = UI.el('div', section.show ? 'library-edit-frame' : 'library-edit-frame is-hidden');
-    frame.dataset.id = section.id;
+    const card = UI.el('div', section.show ? 'library-panel__section' : 'library-panel__section is-hidden');
+    card.dataset.id = section.id;
     const name = this.escapeHtml(this._librarySectionTitle(section));
-    const move = (edit, icon, label, disabled) => `<button type="button" class="ui-btn ui-btn--ghost ui-btn--sm library-edit-move" data-edit="${edit}" title="${label}" aria-label="${label}: ${name}"${disabled ? ' disabled' : ''}><i class="fas ${icon}"></i></button>`;
-    let middle = `<span class="library-edit-label"><i class="fas ${spec.icon}" aria-hidden="true"></i><span>${name}</span></span>`;
+    const last = this.libraryLayout.sections.length - 1;
+    const icon = (edit, glyph, text, disabled) => `<button type="button" class="ui-btn ui-btn--ghost ui-btn--sm library-panel__icon" data-edit="${edit}" title="${text}" aria-label="${text}: ${name}"${disabled ? ' disabled' : ''}><i class="fas ${glyph}"></i></button>`;
+    card.innerHTML = `<div class="library-panel__row"><i class="fas ${spec.icon} library-panel__glyph" aria-hidden="true"></i><input type="text" class="ui-input library-panel__name" data-edit="name" maxlength="40" autocomplete="off" spellcheck="false" title="Type to rename" aria-label="Name for ${spec.name}">${icon('up', 'fa-arrow-up', 'Move up', index === 0)}${icon('down', 'fa-arrow-down', 'Move down', index === last)}${icon('toggle', section.show ? 'fa-eye' : 'fa-eye-slash', section.show ? 'Hide' : 'Show', false)}</div>`;
+    const input = card.querySelector('input');
+    input.value = section.title;
+    input.placeholder = spec.name;
     if (section.show) {
       const looks = Object.keys(spec.styles).length > 1 ? this._libraryTabsHtml('style', spec.styles, section.style, `${spec.name} look`) : '';
       const orders = Object.keys(spec.orders).length > 1 ? this._librarySelectHtml('order', spec.orders, section.order, `${spec.name} order`) : '';
       const rows = section.style === 'grid' || section.style === 'list' ? this._librarySelectHtml('rows', AdvancedMusicPlayer.LIBRARY_ROWS, section.rows, `How much of ${spec.name} to show`) : '';
-      middle = `<div class="library-edit-options">${looks}${orders}${rows}</div>`;
+      card.insertAdjacentHTML('beforeend', `${looks}${orders || rows ? `<div class="library-panel__selects">${orders}${rows}</div>` : ''}`);
     }
-    const toggle = section.show ? '<i class="fas fa-eye-slash"></i> Hide' : '<i class="fas fa-eye"></i> Show';
-    frame.innerHTML = `<div class="library-edit-bar"><div class="library-edit-moves">${move('up', 'fa-arrow-up', 'Move up', index === 0)}${move('down', 'fa-arrow-down', 'Move down', index === this.libraryLayout.sections.length - 1)}</div>${middle}<button type="button" class="ui-btn ui-btn--ghost ui-btn--sm library-edit-toggle" data-edit="toggle">${toggle}</button></div>`;
-    if (section.show) {
-      const preview = this._buildLibrarySection(section);
-      const input = document.createElement('input');
-      input.type = 'text';
-      input.className = 'library-edit-name';
-      input.dataset.edit = 'name';
-      input.maxLength = 40;
-      input.autocomplete = 'off';
-      input.spellcheck = false;
-      input.value = section.title;
-      input.placeholder = spec.name;
-      input.size = Math.max(6, (section.title || spec.name).length + 1);
-      input.title = 'Type to rename';
-      input.setAttribute('aria-label', `Name for ${spec.name}`);
-      preview.querySelector('.lib-sec__name').replaceWith(input);
-      preview.querySelectorAll('.lib-sec__actions, .lib-sec__body').forEach(part => {
-        part.inert = true;
-      });
-      frame.appendChild(preview);
-    }
-    return frame;
+    return card;
   }
-  _bindLibraryEditing(view) {
-    const sectionOf = element => this.libraryLayout.sections.find(section => section.id === element.closest('.library-edit-frame')?.dataset.id);
-    view.addEventListener('click', e => {
+  _spotlightLibrarySection(id, reveal = false) {
+    const view = this.elements.songLibrary;
+    view?.querySelectorAll('.lib-sec.is-spotlit').forEach(node => node.classList.remove('is-spotlit'));
+    const target = id ? view?.querySelector(`.compact-library-view > [data-library-section="${id}"]`) : null;
+    target?.classList.add('is-spotlit');
+    if (reveal) {
+      target?.scrollIntoView({
+        block: 'nearest',
+        behavior: 'smooth'
+      });
+    }
+  }
+  _bindLibraryPanel(panel) {
+    const sectionOf = element => this.libraryLayout.sections.find(section => section.id === element.closest('.library-panel__section')?.dataset.id);
+    panel.addEventListener('click', e => {
       const preset = e.target.closest('[data-preset]');
       if (preset) {
         this.applyLibraryPreset(preset.dataset.preset);
+        this._renderLibraryPanel(panel);
         this._focusLibraryEdit(null, 'preset', preset.dataset.preset);
         return;
       }
@@ -3627,7 +3699,7 @@ class AdvancedMusicPlayer {
       }
       this._commitLibraryEdit(section?.id, edit, value);
     });
-    view.addEventListener('change', e => {
+    panel.addEventListener('change', e => {
       const edit = e.target.dataset.edit;
       if (edit === 'order' || edit === 'rows') {
         const section = sectionOf(e.target);
@@ -3635,28 +3707,41 @@ class AdvancedMusicPlayer {
         this._commitLibraryEdit(section.id, edit);
       }
     });
-    view.addEventListener('input', e => {
+    panel.addEventListener('input', e => {
       if (e.target.dataset.edit !== 'name') {
         return;
       }
       const section = sectionOf(e.target);
       section.title = this._cleanLibraryTitle(e.target.value);
-      e.target.size = Math.max(6, (e.target.value || e.target.placeholder).length + 1);
+      const shown = this.elements.songLibrary?.querySelector(`[data-library-section="${section.id}"] .lib-sec__name`);
+      if (shown) {
+        shown.textContent = this._librarySectionTitle(section);
+      }
       this._storeLibraryLayout();
     });
-    view.addEventListener('keydown', e => {
+    panel.addEventListener('keydown', e => {
       if (e.key === 'Enter' && e.target.dataset.edit === 'name') {
         e.preventDefault();
         e.target.blur();
       }
     });
+    panel.addEventListener('pointerover', e => this._spotlightLibrarySection(e.target.closest('.library-panel__section')?.dataset.id));
+    panel.addEventListener('pointerleave', () => this._spotlightLibrarySection(null));
+    panel.addEventListener('focusin', e => this._spotlightLibrarySection(e.target.closest('.library-panel__section')?.dataset.id, true));
   }
   _commitLibraryEdit(id, edit, value) {
     this._setLibraryLayout(this.libraryLayout);
+    this._renderLibraryPanel();
     this._focusLibraryEdit(id, edit, value);
+    if (id) {
+      this._spotlightLibrarySection(id, true);
+    }
   }
   _focusLibraryEdit(id, edit, value) {
-    const root = this.elements.songLibrary;
+    const root = document.querySelector('.library-panel');
+    if (!root) {
+      return;
+    }
     if (edit === 'preset') {
       const card = root.querySelector(`[data-preset="${value}"]`);
       card?.focus({
@@ -3668,7 +3753,7 @@ class AdvancedMusicPlayer {
       });
       return;
     }
-    const scope = id ? root.querySelector(`.library-edit-frame[data-id="${id}"]`) : root;
+    const scope = id ? root.querySelector(`.library-panel__section[data-id="${id}"]`) : root;
     const find = name => scope?.querySelector(`[data-edit="${name}"]${value && name === edit ? `[data-value="${value}"]` : ''}:not(:disabled)`);
     (find(edit) || find(edit === 'up' ? 'down' : 'up'))?.focus({
       preventScroll: true
@@ -8807,6 +8892,9 @@ class AdvancedMusicPlayer {
     }, 50);
   }
   switchTab(tabName) {
+    if (tabName !== 'library' && this.libraryEditing) {
+      this.finishLibraryEditing();
+    }
     this.elements.tabs.forEach(tab => tab.classList.remove('active'));
     this.elements.tabPanes.forEach(pane => pane.classList.remove('active'));
     document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add('active');
