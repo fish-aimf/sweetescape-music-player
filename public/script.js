@@ -3482,6 +3482,7 @@ class AdvancedMusicPlayer {
     if (this.elements.settingsModal?.style.display === 'flex') {
       this.handleCloseSettings();
     }
+    this.closeThemeEditor();
     const search = this.elements.librarySearch;
     if (search?.value) {
       search.value = '';
@@ -14331,6 +14332,7 @@ class AdvancedMusicPlayer {
     if (this.elements.settingsModal?.style.display === 'flex') {
       this.handleCloseSettings();
     }
+    this.finishLibraryEditing();
     let panel = document.querySelector('.theme-panel');
     if (!panel) {
       const editor = document.getElementById('themeEditor');
@@ -14460,7 +14462,12 @@ class AdvancedMusicPlayer {
         customTextSecondary: '#94a3b8',
         customHover: '#2563eb',
         customBorder: '#475569',
-        customAccent: '#3b82f6'
+        customAccent: '#3b82f6',
+        customButtonText: '#ffffff',
+        customShadow: 'rgba(0, 0, 0, 0.1)',
+        customError: '#dc3545',
+        customErrorHover: '#c82333',
+        customYoutubeRed: '#FF0000'
       };
       results.forEach(result => {
         colors[result.key] = result.value || defaults[result.key];
@@ -14473,7 +14480,12 @@ class AdvancedMusicPlayer {
         textSecondary: colors.customTextSecondary,
         hover: colors.customHover,
         border: colors.customBorder,
-        accent: colors.customAccent
+        accent: colors.customAccent,
+        buttonText: colors.customButtonText,
+        shadow: colors.customShadow,
+        error: colors.customError,
+        errorHover: colors.customErrorHover,
+        youtubeRed: colors.customYoutubeRed
       });
       this.updateColorPickerValues(colors);
       document.documentElement.setAttribute('data-theme', 'custom');
@@ -14505,27 +14517,31 @@ class AdvancedMusicPlayer {
       customTextSecondary: 'textSecondaryColorPicker',
       customHover: 'hoverColorPicker',
       customBorder: 'borderColorPicker',
-      customAccent: 'accentColorPicker'
+      customAccent: 'accentColorPicker',
+      customButtonText: 'buttonTextColorPicker',
+      customError: 'errorColorPicker',
+      customErrorHover: 'errorHoverColorPicker',
+      customYoutubeRed: 'youtubeRedColorPicker'
     };
+    const shadow = key === 'customShadow' && /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(value);
+    if (shadow) {
+      if (this.elements.shadowColorPicker) {
+        this.elements.shadowColorPicker.value = '#' + shadow.slice(1, 4).map(n => Number(n).toString(16).padStart(2, '0')).join('');
+      }
+      if (this.elements.shadowOpacity) {
+        this.elements.shadowOpacity.value = shadow[4] ?? '1';
+      }
+      return;
+    }
     const elementKey = pickerMap[key];
     if (this.elements[elementKey]) {
       this.elements[elementKey].value = value;
     }
   }
   updateColorPickerValues(colors) {
-    const pickerMap = {
-      primaryColorPicker: colors.customPrimary,
-      backgroundColorPicker: colors.customBackground,
-      secondaryColorPicker: colors.customSecondary,
-      textPrimaryColorPicker: colors.customTextPrimary,
-      textSecondaryColorPicker: colors.customTextSecondary,
-      hoverColorPicker: colors.customHover,
-      borderColorPicker: colors.customBorder,
-      accentColorPicker: colors.customAccent
-    };
-    Object.entries(pickerMap).forEach(([picker, value]) => {
-      if (this.elements[picker]) {
-        this.elements[picker].value = value;
+    Object.entries(colors).forEach(([key, value]) => {
+      if (value) {
+        this.updateColorPickerByKey(key, value);
       }
     });
   }
@@ -20701,6 +20717,9 @@ class AdvancedMusicPlayer {
   }
   _onShortcutKey(e) {
     if (e.isComposing || !e.code || AdvancedMusicPlayer.MODIFIER_KEY.test(e.code)) {
+      return;
+    }
+    if (/^(Arrow|Page|Home$|End$)/.test(e.code) && document.activeElement?.matches('.float-panel :is(input[type="range"], select), .ui-overlay :is(input[type="range"], select)')) {
       return;
     }
     const index = this._keyIndex;

@@ -12,7 +12,7 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 | Source | sha256 (first 12) | Lines |
 |---|---|---|
-| `public/script.js` | `86c19876685c` | 24530 |
+| `public/script.js` | `e330c7f9ced1` | 24549 |
 | `public/index.html` | `1f30f64a8aeb` | 1568 |
 | `public/lite.js` | `ab24617b0e5c` | 459 |
 | `public/karaoke-player.js` | `76c2cda646d7` | 681 |
