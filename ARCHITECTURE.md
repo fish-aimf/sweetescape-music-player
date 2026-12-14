@@ -98,7 +98,10 @@ The file has four layers, in order:
   `look-<key>-<value>` class per look key on `.compact-library-view`, where the `--lib-*` variables (tile and chip size,
   gap, radius, ratio) are set, then builds the shown sections in order through `_buildLibrarySection`. While `libraryEditing`
   is on (`customizeLibrary` / `finishLibraryEditing`) the page renders normally, minus the Customize button and tip,
-  and `_renderLibraryPanel` draws a floating `.library-panel` on `document.body` (draggable by its head, placed over
+  and `_renderLibraryPanel` draws a floating `.library-panel` on `document.body` (a `.float-panel`: `_openFloatPanel`,
+  `_buildFloatPanelHead`, `_placeFloatPanel` and `_dragFloatPanel` are shared with the Theme & background panel, where
+  `openThemeEditor` moves the real `#themeEditor` controls out of Settings and `closeThemeEditor` puts them back; colour
+  pickers preview on `input` through `previewCustomTheme` and save on `change`; draggable by its head, placed over
   the Music Explorer column at first, a bottom sheet under 700px) whose edits re-render the page through
   `_commitLibraryEdit`; `_spotlightLibrarySection` outlines the section under the pointer. Each section is a `_buildLibraryShell` (`.lib-sec`) filled by `_fillLibraryBody` as a `.lib-row`
   scroller or a `.lib-grid` of `.playlist-shelf-tile`s, or a `.lib-list` of `.lib-chip`s. `_startLibraryRender` keeps

@@ -1309,7 +1309,6 @@ class AdvancedMusicPlayer {
       customThemeSection: document.getElementById('customThemeSection'),
       primaryColorPicker: document.getElementById('primaryColorPicker'),
       backgroundColorPicker: document.getElementById('backgroundColorPicker'),
-      saveCustomTheme: document.getElementById('saveCustomTheme'),
       secondaryColorPicker: document.getElementById('secondaryColorPicker'),
       textPrimaryColorPicker: document.getElementById('textPrimaryColorPicker'),
       textSecondaryColorPicker: document.getElementById('textSecondaryColorPicker'),
@@ -1474,7 +1473,6 @@ class AdvancedMusicPlayer {
       closeSettings: this.handleCloseSettings.bind(this),
       settingsModalClick: this.handleSettingsModalClick.bind(this),
       themeModeChange: this.handleThemeModeChange.bind(this),
-      saveCustomTheme: this.handleSaveCustomTheme.bind(this),
       toggleTopicKeyword: this.toggleTopicKeyword.bind(this),
       librarySearchKeydown: e => {
         if (e.key === 'Enter') {
@@ -1501,7 +1499,7 @@ class AdvancedMusicPlayer {
       refreshRandomRecommendations: () => this.refreshRandomRecommendations(),
       visualizerToggle: e => this.handleVisualizerToggle(e)
     };
-    const simpleBindings = [ [ this.elements.addSongBtn, 'click', handlers.addSong ], [ this.elements.addSongToPlaylistBtn, 'click', handlers.addSongToPlaylist ], [ this.elements.playPauseBtn, 'click', handlers.togglePlayPause ], [ this.elements.prevBtn, 'click', handlers.playPrevious ], [ this.elements.nextBtn, 'click', handlers.playNext ], [ this.elements.loopBtn, 'click', handlers.toggleLoop ], [ this.elements.showPlaylistBtn, 'click', handlers.toggleSidebar ], [ this.elements.closeSidebarBtn, 'click', handlers.toggleSidebar ], [ this.elements.themeToggle, 'click', handlers.toggleTheme ], [ this.elements.autoplayBtn, 'click', handlers.toggleAutoplay ], [ this.elements.speedBtn, 'click', handlers.toggleSpeedOptions ], [ this.elements.volumeSlider, 'input', handlers.volumeChange ], [ this.elements.progressBar, 'click', handlers.seekMusic ], [ this.elements.currentSongName, 'contextmenu', handlers.songNameRightClick ], [ this.elements.toggleControlBarBtn, 'click', handlers.toggleControlBar ], [ this.elements.modifyLibraryBtn, 'click', handlers.openLibraryModal ], [ this.elements.closeLibraryModalBtn, 'click', handlers.closeLibraryModal ], [ this.elements.importLibraryBtn, 'click', handlers.importLibrary ], [ this.elements.exportLibraryBtn, 'click', handlers.exportLibrary ], [ this.elements.libraryModificationTabAddSong, 'click', handlers.libraryModificationTabAddSongClick ], [ this.elements.libraryModificationTabImportExport, 'click', handlers.libraryModificationTabImportExportClick ], [ this.elements.loopPlaylistBtn, 'click', handlers.togglePlaylistLoop ], [ this.elements.discordButton, 'click', handlers.discordClick ], [ this.elements.librarySortToggle, 'change', handlers.librarySortToggle ], [ this.elements.libraryReverseToggle, 'change', handlers.libraryReverseToggle ], [ this.elements.closeImportModalBtn, 'click', handlers.closeImportModal ], [ this.elements.importSongsBtn, 'click', handlers.importSongs ], [ this.elements.playlistSearch, 'input', handlers.filterPlaylists ], [ this.elements.playlistSearch, 'keypress', handlers.playlistSearchEnter ], [ this.elements.newPlaylistBtn, 'click', handlers.newPlaylist ], [ this.elements.artistPlaylistBtn, 'click', handlers.artistPlaylist ], [ this.elements.youtubePlaylistBtn, 'click', handlers.youtubePlaylist ], [ this.elements.songUrlPlaylistHint, 'click', handlers.songUrlPlaylistHint ], [ this.elements.settingsButton, 'click', handlers.openSettings ], [ this.elements.settingsCloseBtn, 'click', handlers.closeSettings ], [ this.elements.settingsModal, 'click', handlers.settingsModalClick ], [ this.elements.themeMode, 'change', handlers.themeModeChange ], [ this.elements.saveCustomTheme, 'click', handlers.saveCustomTheme ], [ this.elements.saveDiscoverMoreSettings, 'click', handlers.saveDiscoverMoreSettings ], [ this.elements.visualizerToggle, 'change', handlers.visualizerToggle ], [ this.elements.visualizerStyleGrid, 'click', this.handleVisualizerStyleClick.bind(this) ], [ this.elements.visualizerGain, 'input', this.handleVisualizerGainInput.bind(this) ], [ this.elements.findSongsBtn, 'click', handlers.findSongsOpen ], [ this.elements.closeFindSongs, 'click', handlers.findSongsClose ], [ this.elements.statsButton, 'click', this.openStatsModal.bind(this) ], [ this.elements.disguiseButton, 'click', this.openDisguiseModal.bind(this) ], [ this.elements.lsPanel, 'click', this._handleStatsShowAllClick.bind(this) ], [ this.elements.lsPanel, 'input', this._handleStatsSearchInput.bind(this) ], [ this.elements.lsPanel, 'keydown', this._handleStatsRowKeydown.bind(this) ], [ document.getElementById('lsCloseBtn'), 'click', this.closeStatsModal.bind(this) ], [ this.elements.lsRangeTabs, 'click', this._handleStatsRangeToggle.bind(this) ], [ this.elements.listeningStatsToggle, 'change', this.handleListeningStatsToggle.bind(this) ], [ this.elements.libTopicBtn, 'click', handlers.toggleTopicKeyword ] ];
+    const simpleBindings = [ [ this.elements.addSongBtn, 'click', handlers.addSong ], [ this.elements.addSongToPlaylistBtn, 'click', handlers.addSongToPlaylist ], [ this.elements.playPauseBtn, 'click', handlers.togglePlayPause ], [ this.elements.prevBtn, 'click', handlers.playPrevious ], [ this.elements.nextBtn, 'click', handlers.playNext ], [ this.elements.loopBtn, 'click', handlers.toggleLoop ], [ this.elements.showPlaylistBtn, 'click', handlers.toggleSidebar ], [ this.elements.closeSidebarBtn, 'click', handlers.toggleSidebar ], [ this.elements.themeToggle, 'click', handlers.toggleTheme ], [ this.elements.autoplayBtn, 'click', handlers.toggleAutoplay ], [ this.elements.speedBtn, 'click', handlers.toggleSpeedOptions ], [ this.elements.volumeSlider, 'input', handlers.volumeChange ], [ this.elements.progressBar, 'click', handlers.seekMusic ], [ this.elements.currentSongName, 'contextmenu', handlers.songNameRightClick ], [ this.elements.toggleControlBarBtn, 'click', handlers.toggleControlBar ], [ this.elements.modifyLibraryBtn, 'click', handlers.openLibraryModal ], [ this.elements.closeLibraryModalBtn, 'click', handlers.closeLibraryModal ], [ this.elements.importLibraryBtn, 'click', handlers.importLibrary ], [ this.elements.exportLibraryBtn, 'click', handlers.exportLibrary ], [ this.elements.libraryModificationTabAddSong, 'click', handlers.libraryModificationTabAddSongClick ], [ this.elements.libraryModificationTabImportExport, 'click', handlers.libraryModificationTabImportExportClick ], [ this.elements.loopPlaylistBtn, 'click', handlers.togglePlaylistLoop ], [ this.elements.discordButton, 'click', handlers.discordClick ], [ this.elements.librarySortToggle, 'change', handlers.librarySortToggle ], [ this.elements.libraryReverseToggle, 'change', handlers.libraryReverseToggle ], [ this.elements.closeImportModalBtn, 'click', handlers.closeImportModal ], [ this.elements.importSongsBtn, 'click', handlers.importSongs ], [ this.elements.playlistSearch, 'input', handlers.filterPlaylists ], [ this.elements.playlistSearch, 'keypress', handlers.playlistSearchEnter ], [ this.elements.newPlaylistBtn, 'click', handlers.newPlaylist ], [ this.elements.artistPlaylistBtn, 'click', handlers.artistPlaylist ], [ this.elements.youtubePlaylistBtn, 'click', handlers.youtubePlaylist ], [ this.elements.songUrlPlaylistHint, 'click', handlers.songUrlPlaylistHint ], [ this.elements.settingsButton, 'click', handlers.openSettings ], [ this.elements.settingsCloseBtn, 'click', handlers.closeSettings ], [ this.elements.settingsModal, 'click', handlers.settingsModalClick ], [ this.elements.themeMode, 'change', handlers.themeModeChange ], [ this.elements.saveDiscoverMoreSettings, 'click', handlers.saveDiscoverMoreSettings ], [ this.elements.visualizerToggle, 'change', handlers.visualizerToggle ], [ this.elements.visualizerStyleGrid, 'click', this.handleVisualizerStyleClick.bind(this) ], [ this.elements.visualizerGain, 'input', this.handleVisualizerGainInput.bind(this) ], [ this.elements.findSongsBtn, 'click', handlers.findSongsOpen ], [ this.elements.closeFindSongs, 'click', handlers.findSongsClose ], [ this.elements.statsButton, 'click', this.openStatsModal.bind(this) ], [ this.elements.disguiseButton, 'click', this.openDisguiseModal.bind(this) ], [ this.elements.lsPanel, 'click', this._handleStatsShowAllClick.bind(this) ], [ this.elements.lsPanel, 'input', this._handleStatsSearchInput.bind(this) ], [ this.elements.lsPanel, 'keydown', this._handleStatsRowKeydown.bind(this) ], [ document.getElementById('lsCloseBtn'), 'click', this.closeStatsModal.bind(this) ], [ this.elements.lsRangeTabs, 'click', this._handleStatsRangeToggle.bind(this) ], [ this.elements.listeningStatsToggle, 'change', this.handleListeningStatsToggle.bind(this) ], [ this.elements.libTopicBtn, 'click', handlers.toggleTopicKeyword ] ];
     simpleBindings.forEach(([element, event, handler]) => {
       if (element) {
         element.addEventListener(event, handler);
@@ -3511,27 +3509,14 @@ class AdvancedMusicPlayer {
   _openLibraryPanel() {
     let panel = document.querySelector('.library-panel');
     if (!panel) {
-      panel = UI.el('section', 'library-panel');
-      panel.setAttribute('role', 'dialog');
-      panel.setAttribute('aria-label', 'Customize your Library');
+      panel = this._openFloatPanel('library-panel', 'Customize your Library', () => this.finishLibraryEditing());
       this._bindLibraryPanel(panel);
-      document.body.appendChild(panel);
-      this.addDismissLayer(panel, () => this.finishLibraryEditing());
       this._renderLibraryPanel(panel);
-      this._placeLibraryPanel(panel);
-      const onResize = () => {
-        if (!panel.isConnected) {
-          window.removeEventListener('resize', onResize);
-          return;
-        }
-        const box = panel.getBoundingClientRect();
-        this._placeLibraryPanel(panel, this._libraryPanelSpot?.left ?? box.left, this._libraryPanelSpot?.top ?? box.top);
-      };
-      window.addEventListener('resize', onResize);
+      this._placeFloatPanel(panel);
     } else {
       this._renderLibraryPanel(panel);
     }
-    panel.querySelector('.library-panel__foot [data-edit="done"]')?.focus({
+    panel.querySelector('.float-panel__foot [data-edit="done"]')?.focus({
       preventScroll: true
     });
   }
@@ -3539,7 +3524,30 @@ class AdvancedMusicPlayer {
     document.querySelector('.library-panel')?.remove();
     this._spotlightLibrarySection(null);
   }
-  _placeLibraryPanel(panel, left = null, top = null) {
+  _openFloatPanel(className, label, onClose) {
+    const panel = UI.el('section', `float-panel ${className}`);
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', label);
+    document.body.appendChild(panel);
+    this.addDismissLayer(panel, onClose);
+    const onResize = () => {
+      if (!panel.isConnected) {
+        window.removeEventListener('resize', onResize);
+        return;
+      }
+      const box = panel.getBoundingClientRect();
+      this._placeFloatPanel(panel, this._floatPanelSpot?.left ?? box.left, this._floatPanelSpot?.top ?? box.top);
+    };
+    window.addEventListener('resize', onResize);
+    return panel;
+  }
+  _buildFloatPanelHead(panel, title, hint, closeAttr) {
+    const head = UI.el('div', 'float-panel__head', `<i class="fas fa-grip-lines float-panel__grip" aria-hidden="true"></i><div class="float-panel__title"><strong>${this.escapeHtml(title)}</strong><small>${this.escapeHtml(hint)}</small></div><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm float-panel__icon" ${closeAttr} title="Done (Esc)" aria-label="Done"><i class="fas fa-times"></i></button>`);
+    head.title = 'Drag to move';
+    head.addEventListener('pointerdown', e => this._dragFloatPanel(e, panel));
+    return head;
+  }
+  _placeFloatPanel(panel, left = null, top = null) {
     if (window.matchMedia('(max-width: 700px)').matches) {
       panel.style.left = '';
       panel.style.top = '';
@@ -3547,7 +3555,7 @@ class AdvancedMusicPlayer {
       return;
     }
     if (left === null) {
-      const saved = this._libraryPanelSpot;
+      const saved = this._floatPanelSpot;
       const explorer = document.getElementById('additionalDetails');
       const spot = explorer?.offsetParent ? explorer.getBoundingClientRect() : null;
       left = saved ? saved.left : spot ? spot.right - panel.offsetWidth : window.innerWidth - panel.offsetWidth - 16;
@@ -3565,7 +3573,7 @@ class AdvancedMusicPlayer {
       top: y
     };
   }
-  _dragLibraryPanel(e, panel) {
+  _dragFloatPanel(e, panel) {
     if (e.button !== 0 || e.target.closest('button, input, select') || window.matchMedia('(max-width: 700px)').matches) {
       return;
     }
@@ -3577,7 +3585,7 @@ class AdvancedMusicPlayer {
     handle.setPointerCapture(e.pointerId);
     panel.classList.add('is-dragging');
     const move = event => {
-      this._libraryPanelSpot = this._placeLibraryPanel(panel, event.clientX - dx, event.clientY - dy);
+      this._floatPanelSpot = this._placeFloatPanel(panel, event.clientX - dx, event.clientY - dy);
     };
     const end = () => {
       panel.classList.remove('is-dragging');
@@ -3594,13 +3602,11 @@ class AdvancedMusicPlayer {
       return;
     }
     const layout = this.libraryLayout;
-    const scroll = panel.querySelector('.library-panel__body')?.scrollTop || 0;
+    const scroll = panel.querySelector('.float-panel__body')?.scrollTop || 0;
     const shelf = panel.querySelector('.library-presets')?.scrollLeft || 0;
-    const head = UI.el('div', 'library-panel__head', `<i class="fas fa-grip-lines library-panel__grip" aria-hidden="true"></i><div class="library-panel__title"><strong>Customize your Library</strong><small>The page behind updates as you go.</small></div><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm library-panel__icon" data-edit="done" title="Done (Esc)" aria-label="Done"><i class="fas fa-times"></i></button>`);
-    head.title = 'Drag to move';
-    head.addEventListener('pointerdown', e => this._dragLibraryPanel(e, panel));
+    const head = this._buildFloatPanelHead(panel, 'Customize your Library', 'The page behind updates as you go.', 'data-edit="done"');
     const label = text => {
-      const node = UI.el('h3', 'library-panel__label');
+      const node = UI.el('h3', 'float-panel__label');
       node.textContent = text;
       return node;
     };
@@ -3611,9 +3617,9 @@ class AdvancedMusicPlayer {
     const fields = Object.entries(AdvancedMusicPlayer.LIBRARY_LOOK).map(([ key, spec ]) => `<div class="library-panel__field"><span>${spec.label}</span>${this._libraryTabsHtml(key, spec.options, layout[key], spec.label)}</div>`).join('');
     const sections = UI.el('div', 'library-panel__sections');
     layout.sections.forEach((section, index) => sections.appendChild(this._buildLibraryPanelSection(section, index)));
-    const body = UI.el('div', 'library-panel__body');
+    const body = UI.el('div', 'float-panel__body');
     body.append(label('Start from'), this._buildHorizontalScroller(presets), label('Page style'), UI.el('div', 'library-panel__fields', fields), label('Sections'), sections);
-    const foot = UI.el('div', 'library-panel__foot');
+    const foot = UI.el('div', 'float-panel__foot');
     const action = (text, edit, icon, variant) => {
       const button = UI.button(text, {
         variant,
@@ -3634,7 +3640,7 @@ class AdvancedMusicPlayer {
     card.dataset.id = section.id;
     const name = this.escapeHtml(this._librarySectionTitle(section));
     const last = this.libraryLayout.sections.length - 1;
-    const icon = (edit, glyph, text, disabled) => `<button type="button" class="ui-btn ui-btn--ghost ui-btn--sm library-panel__icon" data-edit="${edit}" title="${text}" aria-label="${text}: ${name}"${disabled ? ' disabled' : ''}><i class="fas ${glyph}"></i></button>`;
+    const icon = (edit, glyph, text, disabled) => `<button type="button" class="ui-btn ui-btn--ghost ui-btn--sm float-panel__icon" data-edit="${edit}" title="${text}" aria-label="${text}: ${name}"${disabled ? ' disabled' : ''}><i class="fas ${glyph}"></i></button>`;
     card.innerHTML = `<div class="library-panel__row"><i class="fas ${spec.icon} library-panel__glyph" aria-hidden="true"></i><input type="text" class="ui-input library-panel__name" data-edit="name" maxlength="40" autocomplete="off" spellcheck="false" title="Type to rename" aria-label="Name for ${spec.name}">${icon('up', 'fa-arrow-up', 'Move up', index === 0)}${icon('down', 'fa-arrow-down', 'Move down', index === last)}${icon('toggle', section.show ? 'fa-eye' : 'fa-eye-slash', section.show ? 'Hide' : 'Show', false)}</div>`;
     const input = card.querySelector('input');
     input.value = section.title;
@@ -14276,6 +14282,17 @@ class AdvancedMusicPlayer {
         element.addEventListener(event, handler);
       }
     });
+    document.getElementById('themeEditBtn')?.addEventListener('click', () => this.openThemeEditor());
+    els.customThemeSection?.addEventListener('input', e => {
+      if (e.target.matches('.color-picker-grid input')) {
+        this.previewCustomTheme();
+      }
+    });
+    els.customThemeSection?.addEventListener('change', e => {
+      if (e.target.matches('.color-picker-grid input')) {
+        this.handleSaveCustomTheme(true);
+      }
+    });
   }
   initializeTheme() {
     if (!this.db) {
@@ -14310,11 +14327,61 @@ class AdvancedMusicPlayer {
       }, 100);
     };
   }
-  handleSaveCustomTheme() {
+  openThemeEditor() {
+    if (this.elements.settingsModal?.style.display === 'flex') {
+      this.handleCloseSettings();
+    }
+    let panel = document.querySelector('.theme-panel');
+    if (!panel) {
+      const editor = document.getElementById('themeEditor');
+      panel = this._openFloatPanel('theme-panel', 'Theme and background', () => this.closeThemeEditor());
+      const body = UI.el('div', 'float-panel__body');
+      body.appendChild(editor);
+      editor.hidden = false;
+      const foot = UI.el('div', 'float-panel__foot');
+      foot.appendChild(UI.button('Done', {
+        variant: 'primary',
+        size: 'sm',
+        icon: 'fa-check',
+        onClick: () => this.closeThemeEditor()
+      }));
+      const head = this._buildFloatPanelHead(panel, 'Theme & background', 'The app behind updates as you go.', 'data-theme-edit="done"');
+      head.querySelector('[data-theme-edit="done"]').addEventListener('click', () => this.closeThemeEditor());
+      panel.append(head, body, foot);
+      this._placeFloatPanel(panel);
+    }
+    this.loadThemeMode();
+    this.loadCustomThemeColors();
+    this.loadSavedThemesList();
+    this.renderAppearanceControls();
+    panel.querySelector('.float-panel__foot .ui-btn')?.focus({
+      preventScroll: true
+    });
+  }
+  closeThemeEditor() {
+    const panel = document.querySelector('.theme-panel');
+    const editor = document.getElementById('themeEditor');
+    if (editor && panel?.contains(editor)) {
+      editor.hidden = true;
+      document.getElementById('themeEditBtn')?.closest('.setting-group')?.after(editor);
+    }
+    panel?.remove();
+  }
+  previewCustomTheme() {
+    if (this._themePreviewFrame) {
+      return;
+    }
+    this._themePreviewFrame = requestAnimationFrame(() => {
+      this._themePreviewFrame = 0;
+      this.applyCustomColors(this._readCustomThemeColors(), false);
+      document.documentElement.setAttribute('data-theme', 'custom');
+    });
+  }
+  _readCustomThemeColors() {
     const shadowColor = this.elements.shadowColorPicker.value;
     const shadowOpacity = this.elements.shadowOpacity.value;
     const shadowRgba = this.hexToRgba(shadowColor, shadowOpacity);
-    const customColors = {
+    return {
       primary: this.elements.primaryColorPicker.value,
       background: this.elements.backgroundColorPicker.value,
       secondary: this.elements.secondaryColorPicker?.value || '#334155',
@@ -14329,17 +14396,27 @@ class AdvancedMusicPlayer {
       errorHover: this.elements.errorHoverColorPicker?.value || '#c82333',
       youtubeRed: this.elements.youtubeRedColorPicker?.value || '#FF0000'
     };
+  }
+  handleSaveCustomTheme(quiet = false) {
+    const customColors = this._readCustomThemeColors();
     this.applyCustomColors(customColors);
     document.documentElement.setAttribute('data-theme', 'custom');
+    this.updateThemeIcon('custom');
+    if (this.elements.themeMode) {
+      this.elements.themeMode.value = 'custom';
+      this.elements.customThemeSection.style.display = 'block';
+    }
     const savePromises = [ this.saveSetting('customPrimary', customColors.primary), this.saveSetting('customBackground', customColors.background), this.saveSetting('customSecondary', customColors.secondary), this.saveSetting('customTextPrimary', customColors.textPrimary), this.saveSetting('customTextSecondary', customColors.textSecondary), this.saveSetting('customHover', customColors.hover), this.saveSetting('customBorder', customColors.border), this.saveSetting('customAccent', customColors.accent), this.saveSetting('customButtonText', customColors.buttonText), this.saveSetting('customShadow', customColors.shadow), this.saveSetting('customError', customColors.error), this.saveSetting('customErrorHover', customColors.errorHover), this.saveSetting('customYoutubeRed', customColors.youtubeRed), this.saveSetting('themeMode', 'custom') ];
     Promise.all(savePromises).then(() => {
-      this.showNotification('Custom theme saved!', 'success');
+      if (!quiet) {
+        this.showNotification('Custom theme saved!', 'success');
+      }
     }).catch(error => {
       console.error('Error saving custom theme:', error);
       this.showNotification('Error saving theme', 'error');
     });
   }
-  applyCustomColors(colors) {
+  applyCustomColors(colors, favicon = true) {
     document.documentElement.style.setProperty('--custom-primary', colors.primary);
     document.documentElement.style.setProperty('--custom-background', colors.background);
     document.documentElement.style.setProperty('--custom-secondary', colors.secondary);
@@ -14353,6 +14430,9 @@ class AdvancedMusicPlayer {
     document.documentElement.style.setProperty('--custom-error', colors.error);
     document.documentElement.style.setProperty('--custom-error-hover', colors.errorHover);
     document.documentElement.style.setProperty('--custom-youtube-red', colors.youtubeRed);
+    if (!favicon) {
+      return;
+    }
     setTimeout(() => {
       this.updateFaviconThemeFromDB();
     }, 150);
@@ -14723,6 +14803,7 @@ class AdvancedMusicPlayer {
       customBorder: defaultColors.border,
       customAccent: defaultColors.accent
     });
+    this.handleSaveCustomTheme(true);
   }
   saveNamedTheme() {
     const nameInput = document.getElementById('savedThemeName');
@@ -24125,9 +24206,6 @@ class AdvancedMusicPlayer {
       if (this.temporarilySkippedSongs) {
         this.temporarilySkippedSongs.clear();
       }
-      if (this.elements?.saveCustomTheme) {
-        this.elements.saveCustomTheme.onclick = null;
-      }
     } catch (error) {
       console.warn('Error cleaning up misc state:', error.message);
     }
@@ -24398,7 +24476,7 @@ navigator.serviceWorker?.addEventListener('message', event => {
   }
 });
 
-const INLINE_ACTIONS = new Set([ 'handleSaveCustomTheme', 'resetCustomTheme', 'exportTheme', 'importTheme', 'saveNamedTheme', 'openBillboardHot100Modal', 'closeBillboardHot100Modal', 'applySavedTheme', 'deleteSavedTheme', 'samplePlayTemporarySong', 'addBillboardSongToLibrary' ]);
+const INLINE_ACTIONS = new Set([ 'resetCustomTheme', 'exportTheme', 'importTheme', 'saveNamedTheme', 'openBillboardHot100Modal', 'closeBillboardHot100Modal', 'applySavedTheme', 'deleteSavedTheme', 'samplePlayTemporarySong', 'addBillboardSongToLibrary' ]);
 
 document.addEventListener('click', event => {
   const target = event.target.closest?.('[data-call]');

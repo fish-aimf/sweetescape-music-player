@@ -741,8 +741,7 @@ Another Playlist{
             </div>
             <div class="settings-modal-body ui-modal__body">
                <nav class="settings-home" aria-label="Settings sections">
-                  <button type="button" class="settings-tile" data-tab="theme"><i class="fas fa-palette"></i><span class="settings-tile__name">Theme</span><span class="settings-tile__hint">Light, dark or your own colours</span></button>
-                  <button type="button" class="settings-tile" data-tab="surface"><i class="fas fa-image"></i><span class="settings-tile__name">Background &amp; glass</span><span class="settings-tile__hint">Glass panels, album art and your own image</span></button>
+                  <button type="button" class="settings-tile" data-tab="theme"><i class="fas fa-palette"></i><span class="settings-tile__name">Theme &amp; background</span><span class="settings-tile__hint">Colours, glass panels and your own image, edited live</span></button>
                   <button type="button" class="settings-tile" data-tab="visualizer"><i class="fas fa-wave-square"></i><span class="settings-tile__name">Visualizer</span><span class="settings-tile__hint">On or off, design, size and colour</span></button>
                   <button type="button" class="settings-tile" data-tab="layout"><i class="fas fa-table-columns"></i><span class="settings-tile__name">Toolbar</span><span class="settings-tile__hint">Which buttons show, and their order</span></button>
                   <button type="button" class="settings-tile" data-tab="library"><i class="fas fa-list"></i><span class="settings-tile__name">Library</span><span class="settings-tile__hint">Layout, sections and song order</span></button>
@@ -762,188 +761,192 @@ Another Playlist{
                <div class="settings-tab-content">
                   <div class="tab-panel" id="themePanel">
                      <div class="setting-group">
-                        <label>Theme Mode:</label>
-                        <select id="themeMode">
-                           <option value="light">Light</option>
-                           <option value="dark">Dark</option>
-                           <option value="custom">Custom</option>
-                        </select>
+                        <label>Edit Live:</label>
+                        <p class="setting-description">Opens a panel you can drag anywhere, with the app in full view behind it, so you see each colour, the glass and the background change as you go. Changes save as you make them.</p>
+                        <button type="button" id="themeEditBtn" class="ui-btn ui-btn--primary"><i class="fas fa-pen"></i> Edit theme &amp; background</button>
+                     </div>
+                     <div class="theme-editor" id="themeEditor" hidden>
+                        <div class="setting-group">
+                           <label>Theme Mode:</label>
+                           <select id="themeMode">
+                              <option value="light">Light</option>
+                              <option value="dark">Dark</option>
+                              <option value="custom">Custom</option>
+                           </select>
+                        </div>
+                        <div class="custom-theme-section" id="customThemeSection">
+                           <h3>Customize Colors</h3>
+                           <div class="color-picker-grid">
+                              <div class="color-picker-group">
+                                 <label for="primaryColorPicker">Primary Color:</label>
+                                 <input type="color" id="primaryColorPicker" value="#3b82f6">
+                              </div>
+                              <div class="color-picker-group">
+                                 <label for="backgroundColorPicker">Background Color:</label>
+                                 <input type="color" id="backgroundColorPicker" value="#1e293b">
+                              </div>
+                              <div class="color-picker-group">
+                                 <label for="secondaryColorPicker">Secondary Background:</label>
+                                 <input type="color" id="secondaryColorPicker" value="#334155">
+                              </div>
+                              <div class="color-picker-group">
+                                 <label for="textPrimaryColorPicker">Primary Text:</label>
+                                 <input type="color" id="textPrimaryColorPicker" value="#e2e8f0">
+                              </div>
+                              <div class="color-picker-group">
+                                 <label for="textSecondaryColorPicker">Secondary Text:</label>
+                                 <input type="color" id="textSecondaryColorPicker" value="#94a3b8">
+                              </div>
+                              <div class="color-picker-group">
+                                 <label for="hoverColorPicker">Hover Color:</label>
+                                 <input type="color" id="hoverColorPicker" value="#2563eb">
+                              </div>
+                              <div class="color-picker-group">
+                                 <label for="borderColorPicker">Border Color:</label>
+                                 <input type="color" id="borderColorPicker" value="#475569">
+                              </div>
+                              <div class="color-picker-group">
+                                 <label for="accentColorPicker">Accent Color (favicon):</label>
+                                 <input type="color" id="accentColorPicker" value="#3b82f6">
+                              </div>
+                              <div class="color-picker-group">
+                                 <label for="buttonTextColorPicker">Button Text Color:</label>
+                                 <input type="color" id="buttonTextColorPicker" value="#ffffff">
+                              </div>
+                              <div class="color-picker-group">
+                                 <label for="shadowColorPicker">Shadow Color:</label>
+                                 <div class="shadow-controls">
+                                    <input type="color" id="shadowColorPicker" value="#000000">
+                                    <input type="range" id="shadowOpacity" min="0" max="1" step="0.1" value="0.1">
+                                    <span>Opacity</span>
+                                 </div>
+                              </div>
+                              <div class="color-picker-group">
+                                 <label for="errorColorPicker">Error Color:</label>
+                                 <input type="color" id="errorColorPicker" value="#dc3545">
+                              </div>
+                              <div class="color-picker-group">
+                                 <label for="youtubeRedColorPicker">YouTube Red:</label>
+                                 <input type="color" id="youtubeRedColorPicker" value="#FF0000">
+                              </div>
+                           </div>
+                           <div class="theme-buttons">
+                              <button data-call="resetCustomTheme">Reset to Defaults</button>
+                           </div>
+                           <div class="saved-themes-section">
+                             <h4>Saved Themes</h4>
+                             <div class="save-theme-row">
+                               <input type="text" id="savedThemeName" placeholder="Name this theme…" maxlength="40" />
+                               <button data-call="saveNamedTheme">Save Current</button>
+                             </div>
+                             <div class="saved-themes-list" id="savedThemesList"></div>
+                           </div>
+                        </div>
+                        <div class="setting-group">
+                           <label for="surfaceStyle">Surface Style:</label>
+                           <select id="surfaceStyle">
+                              <option value="solid">Solid</option>
+                              <option value="glass">Glass</option>
+                           </select>
+                           <p class="setting-description">Translucent panels over a blurred backdrop, or the classic opaque look.</p>
+                        </div>
+                        <div class="setting-group appearance-section" id="glassControls">
+                           <label>Glass Material:</label>
+                           <div class="appearance-presets" id="appearancePresets">
+                              <button type="button" class="appearance-preset" data-preset="frost"><span class="appearance-preset-swatch appearance-preset-swatch--frost"></span>Frost</button>
+                              <button type="button" class="appearance-preset" data-preset="smoke"><span class="appearance-preset-swatch appearance-preset-swatch--smoke"></span>Smoke</button>
+                              <button type="button" class="appearance-preset" data-preset="vivid"><span class="appearance-preset-swatch appearance-preset-swatch--vivid"></span>Vivid</button>
+                              <button type="button" class="appearance-preset" data-preset="subtle"><span class="appearance-preset-swatch appearance-preset-swatch--subtle"></span>Subtle</button>
+                           </div>
+                           <div class="appearance-row">
+                              <label for="glassTint">Transparency</label>
+                              <input type="range" id="glassTint" min="8" max="92" step="1" value="66">
+                              <span class="appearance-value" id="glassTintValue">66%</span>
+                           </div>
+                           <div class="appearance-row">
+                              <label for="glassBlur">Blur</label>
+                              <input type="range" id="glassBlur" min="0" max="40" step="1" value="18">
+                              <span class="appearance-value" id="glassBlurValue">18px</span>
+                           </div>
+                           <div class="appearance-row">
+                              <label for="glassSat">Vibrancy</label>
+                              <input type="range" id="glassSat" min="100" max="220" step="5" value="160">
+                              <span class="appearance-value" id="glassSatValue">160%</span>
+                           </div>
+                           <p class="setting-description">Less opacity and more blur look frostier. Vibrancy brings out the colour behind.</p>
+                        </div>
+                        <div class="setting-group" id="albumArtControls">
+                           <label for="backgroundAlbumArt">Album Art Background:</label>
+                           <div class="toggle-switch">
+                              <input type="checkbox" id="backgroundAlbumArt" class="toggle-input">
+                              <label for="backgroundAlbumArt" class="toggle-label">
+                              <span class="toggle-slider"></span>
+                              </label>
+                           </div>
+                           <div class="appearance-section album-art-tuning" id="albumArtTuning">
+                              <div class="appearance-row">
+                                 <label for="albumArtBlur">Art blur</label>
+                                 <input type="range" id="albumArtBlur" min="0" max="120" step="1" value="56">
+                                 <span class="appearance-value" id="albumArtBlurValue">56px</span>
+                              </div>
+                              <div class="appearance-row">
+                                 <label for="albumArtSat">Art vibrancy</label>
+                                 <input type="range" id="albumArtSat" min="50" max="250" step="5" value="150">
+                                 <span class="appearance-value" id="albumArtSatValue">150%</span>
+                              </div>
+                           </div>
+                           <p class="setting-description">Uses a blurred copy of the current cover as the background. Your own background returns when nothing is playing.</p>
+                        </div>
+                        <div class="setting-group appearance-section">
+                           <label>Background:</label>
+                           <div class="background-picker">
+                              <div class="background-preview" id="backgroundPreview">
+                                 <span class="background-preview-empty"><i class="fas fa-image"></i> Theme default</span>
+                              </div>
+                              <div class="background-actions">
+                                 <button type="button" class="ui-btn ui-btn--primary ui-btn--sm" id="backgroundChooseBtn"><i class="fas fa-upload"></i> Choose image</button>
+                                 <button type="button" class="ui-btn ui-btn--danger ui-btn--sm" id="backgroundRemoveBtn"><i class="fas fa-trash"></i> Clear</button>
+                                 <input type="file" id="backgroundFileInput" accept="image/*" hidden>
+                              </div>
+                           </div>
+                           <div class="background-gradients" id="backgroundGradients"></div>
+                           <div class="appearance-row">
+                              <label for="backgroundFit">Fit</label>
+                              <select id="backgroundFit">
+                                 <option value="cover">Fill screen</option>
+                                 <option value="contain">Fit inside</option>
+                                 <option value="tile">Tile</option>
+                              </select>
+                              <span class="appearance-value"></span>
+                           </div>
+                           <div class="appearance-row">
+                              <label for="backgroundDim">Dim</label>
+                              <input type="range" id="backgroundDim" min="0" max="90" step="1" value="40">
+                              <span class="appearance-value" id="backgroundDimValue">40%</span>
+                           </div>
+                           <div class="appearance-row">
+                              <label for="backgroundBlur">Background blur</label>
+                              <input type="range" id="backgroundBlur" min="0" max="40" step="1" value="0">
+                              <span class="appearance-value" id="backgroundBlurValue">0px</span>
+                           </div>
+                           <p class="setting-description">Raise Dim if text is hard to read. Images stay on this device.</p>
+                        </div>
                      </div>
                      <div class="setting-group">
                         <label>Share Theme:</label>
                         <p class="setting-description">Get a link that lets anyone preview your colours, background and glass style, then keep them.</p>
                         <button type="button" id="shareThemeBtn" class="ui-btn"><i class="fas fa-palette"></i> Share theme</button>
                      </div>
-                     <div class="custom-theme-section" id="customThemeSection">
-                        <h3>Customize Colors</h3>
-                        <div class="color-picker-grid">
-                           <div class="color-picker-group">
-                              <label for="primaryColorPicker">Primary Color:</label>
-                              <input type="color" id="primaryColorPicker" value="#3b82f6">
-                           </div>
-                           <div class="color-picker-group">
-                              <label for="backgroundColorPicker">Background Color:</label>
-                              <input type="color" id="backgroundColorPicker" value="#1e293b">
-                           </div>
-                           <div class="color-picker-group">
-                              <label for="secondaryColorPicker">Secondary Background:</label>
-                              <input type="color" id="secondaryColorPicker" value="#334155">
-                           </div>
-                           <div class="color-picker-group">
-                              <label for="textPrimaryColorPicker">Primary Text:</label>
-                              <input type="color" id="textPrimaryColorPicker" value="#e2e8f0">
-                           </div>
-                           <div class="color-picker-group">
-                              <label for="textSecondaryColorPicker">Secondary Text:</label>
-                              <input type="color" id="textSecondaryColorPicker" value="#94a3b8">
-                           </div>
-                           <div class="color-picker-group">
-                              <label for="hoverColorPicker">Hover Color:</label>
-                              <input type="color" id="hoverColorPicker" value="#2563eb">
-                           </div>
-                           <div class="color-picker-group">
-                              <label for="borderColorPicker">Border Color:</label>
-                              <input type="color" id="borderColorPicker" value="#475569">
-                           </div>
-                           <div class="color-picker-group">
-                              <label for="accentColorPicker">Accent Color (favicon):</label>
-                              <input type="color" id="accentColorPicker" value="#3b82f6">
-                           </div>
-                           <div class="color-picker-group">
-                              <label for="buttonTextColorPicker">Button Text Color:</label>
-                              <input type="color" id="buttonTextColorPicker" value="#ffffff">
-                           </div>
-                           <div class="color-picker-group">
-                              <label for="shadowColorPicker">Shadow Color:</label>
-                              <div class="shadow-controls">
-                                 <input type="color" id="shadowColorPicker" value="#000000">
-                                 <input type="range" id="shadowOpacity" min="0" max="1" step="0.1" value="0.1">
-                                 <span>Opacity</span>
-                              </div>
-                           </div>
-                           <div class="color-picker-group">
-                              <label for="errorColorPicker">Error Color:</label>
-                              <input type="color" id="errorColorPicker" value="#dc3545">
-                           </div>
-                           <div class="color-picker-group">
-                              <label for="youtubeRedColorPicker">YouTube Red:</label>
-                              <input type="color" id="youtubeRedColorPicker" value="#FF0000">
-                           </div>
+                     <div class="theme-import-export">
+                        <h4>Import/Export Theme</h4>
+                        <div class="import-export-group">
+                           <button data-call="exportTheme">Export Theme to Clipboard</button>
+                           <button data-call="importTheme">Import Theme</button>
                         </div>
-                        <div class="theme-buttons">
-                           <button id="saveCustomTheme" data-call="handleSaveCustomTheme">Save Theme</button>
-                           <button data-call="resetCustomTheme">Reset to Defaults</button>
+                        <div class="theme-input-group">
+                           <label for="themeImportText">Paste Theme Code:</label>
+                           <textarea id="themeImportText" placeholder="Paste your theme code here..." rows="4"></textarea>
                         </div>
-                        <div class="theme-import-export">
-                           <h4>Import/Export Theme</h4>
-                           <div class="import-export-group">
-                              <button data-call="exportTheme">Export Theme to Clipboard</button>
-                              <button data-call="importTheme">Import Theme</button>
-                           </div>
-                           <div class="theme-input-group">
-                              <label for="themeImportText">Paste Theme Code:</label>
-                              <textarea id="themeImportText" placeholder="Paste your theme code here..." rows="4"></textarea>
-                           </div>
-                        </div>
-                        <div class="saved-themes-section">
-                          <h4>Saved Themes</h4>
-                          <div class="save-theme-row">
-                            <input type="text" id="savedThemeName" placeholder="Name this theme…" maxlength="40" />
-                            <button data-call="saveNamedTheme">Save Current</button>
-                          </div>
-                          <div class="saved-themes-list" id="savedThemesList"></div>
-                        </div>
-                     </div>
-                  </div>
-                  <div class="tab-panel" id="surfacePanel">
-                     <div class="setting-group">
-                        <label for="surfaceStyle">Surface Style:</label>
-                        <select id="surfaceStyle">
-                           <option value="solid">Solid</option>
-                           <option value="glass">Glass</option>
-                        </select>
-                        <p class="setting-description">Translucent panels over a blurred backdrop, or the classic opaque look.</p>
-                     </div>
-                     <div class="setting-group appearance-section" id="glassControls">
-                        <label>Glass Material:</label>
-                        <div class="appearance-presets" id="appearancePresets">
-                           <button type="button" class="appearance-preset" data-preset="frost"><span class="appearance-preset-swatch appearance-preset-swatch--frost"></span>Frost</button>
-                           <button type="button" class="appearance-preset" data-preset="smoke"><span class="appearance-preset-swatch appearance-preset-swatch--smoke"></span>Smoke</button>
-                           <button type="button" class="appearance-preset" data-preset="vivid"><span class="appearance-preset-swatch appearance-preset-swatch--vivid"></span>Vivid</button>
-                           <button type="button" class="appearance-preset" data-preset="subtle"><span class="appearance-preset-swatch appearance-preset-swatch--subtle"></span>Subtle</button>
-                        </div>
-                        <div class="appearance-row">
-                           <label for="glassTint">Transparency</label>
-                           <input type="range" id="glassTint" min="8" max="92" step="1" value="66">
-                           <span class="appearance-value" id="glassTintValue">66%</span>
-                        </div>
-                        <div class="appearance-row">
-                           <label for="glassBlur">Blur</label>
-                           <input type="range" id="glassBlur" min="0" max="40" step="1" value="18">
-                           <span class="appearance-value" id="glassBlurValue">18px</span>
-                        </div>
-                        <div class="appearance-row">
-                           <label for="glassSat">Vibrancy</label>
-                           <input type="range" id="glassSat" min="100" max="220" step="5" value="160">
-                           <span class="appearance-value" id="glassSatValue">160%</span>
-                        </div>
-                        <p class="setting-description">Less opacity and more blur look frostier. Vibrancy brings out the colour behind.</p>
-                     </div>
-                     <div class="setting-group" id="albumArtControls">
-                        <label for="backgroundAlbumArt">Album Art Background:</label>
-                        <div class="toggle-switch">
-                           <input type="checkbox" id="backgroundAlbumArt" class="toggle-input">
-                           <label for="backgroundAlbumArt" class="toggle-label">
-                           <span class="toggle-slider"></span>
-                           </label>
-                        </div>
-                        <div class="appearance-section album-art-tuning" id="albumArtTuning">
-                           <div class="appearance-row">
-                              <label for="albumArtBlur">Art blur</label>
-                              <input type="range" id="albumArtBlur" min="0" max="120" step="1" value="56">
-                              <span class="appearance-value" id="albumArtBlurValue">56px</span>
-                           </div>
-                           <div class="appearance-row">
-                              <label for="albumArtSat">Art vibrancy</label>
-                              <input type="range" id="albumArtSat" min="50" max="250" step="5" value="150">
-                              <span class="appearance-value" id="albumArtSatValue">150%</span>
-                           </div>
-                        </div>
-                        <p class="setting-description">Uses a blurred copy of the current cover as the background. Your own background returns when nothing is playing.</p>
-                     </div>
-                     <div class="setting-group appearance-section">
-                        <label>Background:</label>
-                        <div class="background-picker">
-                           <div class="background-preview" id="backgroundPreview">
-                              <span class="background-preview-empty"><i class="fas fa-image"></i> Theme default</span>
-                           </div>
-                           <div class="background-actions">
-                              <button type="button" class="ui-btn ui-btn--primary ui-btn--sm" id="backgroundChooseBtn"><i class="fas fa-upload"></i> Choose image</button>
-                              <button type="button" class="ui-btn ui-btn--danger ui-btn--sm" id="backgroundRemoveBtn"><i class="fas fa-trash"></i> Clear</button>
-                              <input type="file" id="backgroundFileInput" accept="image/*" hidden>
-                           </div>
-                        </div>
-                        <div class="background-gradients" id="backgroundGradients"></div>
-                        <div class="appearance-row">
-                           <label for="backgroundFit">Fit</label>
-                           <select id="backgroundFit">
-                              <option value="cover">Fill screen</option>
-                              <option value="contain">Fit inside</option>
-                              <option value="tile">Tile</option>
-                           </select>
-                           <span class="appearance-value"></span>
-                        </div>
-                        <div class="appearance-row">
-                           <label for="backgroundDim">Dim</label>
-                           <input type="range" id="backgroundDim" min="0" max="90" step="1" value="40">
-                           <span class="appearance-value" id="backgroundDimValue">40%</span>
-                        </div>
-                        <div class="appearance-row">
-                           <label for="backgroundBlur">Background blur</label>
-                           <input type="range" id="backgroundBlur" min="0" max="40" step="1" value="0">
-                           <span class="appearance-value" id="backgroundBlurValue">0px</span>
-                        </div>
-                        <p class="setting-description">Raise Dim if text is hard to read. Images stay on this device.</p>
                      </div>
                   </div>
                   <div class="tab-panel" id="visualizerPanel">

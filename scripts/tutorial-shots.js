@@ -512,13 +512,18 @@ const scenes = {
       await sleep(400);
     };
     await open('theme');
+    await page.click('#themeEditBtn');
+    await sleep(800);
     await page.selectOption('#themeMode', 'custom');
     await sleep(800);
-    await save(page, 'settings-colours', '#settingsModal .ui-modal', 0);
+    await save(page, 'theme-panel');
     await page.selectOption('#themeMode', 'dark');
     await sleep(600);
-    await back();
-    for (const tab of ['surface', 'visualizer', 'offline', 'recommendation', 'keybinds', 'data']) {
+    await page.click('.theme-panel .float-panel__foot .ui-btn');
+    await sleep(400);
+    await page.click('#settingsButton');
+    await sleep(1000);
+    for (const tab of ['visualizer', 'offline', 'recommendation', 'keybinds', 'data']) {
       await open(tab);
       await save(page, 'settings-' + tab, '#settingsModal .ui-modal', 0);
       await back();

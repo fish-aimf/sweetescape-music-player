@@ -396,7 +396,7 @@
       "id": "theme-button",
       "target": "#themeToggle",
       "title": "Theme",
-      "body": "Cycles light, dark and your custom theme. Settings, Theme has your own colours, and Settings, Background & glass has glass mode and backgrounds.",
+      "body": "Cycles light, dark and your custom theme. Settings, Theme & background opens a floating panel for your own colours, glass mode and backgrounds, with the app updating live behind it.",
       "keys": [["P", ""]]
     },
     {
@@ -447,7 +447,7 @@
       "id": "settings-button",
       "target": "#settingsButton",
       "title": "Settings",
-      "body": "Every setting, as a grid of tiles: theme, background and glass, visualizer, library, offline playback for linking a folder of audio files, Music Explorer, shortcuts, battery saver, metered connection for saving mobile data, privacy and stats, installing the app, sharing your settings with another device, and help."
+      "body": "Every setting, as a grid of tiles: theme and background, visualizer, library, offline playback for linking a folder of audio files, Music Explorer, shortcuts, battery saver, metered connection for saving mobile data, privacy and stats, installing the app, sharing your settings with another device, and help."
     },
     {
       "id": "share-settings",
