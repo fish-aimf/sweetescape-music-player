@@ -3828,7 +3828,7 @@ class AdvancedMusicPlayer {
     const sketch = UI.el('span', `library-sketch ${this._libraryLookClasses(layout)}`);
     sketch.setAttribute('aria-hidden', 'true');
     const cols = ({
-      s: 7,
+      s: 8,
       m: 5,
       l: 4
     }[layout.size] || 5) - (layout.shape === 'wide' ? 2 : 0);
