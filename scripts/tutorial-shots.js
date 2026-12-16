@@ -10,55 +10,57 @@ const BASE = process.env.BASE_URL || 'http://localhost:4173';
 const only = process.argv.slice(2);
 fs.mkdirSync(OUT, { recursive: true });
 
-const IMPORT = `Road Trip{
-Take On Me, https://www.youtube.com/watch?v=HzdD8kbDzZA, a-ha
-Dreams, https://www.youtube.com/watch?v=5oWyMakvQew, Fleetwood Mac
-Uptown Funk, https://www.youtube.com/watch?v=tYvFa2ARD24, Mark Ronson ft. Bruno Mars
-Happy, https://www.youtube.com/watch?v=dJqxQzxLbHM, Pharrell Williams
-Viva La Vida, https://www.youtube.com/watch?v=HGorCGszxZU, Coldplay
-Wake Me Up, https://www.youtube.com/watch?v=2NiyrtYegso, Avicii
-}
-Late Night{
-Starboy, https://www.youtube.com/watch?v=3_g2un5M350, The Weeknd
-Numb, https://www.youtube.com/watch?v=Q7cQU86CDB0, Linkin Park
-Hello, https://www.youtube.com/watch?v=yjo_aXygRDI, Adele
-See You Again, https://www.youtube.com/watch?v=Ss3IhUmpCt0, Wiz Khalifa ft. Charlie Puth
-}
-Classics{
-Bohemian Rhapsody, https://www.youtube.com/watch?v=BSTsnWoslP4, Queen
-Billie Jean, https://www.youtube.com/watch?v=7CTJcHjkq0E, Michael Jackson
-Smells Like Teen Spirit, https://www.youtube.com/watch?v=7TDeBi34OtE, Nirvana
-Never Gonna Give You Up, https://www.youtube.com/watch?v=lYBUbBu4W08, Rick Astley
-}
-Gym{
-Believer, https://www.youtube.com/watch?v=Kx7B-XvmFtE, Imagine Dragons
-Lose Yourself, https://www.youtube.com/watch?v=zlJ0Aj9y67c, Eminem
-Roar, https://www.youtube.com/watch?v=6nJuUdc2qNg, Katy Perry
-}`;
+const LOOK = JSON.parse(fs.readFileSync(path.join(__dirname, 'shots-look.json'), 'utf8'));
+const BACKGROUND = path.join(__dirname, 'shots-background.jpg');
 
-const EXTRA = `Despacito, https://www.youtube.com/watch?v=FXovf5dsRTw, Luis Fonsi ft. Daddy Yankee
-Shape of You, https://www.youtube.com/watch?v=xTvyyoF_LZY, Ed Sheeran
-Gangnam Style, https://www.youtube.com/watch?v=4AgDYTuZWOw, PSY
-Twinkle Twinkle Little Star, https://www.youtube.com/watch?v=B_QIsoUIz0c, Super Simple Songs
-Blinding Lights, https://www.youtube.com/watch?v=4NRXx6U8ABQ, The Weeknd
-Rolling in the Deep, https://www.youtube.com/watch?v=rYEDA3JcQqw, Adele
-Thunder, https://www.youtube.com/watch?v=fKopy74weus, Imagine Dragons
-We Will Rock You, https://www.youtube.com/watch?v=-tJYN-eG1zk, Queen`;
+const SONGS = [
+  ["Road Trip", "Take On Me", "a-ha", "HzdD8kbDzZA", "c6e1c81758b0abb444888c863f686deb"],
+  ["Road Trip", "Dreams", "Fleetwood Mac", "5oWyMakvQew", "9732751ce91d786dcf30069853697078"],
+  ["Road Trip", "Uptown Funk", "Mark Ronson", "tYvFa2ARD24", "3734366a73152d0367a83a4b09fd163f"],
+  ["Road Trip", "Mr. Brightside", "The Killers", "gGdGFtwCNBE", "38bb1c3329d465a3e6d4ebfe579df121"],
+  ["Road Trip", "Viva La Vida", "Coldplay", "HGorCGszxZU", "eede3cd0dc3a5a87c7a5b1085b022e2d"],
+  ["Road Trip", "Africa", "Toto", "FTQbiNvZqaY", "153332e88a14255a8c3d5959a5a21882"],
+  ["Late Night", "Starboy", "The Weeknd", "3_g2un5M350", "134778e4c4f19ea71c82408300925a9a"],
+  ["Late Night", "Numb", "Linkin Park", "Q7cQU86CDB0", "44df4f6fb2534768f4924365c103d0f7"],
+  ["Late Night", "Hello", "Adele", "yjo_aXygRDI", "eaeadce7932a97533fe495881d2fcd7a"],
+  ["Late Night", "Get Lucky", "Daft Punk", "5NV6Rdv1a3I", "311bba0fc112d15f72c8b5a65f0456c1"],
+  ["Classics", "Bohemian Rhapsody", "Queen", "BSTsnWoslP4", "0b56f4eee05fa1ea753c5654b2cdb70c"],
+  ["Classics", "Billie Jean", "Michael Jackson", "7CTJcHjkq0E", "92a024220a9532489c75c9d994835697"],
+  ["Classics", "Hotel California", "Eagles", "09839DpTctU", "7a6c7b49cfdaf4ee233f66c3070d2f40"],
+  ["Classics", "Come Together", "The Beatles", "45cYwDMibGo", "aa94ab293730bb7845d2aa8c672b2c29"],
+  ["Gym", "Believer", "Imagine Dragons", "Kx7B-XvmFtE", "247b228179aea3b083eef43522b78b45"],
+  ["Gym", "Eye of the Tiger", "Survivor", "btPJPFnesV4", "683e16c5063835a33513e8fa2b82b71d"],
+  ["Gym", "Levitating", "Dua Lipa", "TUVcZfQe-Kw", "f8364f090ba04f1b19b381ec0390f3e4"],
+  ["", "Amazing Grace", "Elvis Presley", "kNAD7Np2Ltk", "29d33928ee8e87549e4385491386c750"],
+  ["", "Rolling in the Deep", "Adele", "rYEDA3JcQqw", "dc1ce848d830ecc93521be5a78350364"],
+  ["", "Thunder", "Imagine Dragons", "fKopy74weus", "247b228179aea3b083eef43522b78b45"],
+  ["", "Bad Guy", "Billie Eilish", "DyDfgMOUjCI", "6630083f454d48eadb6a9b53f035d734"],
+  ["", "As It Was", "Harry Styles", "H5v3kku4y6Q", "7ca460e8c5b01391f1bdb316aff7419f"],
+  ["", "Don't Stop Me Now", "Queen", "HgzGwKwLmgM", "4b8ab9c1f112b63c07e3983b98e98006"],
+  ["", "Shape of You", "Ed Sheeran", "xTvyyoF_LZY", "000a9228cecfcc7c2093d9cd7bb66447"],
+  ["", "Money", "Pink Floyd", "-0kcet4aPpQ", "e635a8510c1a74bc089b3566ebbb9cb8"],
+  ["", "Blinding Lights", "The Weeknd", "4NRXx6U8ABQ", "fd00ebd6d30d7253f813dba3bb1c66a9"]
+];
+const COVERS = Object.fromEntries(SONGS.map(([ , , , id, cover ]) => [ id, `https://cdn-images.dzcdn.net/images/cover/${cover}/500x500-000000-80-0-0.jpg` ]));
+const line = ([ , name, artist, id ]) => `${name}, https://www.youtube.com/watch?v=${id}, ${artist}`;
+const IMPORT = [ 'Road Trip', 'Late Night', 'Classics', 'Gym' ].map(list => `${list}{\n${SONGS.filter(song => song[0] === list).map(line).join('\n')}\n}`).join('\n');
+const EXTRA = SONGS.filter(song => !song[0]).map(line).join('\n');
+const HYMN = 'Amazing Grace';
 
 const LYRICS = [
-  ['Twinkle, twinkle, little star', '0:09'],
-  ['How I wonder what you are', '0:13'],
-  ['Up above the world so high', '0:17'],
-  ['Like a diamond in the sky', '0:21'],
-  ['Twinkle, twinkle, little star', '0:25'],
-  ['How I wonder what you are', '0:29'],
-  ['When the blazing sun is gone', '0:34'],
-  ['When he nothing shines upon', '0:38'],
-  ['Then you show your little light', '0:42'],
-  ['Twinkle, twinkle, all the night', '0:46'],
-  ['Twinkle, twinkle, little star', '0:50'],
-  ['How I wonder what you are', '0:54']
-].map(([t, s]) => `${t} [${s}]`).join('\n');
+  [ 'Amazing grace, how sweet the sound', '0:08' ],
+  [ 'That saved a wretch like me', '0:23' ],
+  [ 'I once was lost, but now am found', '0:36' ],
+  [ 'Was blind, but now I see', '0:46' ],
+  [ 'When we\'ve been there ten thousand years', '0:58' ],
+  [ 'Bright shining as the sun', '1:09' ],
+  [ 'We\'ve no less days to sing God\'s praise', '1:19' ],
+  [ 'Than when we\'d first begun', '1:33' ],
+  [ 'Through many dangers, toils and snares', '1:44' ],
+  [ 'I have already come', '1:56' ],
+  [ '\'Tis grace has brought me safe thus far', '2:07' ],
+  [ 'And grace will lead me home', '2:19' ]
+].map(([ text, time ]) => `${text} [${time}]`).join('\n');
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -69,7 +71,7 @@ async function boot(ctx, width = 1280, height = 800, query = '') {
   await page.route('**/api/**', async route => {
     const url = new URL(route.request().url());
     if (url.hostname !== 'localhost') return route.continue();
-    if (url.pathname === '/api/count') return route.fulfill({ status: 200, contentType: 'application/json', body: '{"count":0}' });
+    if (url.pathname === '/api/count') return route.fulfill({ status: 200, contentType: 'application/json', body: '{"count":13876}' });
     try {
       const res = await route.fetch({ url: 'https://sweetescape.vercel.app' + url.pathname + url.search, headers: { ...route.request().headers(), origin: 'https://sweetescape.vercel.app', referer: 'https://sweetescape.vercel.app/' } });
       await route.fulfill({ response: res });
@@ -88,7 +90,17 @@ async function play(page, name, seconds = 0) {
     const s = musicPlayer.songLibrary.find(x => x.name === name);
     musicPlayer.playSong(s.id);
     await new Promise(r => setTimeout(r, 2500));
-    if (seconds) musicPlayer.ytPlayer.seekTo(seconds, true);
+    const playing = () => musicPlayer.ytPlayer?.getPlayerState?.() === 1 && musicPlayer.ytPlayer.getDuration() > 0;
+    const until = async (check, tries) => {
+      for (let i = 0; i < tries && !check(); i++) {
+        await new Promise(r => setTimeout(r, 250));
+      }
+    };
+    await until(playing, 60);
+    if (seconds) {
+      musicPlayer.ytPlayer.seekTo(seconds, true);
+      await until(() => playing() && musicPlayer.ytPlayer.getCurrentTime() >= seconds, 40);
+    }
   }, [name, seconds]);
   await sleep(1200);
 }
@@ -96,6 +108,11 @@ async function play(page, name, seconds = 0) {
 async function pause(page) {
   await page.evaluate(() => { if (musicPlayer.isPlaying) musicPlayer.togglePlayPause(); });
   await sleep(400);
+}
+
+async function frost(page) {
+  await page.evaluate(() => musicPlayer.updateAppearance({ glassBlur: 16, glassTint: 42, glassSat: 130 }));
+  await sleep(300);
 }
 
 async function visible(page, selector) {
@@ -130,62 +147,31 @@ async function save(page, name, selector, pad = 0) {
   console.log('saved', name);
 }
 
-const HILLS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
-<defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#0d47b5"/>
-<stop offset=".38" stop-color="#2f78d8"/>
-<stop offset=".7" stop-color="#7db3ee"/>
-<stop offset="1" stop-color="#cfe5fa"/>
-</linearGradient>
-<radialGradient id="hill" cx=".44" cy=".02" r="1.05">
-<stop offset="0" stop-color="#a6dd4f"/>
-<stop offset=".22" stop-color="#7cc23a"/>
-<stop offset=".55" stop-color="#43952a"/>
-<stop offset=".85" stop-color="#2a7a1f"/>
-<stop offset="1" stop-color="#1c5c15"/>
-</radialGradient>
-<linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#6fae62"/>
-<stop offset="1" stop-color="#3f8a3c"/>
-</linearGradient>
-<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
-<stop offset="1" stop-color="#ffffff" stop-opacity=".35"/>
-</linearGradient>
-<filter id="cloud" x="-40%" y="-60%" width="180%" height="220%">
-<feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="4" seed="11" result="noise"/>
-<feDisplacementMap in="SourceGraphic" in2="noise" scale="70" xChannelSelector="R" yChannelSelector="G" result="shape"/>
-<feGaussianBlur in="shape" stdDeviation="9"/>
-</filter>
-<filter id="grass" x="0" y="0" width="100%" height="100%">
-<feTurbulence type="fractalNoise" baseFrequency=".9 .035" numOctaves="2" seed="4" result="blades"/>
-<feColorMatrix in="blades" type="matrix" values="0 0 0 0 .05  0 0 0 0 .2  0 0 0 0 .02  0 0 0 .55 0"/>
-<feComposite in2="SourceGraphic" operator="in"/>
-</filter>
-</defs>
-<rect width="1920" height="1080" fill="url(#sky)"/>
-<g filter="url(#cloud)" fill="#ffffff">
-<g opacity=".95"><ellipse cx="420" cy="250" rx="190" ry="62"/><ellipse cx="520" cy="215" rx="120" ry="70"/><ellipse cx="330" cy="232" rx="95" ry="48"/></g>
-<g opacity=".9"><ellipse cx="1010" cy="150" rx="230" ry="58"/><ellipse cx="1120" cy="118" rx="125" ry="62"/><ellipse cx="930" cy="128" rx="105" ry="50"/></g>
-<g opacity=".85"><ellipse cx="1560" cy="300" rx="210" ry="56"/><ellipse cx="1650" cy="268" rx="110" ry="58"/></g>
-<g opacity=".8"><ellipse cx="1790" cy="120" rx="150" ry="40"/><ellipse cx="160" cy="470" rx="170" ry="38"/></g>
-<g opacity=".7"><ellipse cx="1240" cy="470" rx="260" ry="36"/><ellipse cx="720" cy="520" rx="180" ry="28"/></g>
-</g>
-<rect y="560" width="1920" height="160" fill="url(#haze)"/>
-<path d="M0 760 C 320 700 620 690 980 720 C 1320 748 1640 700 1920 690 V1080 H0 Z" fill="url(#far)"/>
-<path d="M0 860 C 260 700 560 600 900 590 C 1220 582 1560 660 1920 760 V1080 H0 Z" fill="url(#hill)"/>
-<path d="M0 860 C 260 700 560 600 900 590 C 1220 582 1560 660 1920 760 V1080 H0 Z" fill="#000" filter="url(#grass)"/>
-</svg>`;
-
-async function renderHills(ctx) {
-  const file = path.join(PROFILE, 'hills.jpg');
+async function writeLook(ctx) {
   const page = await ctx.newPage();
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.setContent(`<style>html,body{margin:0}</style>${HILLS_SVG}`);
-  await page.screenshot({ path: file, type: 'jpeg', quality: 90 });
+  await page.goto(BASE + '/llms.txt');
+  await page.evaluate(async ({ look, photo }) => {
+    const blob = await new Promise(resolve => {
+      const bytes = Uint8Array.from(atob(photo), char => char.charCodeAt(0));
+      resolve(new Blob([ bytes ], { type: 'image/jpeg' }));
+    });
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('MusicPlayerDB');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const tx = db.transaction([ 'settings' ], 'readwrite');
+    const store = tx.objectStore('settings');
+    [ 'batterySaver', 'dataSaver' ].forEach(name => store.delete(name));
+    Object.entries({ ...look.settings, libraryReverseOrder: false, listeningStatsEnabled: true, backgroundBlob: blob }).forEach(([ name, value ]) => store.put({ name, value }));
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+    Object.entries(look.local).forEach(([ key, value ]) => localStorage.setItem(key, value));
+  }, { look: LOOK, photo: fs.readFileSync(BACKGROUND).toString('base64') });
   await page.close();
-  return file;
 }
 
 async function seed(ctx) {
@@ -198,18 +184,30 @@ async function seed(ctx) {
   await sleep(4000);
   await page.evaluate(text => musicPlayer.importLibrary(text), EXTRA);
   await sleep(3000);
-  const out = await page.evaluate(async lyrics => {
+  const out = await page.evaluate(async ({ lyrics, covers, hymn }) => {
     const p = musicPlayer;
-    const favs = ['Starboy', 'Take On Me', 'Dreams', 'Bohemian Rhapsody', 'Uptown Funk', 'Numb', 'Hello'];
+    [ ...p.songLibrary, ...p.playlists.flatMap(playlist => playlist.songs) ].forEach(song => {
+      song.thumbnailUrl = covers[song.videoId];
+    });
+    const favs = ['Starboy', 'Take On Me', 'Dreams', 'Bohemian Rhapsody', 'Billie Jean', 'Get Lucky', 'Come Together', 'Viva La Vida'];
     for (const name of favs) {
       const s = p.songLibrary.find(x => x.name === name);
       if (s && !s.favorite) p.toggleFavorite(s.id);
     }
-    const tw = p.songLibrary.find(x => x.name.startsWith('Twinkle'));
+    const tw = p.songLibrary.find(x => x.name === hymn);
     tw.lyrics = lyrics;
     await p.saveSingleSong?.(tw);
-    p.saveSongLibrary?.();
-    const plays = { 'Starboy': 41, 'Take On Me': 33, 'Dreams': 28, 'Bohemian Rhapsody': 24, 'Uptown Funk': 19, 'Numb': 17, 'Believer': 12, 'Hello': 11, 'Viva La Vida': 9, 'Happy': 7, 'Roar': 5, 'Despacito': 4 };
+    await p.saveSongLibrary();
+    await p.savePlaylists();
+    for (const name of [ 'Levitating', 'Hotel California', 'Viva La Vida', 'Come Together', 'Africa', 'Get Lucky' ]) {
+      p.saveRecentlyPlayedSong(p.songLibrary.find(x => x.name === name));
+      await new Promise(r => setTimeout(r, 150));
+    }
+    for (const name of [ 'Classics', 'Late Night', 'Road Trip' ]) {
+      p.saveRecentlyPlayedPlaylist(p.playlists.find(x => x.name === name));
+      await new Promise(r => setTimeout(r, 150));
+    }
+    const plays = { 'Starboy': 41, 'Take On Me': 33, 'Dreams': 28, 'Bohemian Rhapsody': 24, 'Uptown Funk': 19, 'Numb': 17, 'Believer': 12, 'Hello': 11, 'Viva La Vida': 9, 'Africa': 7, 'Billie Jean': 5, 'Levitating': 4 };
     const tx = p.db.transaction(['listeningStats'], 'readwrite');
     const store = tx.objectStore('listeningStats');
     const now = Date.now();
@@ -235,7 +233,7 @@ async function seed(ctx) {
     p.saveSetting?.('listeningTime', p.listeningTime);
     p._setLibraryLayout(p.libraryLayout);
     return [p.songLibrary.length, p.songLibrary.filter(s => s.favorite).length, !!tw.lyrics];
-  }, LYRICS);
+  }, { lyrics: LYRICS, covers: COVERS, hymn: HYMN });
   console.log('seeded', out);
   await sleep(1500);
   await page.close();
@@ -244,7 +242,7 @@ async function seed(ctx) {
 const scenes = {
   async overview(ctx) {
     const page = await boot(ctx);
-    await play(page, 'Starboy', 64);
+    await play(page, 'Starboy', 42);
     await page.evaluate(() => musicPlayer.switchTab('library'));
     await sleep(800);
     await save(page, 'overview');
@@ -279,12 +277,14 @@ const scenes = {
     await save(page, 'search-covers', '.player-area', 8);
     await page.fill('#librarySearch', '');
     await sleep(600);
+    await frost(page);
     await page.hover('#libFilterBtn');
     await sleep(900);
     await save(page, 'library-filter', '.player-area', 8);
   },
   async ytsearch(ctx) {
     const page = await boot(ctx);
+    await frost(page);
     await page.fill('#librarySearch', 'mr blue sky electric light orchestra');
     await page.press('#librarySearch', 'Enter');
     await sleep(6000);
@@ -305,6 +305,7 @@ const scenes = {
   },
   async global(ctx) {
     const page = await boot(ctx);
+    await frost(page);
     await page.click('#findSongsBtn');
     await sleep(6000);
     await page.fill('#globalLibraryDebouncedSearchBar', 'queen');
@@ -361,6 +362,7 @@ const scenes = {
     await save(page, 'playlist-edit', '.ui-modal', 0);
     await page.keyboard.press('Escape');
     await page.evaluate(() => musicPlayer.switchTab('library'));
+    await frost(page);
     await page.fill('#librarySearch', 'o');
     await sleep(1200);
     const card = page.locator('#songLibrary .song-item').nth(2);
@@ -382,6 +384,7 @@ const scenes = {
       musicPlayer.showSidebar();
     });
     await sleep(900);
+    await frost(page);
     const items = page.locator('#sidebarPlaylistSongs .sidebar-song-item');
     if (await items.count() > 3) {
       const b = await items.nth(3).boundingBox();
@@ -395,20 +398,9 @@ const scenes = {
     await page.evaluate(() => musicPlayer.togglePlaylistSidebarMode());
     await sleep(1200);
     await save(page, 'sidebar-expanded');
-    await page.evaluate(() => {
-      musicPlayer.appearance.surfaceStyle = 'glass';
-      musicPlayer.applyAppearance();
-      musicPlayer.togglePlaylistSidebarSide();
-    });
+    await page.evaluate(() => musicPlayer.togglePlaylistSidebarSide());
     await sleep(1200);
     await save(page, 'sidebar-glass');
-    await page.evaluate(() => {
-      musicPlayer.togglePlaylistSidebarSide();
-      musicPlayer.appearance.surfaceStyle = 'solid';
-      musicPlayer.applyAppearance();
-      musicPlayer.togglePlaylistSidebarMode();
-    });
-    await sleep(400);
   },
   async queue(ctx) {
     const page = await boot(ctx);
@@ -442,6 +434,7 @@ const scenes = {
       musicPlayer.ytPlayer.seekTo(30, true);
     });
     await sleep(800);
+    await frost(page);
     await page.hover('#nextBtn');
     await sleep(1200);
     const vp = page.viewportSize();
@@ -450,14 +443,14 @@ const scenes = {
   },
   async nowplaying(ctx) {
     const page = await boot(ctx);
-    await play(page, 'Bohemian Rhapsody', 120);
+    await play(page, 'Bohemian Rhapsody', 45);
     await page.evaluate(() => musicPlayer.switchTab('nowplaying'));
     await sleep(1500);
     await save(page, 'now-playing');
   },
   async lyrics(ctx) {
     const page = await boot(ctx);
-    await play(page, 'Twinkle Twinkle Little Star', 17);
+    await play(page, HYMN, 47);
     await page.evaluate(() => musicPlayer.switchTab('lyrics'));
     await sleep(2200);
     await save(page, 'lyrics-tab', '.player-area', 8);
@@ -474,7 +467,7 @@ const scenes = {
   },
   async lyricsmaker(ctx) {
     const page = await boot(ctx);
-    await page.evaluate(() => musicPlayer.openLyricsMakerModal(musicPlayer.songLibrary.find(s => s.name.startsWith('Twinkle')).id));
+    await page.evaluate(name => musicPlayer.openLyricsMakerModal(musicPlayer.songLibrary.find(s => s.name === name).id), HYMN);
     await sleep(1500);
     await save(page, 'lyrics-maker', '#lyricsModal .ui-modal', 0);
     await page.fill('#lyricsInput', LYRICS.split('\n').map(line => line.replace(/\s*\[[^\]]*\]$/, '')).join('\n'));
@@ -494,7 +487,7 @@ const scenes = {
   },
   async songedit(ctx) {
     const page = await boot(ctx);
-    await page.evaluate(() => musicPlayer.openSongEditModal(musicPlayer.songLibrary.find(s => s.name.startsWith('Twinkle')).id));
+    await page.evaluate(name => musicPlayer.openSongEditModal(musicPlayer.songLibrary.find(s => s.name === name).id), HYMN);
     await sleep(1200);
     await save(page, 'song-edit', '.ui-overlay:last-of-type .ui-modal', 0);
   },
@@ -514,11 +507,10 @@ const scenes = {
     await open('theme');
     await page.click('#themeEditBtn');
     await sleep(800);
+    await frost(page);
     await page.selectOption('#themeMode', 'custom');
     await sleep(800);
     await save(page, 'theme-panel');
-    await page.selectOption('#themeMode', 'dark');
-    await sleep(600);
     await page.click('.theme-panel .float-panel__foot .ui-btn');
     await sleep(400);
     await page.click('#settingsButton');
@@ -528,21 +520,23 @@ const scenes = {
       await save(page, 'settings-' + tab, '#settingsModal .ui-modal', 0);
       await back();
     }
+    await open('battery');
+    await page.evaluate(() => {
+      musicPlayer.batterySaver = { on: true, level: 2, features: musicPlayer.getBatteryLevelFeatures(2) };
+      musicPlayer.renderBatterySaverControls();
+    });
+    await sleep(400);
+    await save(page, 'settings-battery', '#settingsModal .ui-modal', 0);
   },
   async glass(ctx) {
-    const hills = await renderHills(ctx);
     const page = await boot(ctx);
-    await play(page, 'Take On Me', 70);
-    await page.setInputFiles('#backgroundFileInput', hills);
-    await sleep(1500);
+    await play(page, 'Take On Me', 41);
     await page.evaluate(async tint => {
-      await musicPlayer.updateAppearance({ surfaceStyle: 'glass', glassTint: tint, glassBlur: 12, glassSat: 170, backgroundAlbumArt: false, backgroundDim: 6, backgroundBlur: 0, backgroundFit: 'cover' });
+      await musicPlayer.updateAppearance({ surfaceStyle: 'glass', glassTint: tint, glassBlur: 12, glassSat: 170, backgroundAlbumArt: false, backgroundDim: 30, backgroundBlur: 0, backgroundFit: 'cover' });
       musicPlayer.switchTab('library');
     }, Number(process.env.GLASS_TINT || 12));
     await sleep(3000);
     await save(page, 'glass-mode');
-    await page.evaluate(() => musicPlayer.updateAppearance({ surfaceStyle: 'solid', backgroundKind: 'none' }));
-    await sleep(500);
   },
   async modals(ctx) {
     const page = await boot(ctx);
@@ -556,13 +550,14 @@ const scenes = {
     await page.click('#closeTimerModal');
     await page.evaluate(() => musicPlayer.clearAppTimer());
     await sleep(400);
-    await page.click('#disguiseButton');
+    await page.evaluate(() => musicPlayer.openDisguiseModal());
     await sleep(900);
     await save(page, 'disguise', '.ui-overlay .ui-modal:visible', 0).catch(async () => save(page, 'disguise'));
     await page.keyboard.press('Escape');
     await page.evaluate(() => musicPlayer.disguiseDialog?.close?.());
     await sleep(500);
-    await page.evaluate(async () => { musicPlayer.listeningStatsEnabled = true; await musicPlayer.saveListeningStatsSetting(); }); await page.click('#statsButton');
+    await page.evaluate(async () => { musicPlayer.listeningStatsEnabled = true; await musicPlayer.saveListeningStatsSetting(); });
+    await page.click('#statsButton');
     await sleep(1500);
     await save(page, 'stats', '#statsModal .ui-modal', 0);
     const row = page.locator('#statsModal [role=button], #statsModal [tabindex]').nth(1);
@@ -598,7 +593,7 @@ const scenes = {
   },
   async video(ctx) {
     const page = await boot(ctx);
-    await play(page, 'Twinkle Twinkle Little Star', 33);
+    await play(page, HYMN, 60);
     await page.keyboard.press('KeyU');
     await sleep(2500);
     await save(page, 'video-mode');
@@ -624,15 +619,57 @@ const scenes = {
   },
   async visualizer(ctx) {
     const page = await boot(ctx);
-    await play(page, 'Uptown Funk', 60);
-    await page.evaluate(() => musicPlayer.updateAppearance({ surfaceStyle: 'glass', glassTint: 18, glassBlur: 8 }));
+    await play(page, 'Uptown Funk', 45);
+    await page.evaluate(() => musicPlayer.updateAppearance({ backgroundDim: 45 }));
     for (const style of ['radial', 'ribbon']) {
       await page.evaluate(s => { musicPlayer.setVisualizerStyle(s); musicPlayer.switchTab('nowplaying'); }, style);
       await sleep(2500);
       await save(page, 'visualizer-' + style);
     }
-    await page.evaluate(() => { musicPlayer.setVisualizerStyle('bars'); return musicPlayer.updateAppearance({ surfaceStyle: 'solid' }); });
+    await page.evaluate(() => musicPlayer.setVisualizerStyle('bars'));
     await sleep(300);
+  },
+  async lite(ctx) {
+    const page = await ctx.newPage();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.addInitScript(names => {
+      const wav = () => {
+        const seconds = 200;
+        const view = new DataView(new ArrayBuffer(44 + seconds * 8000));
+        [ 'RIFF', 'WAVE', 'fmt ', 'data' ].forEach((tag, i) => [ ...tag ].forEach((char, k) => view.setUint8([ 0, 8, 12, 36 ][i] + k, char.charCodeAt(0))));
+        view.setUint32(4, 36 + seconds * 8000, true);
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, 8000, true);
+        view.setUint32(28, 8000, true);
+        view.setUint16(32, 1, true);
+        view.setUint16(34, 8, true);
+        view.setUint32(40, seconds * 8000, true);
+        new Uint8Array(view.buffer, 44).fill(128);
+        return new File([ view.buffer ], 'song.wav', { type: 'audio/wav' });
+      };
+      const handle = { queryPermission: async () => 'granted', requestPermission: async () => 'granted', getFile: async () => wav() };
+      const result = Object.getOwnPropertyDescriptor(IDBRequest.prototype, 'result');
+      Object.defineProperty(IDBRequest.prototype, 'result', {
+        get() {
+          const value = result.get.call(this);
+          if (Array.isArray(value)) {
+            value.forEach(row => {
+              if (names.includes(row?.name) && row.videoId) {
+                row.localFileHandle = handle;
+              }
+            });
+          }
+          return value;
+        }
+      });
+    }, [ 'Believer', 'Bohemian Rhapsody', 'Dreams', 'Get Lucky', 'Hotel California', 'Starboy', 'Take On Me', 'Viva La Vida' ]);
+    await page.goto(BASE + '/lite.html');
+    await sleep(1500);
+    await page.click('.song-item:has-text("Believer")');
+    await sleep(2500);
+    await save(page, 'lite');
   },
   async songpage(ctx) {
     const page = await ctx.newPage();
@@ -643,11 +680,11 @@ const scenes = {
   },
   async karaoke(ctx) {
     const page = await boot(ctx);
-    await play(page, 'Twinkle Twinkle Little Star', 5);
-    const url = await page.evaluate(async () => {
+    await play(page, HYMN, 5);
+    const url = await page.evaluate(async name => {
       await loadKaraokeShareDependencies();
-      const s = musicPlayer.songLibrary.find(x => x.name.startsWith('Twinkle')); return musicPlayer.generateKaraokeURL(s, s.lyrics);
-    });
+      const s = musicPlayer.songLibrary.find(x => x.name === name); return musicPlayer.generateKaraokeURL(s, s.lyrics);
+    }, HYMN);
     await pause(page);
     console.log('karaoke url', url && url.slice(0, 80));
     if (url) {
@@ -675,6 +712,7 @@ const scenes = {
     args: [ '--autoplay-policy=no-user-gesture-required' ]
   });
   await seed(ctx);
+  await writeLook(ctx);
   for (const [name, fn] of Object.entries(scenes)) {
     if (only.length && !only.includes(name)) continue;
     try {
@@ -683,6 +721,7 @@ const scenes = {
       console.log('FAILED', name, e.message.split('\n')[0]);
     }
     for (const p of ctx.pages()) await p.close().catch(() => {});
+    await writeLook(ctx);
   }
   await ctx.close();
   fs.rmSync(PROFILE, { recursive: true, force: true });

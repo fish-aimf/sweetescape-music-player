@@ -1,0 +1,130 @@
+{
+  "settings": {
+    "albumArtBlur": 0,
+    "albumArtSat": 200,
+    "allowDuplicates": false,
+    "backgroundAlbumArt": false,
+    "backgroundBlur": 0,
+    "backgroundDim": 67,
+    "backgroundKind": "image",
+    "customAccent": "#3b82f6",
+    "customBackground": "#102023",
+    "customBorder": "#ffffff",
+    "customButtonText": "#ffffff",
+    "customError": "#dc3545",
+    "customErrorHover": "#c82333",
+    "customHover": "#406ac4",
+    "customPrimary": "#526a8e",
+    "customSecondary": "#000000",
+    "customShadow": "rgba(0, 0, 0, 0.1)",
+    "customTextPrimary": "#ffffff",
+    "customTextSecondary": "#d1e5ff",
+    "customYoutubeRed": "#ff0000",
+    "glassBlur": 0,
+    "glassSat": 220,
+    "glassTint": 8,
+    "isLooping": false,
+    "isPlaylistLooping": true,
+    "libraryLayout": {
+      "size": "s",
+      "shape": "square",
+      "corners": "soft",
+      "frame": "lines",
+      "headings": "caps",
+      "captions": "below",
+      "spacing": "tight",
+      "sections": [
+        {
+          "id": "favorites",
+          "show": true,
+          "style": "row",
+          "order": "shuffle",
+          "rows": "2",
+          "title": ""
+        },
+        {
+          "id": "playlists",
+          "show": true,
+          "style": "row",
+          "order": "shuffle",
+          "rows": "2",
+          "title": ""
+        },
+        {
+          "id": "songs",
+          "show": true,
+          "style": "list",
+          "order": "shuffle",
+          "rows": "fit",
+          "title": ""
+        },
+        {
+          "id": "recent",
+          "show": false,
+          "style": "row",
+          "order": "",
+          "rows": "2",
+          "title": ""
+        },
+        {
+          "id": "artists",
+          "show": false,
+          "style": "row",
+          "order": "count",
+          "rows": "2",
+          "title": ""
+        }
+      ]
+    },
+    "libraryReverseOrder": true,
+    "librarySortAlphabetically": false,
+    "playbackSpeed": 1,
+    "recentlyAddedDisplayLimit": 3,
+    "recentlyPlayedDisplayLimit": 4,
+    "recentlyPlayedLimit": 20,
+    "recentlyPlayedPlaylistsDisplayLimit": 3,
+    "sectionOrder": [
+      "recentlyListened",
+      "suggested",
+      "yourPicks",
+      "recentPlaylists",
+      "recentlyAdded"
+    ],
+    "suggestedSongsDisplayLimit": 0,
+    "surfaceStyle": "glass",
+    "themeMode": "custom",
+    "toolbarLayout": {
+      "order": [
+        "themeToggle",
+        "timerButton",
+        "disguiseButton",
+        "batteryButton",
+        "discordButton",
+        "statsButton",
+        "shazamButton",
+        "downloadButton"
+      ],
+      "visibility": {
+        "themeToggle": "show",
+        "disguiseButton": "hide",
+        "statsButton": "auto",
+        "timerButton": "show",
+        "batteryButton": "show",
+        "discordButton": "show",
+        "shazamButton": "show",
+        "downloadButton": "show"
+      }
+    },
+    "visualizerColorMode": "auto",
+    "visualizerStyle": "levels",
+    "volume": 80,
+    "yourPicksDisplayLimit": 0
+  },
+  "local": {
+    "controlBarVisible": "true",
+    "controlsLayout": "center",
+    "lyricsStageMode": "flow",
+    "playlistSidebarMode": "overlay",
+    "playlistSidebarSides": "{\"overlay\":\"left\",\"expanded\":\"left\"}"
+  }
+}

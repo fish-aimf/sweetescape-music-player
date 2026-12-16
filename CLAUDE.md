@@ -229,6 +229,9 @@ The intro and tutorial promise that listening sets no advertising or tracking co
 - When a feature changes, update `tutorial.html` (and `introduction.html` if it is a headline
   feature). Regenerate screenshots with the dev server running:
   `PLAYWRIGHT_PATH="$SCRATCHPAD/node_modules/playwright" node scripts/tutorial-shots.js [scene ...]`.
+  The theme, layout and background photo come from `scripts/shots-look.json` and `scripts/shots-background.jpg`
+  (no personal keys in there: keybinds, search history and the disguise URL stay out); songs and covers are the
+  `SONGS` table. Only put public-domain lyrics in it. `frost()` raises the blur where a popover sits over text.
   It seeds a throwaway profile and proxies `/api/*` to production, so YouTube search uses real quota.
 
 ## Auditing CSS
