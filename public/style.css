@@ -10872,6 +10872,9 @@ button.transport-preview-item:hover {
 .lib-row::-webkit-scrollbar {
   display: none;
 }
+.lib-row.is-gliding {
+  scroll-snap-type: none;
+}
 .lib-row > * {
   scroll-snap-align: start;
 }

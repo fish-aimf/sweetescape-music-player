@@ -4275,22 +4275,94 @@ class AdvancedMusicPlayer {
     row.addEventListener('scroll', schedule, {
       passive: true
     });
+    const glide = this._buildWheelGlide(row);
     wrap.addEventListener('wheel', e => {
       if (e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) {
         return;
       }
-      const end = row.scrollWidth - row.clientWidth;
-      if (end <= 0 || e.deltaY < 0 && row.scrollLeft <= 0 || e.deltaY > 0 && row.scrollLeft >= end - 1) {
-        return;
+      if (glide.push(e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * row.clientWidth : e.deltaY)) {
+        e.preventDefault();
       }
-      e.preventDefault();
-      row.scrollLeft += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * row.clientWidth : e.deltaY;
     }, {
       passive: false
     });
+    wrap.addEventListener('pointerdown', glide.stop);
     new ResizeObserver(schedule).observe(row);
     wrap.append(row, ...buttons);
     return wrap;
+  }
+  _buildWheelGlide(row) {
+    let frame = 0;
+    let position = 0;
+    let target = 0;
+    let direction = 1;
+    let snaps = false;
+    let lastTick = 0;
+    let lastPush = 0;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const limit = () => row.scrollWidth - row.clientWidth;
+    const stop = () => {
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        row.classList.remove('is-gliding');
+      }
+    };
+    const settled = () => {
+      if (!snaps) {
+        return target;
+      }
+      const inset = row.getBoundingClientRect().left + (parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0);
+      const stops = [ ...row.children ].map(child => child.getBoundingClientRect().left - inset + row.scrollLeft);
+      const next = direction > 0 ? stops.find(left => left >= target - 8) : stops.reverse().find(left => left <= target + 8);
+      return Math.max(0, Math.min(limit(), next ?? target));
+    };
+    const tick = now => {
+      const elapsed = Math.min(50, now - lastTick);
+      lastTick = now;
+      position += (target - position) * (1 - Math.exp(-elapsed / 75));
+      if (Math.abs(target - position) < 0.5 || still.matches) {
+        position = target;
+      }
+      row.scrollLeft = position;
+      if (position !== target || now - lastPush < 120) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      const rest = settled();
+      if (Math.abs(rest - target) > 1) {
+        target = rest;
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      frame = 0;
+      row.classList.remove('is-gliding');
+    };
+    const push = delta => {
+      const end = limit();
+      const from = frame ? target : row.scrollLeft;
+      if (end <= 0 || !delta) {
+        return false;
+      }
+      if (delta < 0 ? from <= 0 : from >= end - 1) {
+        return frame !== 0;
+      }
+      direction = Math.sign(delta);
+      target = Math.max(0, Math.min(end, from + delta));
+      lastPush = performance.now();
+      if (!frame) {
+        position = row.scrollLeft;
+        lastTick = lastPush;
+        snaps = getComputedStyle(row).scrollSnapType !== 'none';
+        row.classList.add('is-gliding');
+        frame = requestAnimationFrame(tick);
+      }
+      return true;
+    };
+    return {
+      push,
+      stop
+    };
   }
   _buildPlaylistTile(playlist, library, isFavorites = false) {
     const tile = document.createElement('div');
