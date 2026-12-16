@@ -1391,6 +1391,7 @@ class AdvancedMusicPlayer {
   }
   switchLibraryModificationTab(tabName) {
     if (tabName === 'addSong') {
+      this.validateYouTubeUrl();
       this.elements.libraryModificationTabAddSong?.classList.add('active');
       this.elements.libraryModificationTabImportExport?.classList.remove('active');
       if (this.elements.libraryModificationAddSongSection) {
@@ -1400,6 +1401,7 @@ class AdvancedMusicPlayer {
         this.elements.libraryModificationImportExportSection.style.display = 'none';
       }
     } else if (tabName === 'importExport') {
+      this.removeYouTubeThumbnailPreview();
       this.elements.libraryModificationTabAddSong?.classList.remove('active');
       this.elements.libraryModificationTabImportExport?.classList.add('active');
       if (this.elements.libraryModificationAddSongSection) {
@@ -5099,7 +5101,7 @@ class AdvancedMusicPlayer {
     previewContainer.appendChild(thumbnail);
     previewContainer.appendChild(videoTitle);
     previewContainer.appendChild(closeButton);
-    document.querySelector('.add-song-section').appendChild(previewContainer);
+    this.elements.libraryModificationModal.appendChild(previewContainer);
     this.fetchYouTubeTitle(videoId).then(title => {
       if (title) {
         videoTitle.textContent = title;
