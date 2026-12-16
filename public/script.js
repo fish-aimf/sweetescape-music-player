@@ -3550,15 +3550,13 @@ class AdvancedMusicPlayer {
     panel.setAttribute('aria-label', label);
     document.body.appendChild(panel);
     this.addDismissLayer(panel, onClose);
-    const onResize = () => {
-      if (!panel.isConnected) {
-        window.removeEventListener('resize', onResize);
-        return;
-      }
-      const box = panel.getBoundingClientRect();
-      this._placeFloatPanel(panel, this._floatPanelSpot?.left ?? box.left, this._floatPanelSpot?.top ?? box.top);
-    };
-    window.addEventListener('resize', onResize);
+    if (!this._floatPanelResize) {
+      this._floatPanelResize = () => document.querySelectorAll('.float-panel').forEach(open => {
+        const box = open.getBoundingClientRect();
+        this._placeFloatPanel(open, this._floatPanelSpot?.left ?? box.left, this._floatPanelSpot?.top ?? box.top);
+      });
+      window.addEventListener('resize', this._floatPanelResize);
+    }
     return panel;
   }
   _buildFloatPanelHead(panel, title, hint, closeAttr) {
