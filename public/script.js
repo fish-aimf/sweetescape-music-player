@@ -7547,6 +7547,7 @@ class AdvancedMusicPlayer {
     }
   }
   async playSongById(videoId) {
+    const request = this._playRequest = Symbol(videoId);
     if (this.currentSong && this.currentSong.mixKey && this.currentPlaylist && this.currentPlaylist.mixLab) {
       if (!videoId) {
         this.playMixLabSong(this.currentSong);
@@ -7579,6 +7580,9 @@ class AdvancedMusicPlayer {
           }
           if (perm === 'granted') {
             const file = await handle.getFile();
+            if (request !== this._playRequest) {
+              return;
+            }
             const url = URL.createObjectURL(file);
             this.offlineSkips = 0;
             this.playLocalAudio(url);
@@ -7586,11 +7590,17 @@ class AdvancedMusicPlayer {
           }
           needsClick = true;
         } catch (error) {
+          if (request !== this._playRequest) {
+            return;
+          }
           failure = error;
           needsClick = error.name === 'SecurityError' || error.name === 'NotAllowedError';
         }
       }
       const healed = await this.healOfflineLink(masterSong);
+      if (request !== this._playRequest) {
+        return;
+      }
       if (healed) {
         this.offlineSkips = 0;
         this.playLocalAudio(URL.createObjectURL(healed));
@@ -7839,6 +7849,7 @@ class AdvancedMusicPlayer {
     return null;
   }
   _haltPlayback() {
+    this._playRequest = null;
     if (this.isLocalPlayback && this.localAudio) {
       this.localAudio.pause();
     } else if (this.ytPlayer) {
@@ -8702,6 +8713,9 @@ class AdvancedMusicPlayer {
     this.initializeAutoplay();
   }
   onPlayerError(event) {
+    if (this.isLocalPlayback) {
+      return;
+    }
     console.error('YouTube player error:', event.data);
     switch (event.data) {
      case 2:
@@ -8722,8 +8736,11 @@ class AdvancedMusicPlayer {
       break;
     }
     if (this.isAutoplayEnabled) {
+      const request = this._playRequest;
       setTimeout(() => {
-        this.playNextSong();
+        if (request === this._playRequest) {
+          this.playNextSong();
+        }
       }, 1e3);
     }
   }
