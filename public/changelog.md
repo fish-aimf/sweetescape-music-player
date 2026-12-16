@@ -949,3 +949,4 @@ Deleting a song from your library while another one plays no longer makes the pl
 Opening and closing the Customize your Library and Theme & background panels no longer uses more memory each time. v86.4.14
 Exporting a theme when the browser blocks the clipboard now opens a box with the theme code to copy, instead of doing nothing. v86.4.15
 Dragging the volume slider saves the volume once when you stop, instead of writing to storage on every tiny movement. v86.4.16
+Fixed Library search results and sections getting cut off. Deleting letters after a search with no matches squeezed the results into a thin strip, and searching after opening a section with Show all left the list scrolled partway with its top hidden. Results now always start at the top and fill the same space as the Library page, and clearing the search puts you back where you were, with the section you had opened still open. v86.4.17

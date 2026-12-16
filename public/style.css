@@ -240,7 +240,7 @@ body {
   scrollbar-color: var(--border-color) transparent;
 }
 .song-list {
-  max-height: clamp(510px, calc((100vh - 320px) * 1.5), 1230px);
+  max-height: clamp(340px, calc(100vh - 296px), 844px);
   overflow-y: auto;
 }
 .song-list.is-compact-view {

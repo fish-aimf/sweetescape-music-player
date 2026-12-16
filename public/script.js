@@ -3021,10 +3021,13 @@ class AdvancedMusicPlayer {
       if (!this.elements.songLibrary) {
         return;
       }
+      this._rememberLibraryView();
       this.elements.songLibrary.classList.remove('is-compact-view');
       if (searchTerm === null && this.elements.librarySearch) {
         searchTerm = this.elements.librarySearch.value.toLowerCase().trim();
       }
+      const newSearch = searchTerm !== this._librarySearchShown;
+      this._librarySearchShown = searchTerm;
       let filteredLibrary = this.songLibrary;
       if (searchTerm && searchTerm !== '') {
         const matches = this._searchMatcher(searchTerm);
@@ -3064,10 +3067,10 @@ class AdvancedMusicPlayer {
       }
       let art = null;
       if (searchTerm) {
-        const fitsCovers = Math.min(4, Math.floor((container.clientHeight || 480) / 136));
+        const fitsCovers = Math.min(4, Math.floor(this._libraryListHeight() / 136));
         art = sortedLibrary.length <= fitsCovers ? 'cover' : sortedLibrary.length <= 12 ? 'thumb' : null;
       }
-      this._mountVirtualScroll(container, sortedLibrary, art);
+      this._mountVirtualScroll(container, sortedLibrary, art, newSearch ? 0 : container.scrollTop);
     } catch (error) {
       console.error('Error rendering song library:', error);
       this.elements.songLibrary.innerHTML = '<div class="error-message">Failed to display song library</div>';
@@ -3197,13 +3200,17 @@ class AdvancedMusicPlayer {
     if (!editing) {
       this._closeLibraryPanel();
     }
+    this._rememberLibraryView();
     const scrollTop = this.elements.songLibrary.scrollTop;
     this.elements.songLibrary.innerHTML = '';
     this.elements.songLibrary.classList.add('is-compact-view');
     this.elements.songLibrary.appendChild(view);
     pass();
     if (editing) {
+      this._libraryReturn = null;
       this.elements.songLibrary.scrollTop = scrollTop;
+    } else {
+      this._restoreLibraryView();
     }
   }
   _libraryLookClasses(layout) {
@@ -4474,22 +4481,42 @@ class AdvancedMusicPlayer {
   _songCountText(count) {
     return `${count} song${count === 1 ? '' : 's'}`;
   }
-  _mountVirtualScroll(container, songs, art = null, fill = false) {
+  _libraryListHeight() {
+    return parseFloat(getComputedStyle(this.elements.songLibrary).maxHeight) || 480;
+  }
+  _rememberLibraryView() {
+    const list = this.elements.songLibrary;
+    const view = list.querySelector(':scope > .compact-library-view');
+    if (view && !this.libraryEditing) {
+      this._libraryReturn = {
+        expanded: view.querySelector('.lib-sec.is-expanded')?.dataset.librarySection,
+        scrollTop: list.scrollTop
+      };
+    }
+  }
+  _restoreLibraryView() {
+    const back = this._libraryReturn;
+    this._libraryReturn = null;
+    this._librarySearchShown = null;
+    const list = this.elements.songLibrary;
+    if (back?.expanded) {
+      list.querySelector(`[data-library-section="${back.expanded}"] .lib-sec__btn[title="Show all"]`)?.click();
+    }
+    list.scrollTop = back?.scrollTop || 0;
+  }
+  _mountVirtualScroll(container, songs, art = null, scrollTop = 0) {
     const BUFFER = 5;
     const probe = this.createSongElement(songs[0], art);
     probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;';
     container.appendChild(probe);
     const ITEM_H = probe.getBoundingClientRect().height || 44;
     probe.remove();
-    const CONTAINER_H = container.clientHeight || 480;
     this._destroyVirtualScroll();
     container.innerHTML = '';
-    if (!fill) {
-      container.style.overflowY = 'auto';
-      container.style.position = 'relative';
-      container.style.height = CONTAINER_H + 'px';
-      this._vsContainer = container;
-    }
+    container.style.overflowY = 'auto';
+    container.style.position = 'relative';
+    container.style.height = '100vh';
+    this._vsContainer = container;
     const spacer = document.createElement('div');
     spacer.style.cssText = `height:${songs.length * ITEM_H}px;width:100%;pointer-events:none;`;
     container.appendChild(spacer);
@@ -4500,7 +4527,7 @@ class AdvancedMusicPlayer {
     const render = () => {
       const scrollTop = container.scrollTop;
       const start = Math.max(0, Math.floor(scrollTop / ITEM_H) - BUFFER);
-      const visible = Math.ceil((fill && container.clientHeight || CONTAINER_H) / ITEM_H) + BUFFER * 2;
+      const visible = Math.ceil((container.clientHeight || 480) / ITEM_H) + BUFFER * 2;
       const end = Math.min(songs.length, start + visible);
       if (start === lastStart && window_.childElementCount === end - start) {
         return;
@@ -4530,6 +4557,7 @@ class AdvancedMusicPlayer {
       container.removeEventListener('scroll', onScroll);
       resizeObserver.disconnect();
     };
+    container.scrollTop = scrollTop;
     render();
   }
   _destroyVirtualScroll() {
@@ -4823,6 +4851,7 @@ class AdvancedMusicPlayer {
     }
   }
   handleLibrarySearchInput() {
+    this._rememberLibraryView();
     this.replaceTargetSongId = null;
     this.resetLibrarySearchTimeout();
     const searchTerm = this.elements.librarySearch.value.trim();
