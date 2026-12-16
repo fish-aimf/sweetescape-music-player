@@ -12,7 +12,7 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 | Source | sha256 (first 12) | Lines |
 |---|---|---|
-| `public/script.js` | `5b1994878433` | 24589 |
+| `public/script.js` | `577a1b2f0d88` | 24594 |
 | `public/index.html` | `2fc4e6d58d30` | 1569 |
 | `public/lite.js` | `ab24617b0e5c` | 459 |
 | `public/karaoke-player.js` | `76c2cda646d7` | 681 |
@@ -38,7 +38,7 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 ---
 
-## `AdvancedMusicPlayer` by topic (951 methods)
+## `AdvancedMusicPlayer` by topic (952 methods)
 
 Names only. `grep -n "^  name(" public/script.js` gives the current line, and a name
 here that you cannot find has been renamed since this file was generated.
@@ -53,7 +53,7 @@ here that you cannot find has been renamed since this file was generated.
 
 ### Playback & queue
 
-`_setupSpeedButton` · `_stableShuffle` · `_shuffleArray` · `playSong` · `playSongById` · `togglePlayPause` · `playNextSong` · `playPreviousSong` · `playSongFromPlaylist` · `seekMusic` · `seekBy` · `setVolume` · `adjustVolume` · `showVolumeIndicator` · `toggleLoop` · `togglePlaylistLoop` · `updatePlaylistLoopButton` · `toggleAutoplay` · `initializeAutoplay` · `setPlaybackSpeed` · `toggleSpeedOptions` · `playNextNonSkippedSong` · `updateProgressBar` · `togglePlaylistSidebar` · `togglePlaylistSidebarMode` · `togglePlaylistSidebarSide` · `_queueRecentlyAddedRefresh` · `addToQueue` · `addLoopBlock` · `removeFromQueue` · `clearQueue` · `shuffleQueue` · `duplicateQueueBlock` · `_debouncedSaveQueue` · `_dropBlockedQueueSongs` · `_consumeQueueHead` · `reorderQueue` · `updateQueueVisualIndicators` · `showQueueNotification` · `_queueRefreshPanel` · `_queueBuildOverlay` · `showQueueOverlay` · `_queueRenderRows` · `_queueBuildRow` · `_queueBindDrag` · `_queueBindSearch` · `addQueueStyles` · `isVisualizerQueued` · `queueVisualizerFrame` · `setFolderLinkerProgress` · `stepPlaybackSpeed` · `seekToFraction`
+`_setupSpeedButton` · `_stableShuffle` · `_shuffleArray` · `playSong` · `playSongById` · `togglePlayPause` · `playNextSong` · `playPreviousSong` · `playSongFromPlaylist` · `seekMusic` · `seekBy` · `setVolume` · `adjustVolume` · `showVolumeIndicator` · `_endSongLoop` · `toggleLoop` · `togglePlaylistLoop` · `updatePlaylistLoopButton` · `toggleAutoplay` · `initializeAutoplay` · `setPlaybackSpeed` · `toggleSpeedOptions` · `playNextNonSkippedSong` · `updateProgressBar` · `togglePlaylistSidebar` · `togglePlaylistSidebarMode` · `togglePlaylistSidebarSide` · `_queueRecentlyAddedRefresh` · `addToQueue` · `addLoopBlock` · `removeFromQueue` · `clearQueue` · `shuffleQueue` · `duplicateQueueBlock` · `_debouncedSaveQueue` · `_dropBlockedQueueSongs` · `_consumeQueueHead` · `reorderQueue` · `updateQueueVisualIndicators` · `showQueueNotification` · `_queueRefreshPanel` · `_queueBuildOverlay` · `showQueueOverlay` · `_queueRenderRows` · `_queueBuildRow` · `_queueBindDrag` · `_queueBindSearch` · `addQueueStyles` · `isVisualizerQueued` · `queueVisualizerFrame` · `setFolderLinkerProgress` · `stepPlaybackSpeed` · `seekToFraction`
 
 ### Playlists
 

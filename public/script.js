@@ -7396,9 +7396,7 @@ class AdvancedMusicPlayer {
         return;
       }
     }
-    if (this.isLooping) {
-      this.toggleLoop();
-    }
+    this._endSongLoop();
     const currentSong = playlist.songs[this.currentSongIndex];
     this.currentSong = currentSong;
     this.saveRecentlyPlayedSong(currentSong);
@@ -7419,6 +7417,7 @@ class AdvancedMusicPlayer {
     if (!song) {
       return;
     }
+    this._endSongLoop();
     this.currentPlaylist = null;
     this.currentSongIndex = this.songLibrary.findIndex(s => s.id === songId);
     this.currentSong = song;
@@ -8059,6 +8058,11 @@ class AdvancedMusicPlayer {
     this.volumeIndicatorTimeout = setTimeout(() => {
       volumeIndicator.style.opacity = '0';
     }, 1500);
+  }
+  _endSongLoop() {
+    if (this.isLooping) {
+      this.toggleLoop();
+    }
   }
   toggleLoop() {
     this.isLooping = !this.isLooping;
@@ -20098,6 +20102,7 @@ class AdvancedMusicPlayer {
       songs: tracks.map(track => this.mixLabTrackSong(track))
     };
     lab.playlist = playlist;
+    this._endSongLoop();
     this.currentPlaylist = playlist;
     this.currentSongIndex = Math.max(0, key ? playlist.songs.findIndex(song => song.mixKey === key) : 0);
     this.currentSong = playlist.songs[this.currentSongIndex];
