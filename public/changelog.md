@@ -948,3 +948,4 @@ Queue fixes: after the queued songs finish, playback carries on with the playlis
 Deleting a song from your library while another one plays no longer makes the player show, and then play, the wrong song. Editing a song while the playlist panel is open no longer reports an error, the new name shows up everywhere at once, and deleting the playing playlist keeps the right song name on the player. v86.4.13
 Opening and closing the Customize your Library and Theme & background panels no longer uses more memory each time. v86.4.14
 Exporting a theme when the browser blocks the clipboard now opens a box with the theme code to copy, instead of doing nothing. v86.4.15
+Dragging the volume slider saves the volume once when you stop, instead of writing to storage on every tiny movement. v86.4.16

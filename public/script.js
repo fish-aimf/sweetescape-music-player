@@ -8150,7 +8150,8 @@ class AdvancedMusicPlayer {
       this.localAudio.volume = volume / 100;
     }
     this.savedVolume = volume;
-    this.saveSetting('volume', volume);
+    clearTimeout(this._volumeSaveTimer);
+    this._volumeSaveTimer = setTimeout(() => this.saveSetting('volume', volume).catch(error => console.warn('Could not save the volume:', error)), 250);
     if (this.elements.volumeSlider && this.elements.volumeSlider.value != volume) {
       this.elements.volumeSlider.value = volume;
     }
