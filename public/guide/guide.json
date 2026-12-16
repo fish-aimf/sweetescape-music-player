@@ -453,7 +453,7 @@
       "id": "share-settings",
       "target": "#shareSettingsBtn",
       "title": "Share settings",
-      "body": "Makes a /settings link that copies your theme, appearance, visualizer, keyboard shortcuts, layout and other settings to another device. Open it there and press Apply settings; the page reloads with them. Songs, playlists, history and linked folders are not in the link. If you use your own background picture, the other device asks you to choose one, because pictures are not part of the link."
+      "body": "Makes a /settings link that copies your theme, appearance, visualizer, keyboard shortcuts, layout and other settings to another device. Open it there and press Apply settings; the page reloads with them. Songs, playlists, history, linked folders and your Disguise website are not in the link. If you use your own background picture, the other device asks you to choose one, because pictures are not part of the link."
     },
     {
       "id": "share-theme",

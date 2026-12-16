@@ -6,7 +6,7 @@ const MAX_IMAGE = 12 * 1024 * 1024;
 
 const DEVICE_KEYS = new Set([ 'listeningTime', 'offlineFolder', 'downloadFolder', 'backgroundBlob', 'discordRPC' ]);
 
-const LOCAL_KEYS = [ 'controlBarVisible', 'controlsLayout', 'disguiseCustomUrl', 'faviconDisguise', 'lyricsStageMode', 'playlistSidebarMode', 'playlistSidebarSides' ];
+const LOCAL_KEYS = [ 'controlBarVisible', 'controlsLayout', 'faviconDisguise', 'lyricsStageMode', 'playlistSidebarMode', 'playlistSidebarSides' ];
 
 const THEME_KEY = /^(themeMode|custom[A-Z]\w*|surfaceStyle|glass(Tint|Blur|Sat)|background(Kind|Gradient|Fit|Dim|Blur|AlbumArt)|albumArt(Blur|Sat)|visualizerColor(Mode)?)$/;
 
@@ -36,7 +36,7 @@ const CUSTOM_DEFAULTS = {
 
 const KIND = Object.fromEntries([ [ 'boolean', 'allowDuplicates autoplay confirmLeave explorerFit isLooping isPlaylistLooping libraryReverseOrder librarySortAlphabetically listeningStatsEnabled visualizerEnabled backgroundAlbumArt' ], [ 'number', 'volume playbackSpeed recentlyPlayedLimit visualizerGain glassTint glassBlur glassSat backgroundDim backgroundBlur albumArtBlur albumArtSat' ], [ 'object', 'batterySaver dataSaver toolbarLayout searchHistory' ], [ 'array', 'sectionOrder' ] ].flatMap(([kind, keys]) => keys.split(' ').map(key => [ key, kind ])));
 
-const GROUPS = [ [ 'Theme', 'fa-palette', /^(themeMode|savedThemes|custom[A-Z])/ ], [ 'Appearance', 'fa-image', /^(surfaceStyle|glass|background|albumArt)/ ], [ 'Visualizer', 'fa-wave-square', /^visualizer/ ], [ 'Playback', 'fa-play', /^(volume|playbackSpeed|isLooping|isPlaylistLooping|autoplay|allowDuplicates)$/ ], [ 'Home & library', 'fa-house', /DisplayLimit$|^(recentlyPlayedLimit|sectionOrder|libraryLayout|librarySortAlphabetically|libraryReverseOrder|explorerFit)$/ ], [ 'Layout', 'fa-table-columns', /^(toolbarLayout|controlBarVisible|controlsLayout|playlistSidebar|lyricsStageMode)/ ], [ 'Battery & data saver', 'fa-battery-half', /^(batterySaver|dataSaver)$/ ], [ 'Privacy', 'fa-user-shield', /^(confirmLeave|searchHistory|listeningStatsEnabled|faviconDisguise|disguiseCustomUrl)$/ ], [ 'Keyboard shortcuts', 'fa-keyboard', /^keybinds$/ ] ];
+const GROUPS = [ [ 'Theme', 'fa-palette', /^(themeMode|savedThemes|custom[A-Z])/ ], [ 'Appearance', 'fa-image', /^(surfaceStyle|glass|background|albumArt)/ ], [ 'Visualizer', 'fa-wave-square', /^visualizer/ ], [ 'Playback', 'fa-play', /^(volume|playbackSpeed|isLooping|isPlaylistLooping|autoplay|allowDuplicates)$/ ], [ 'Home & library', 'fa-house', /DisplayLimit$|^(recentlyPlayedLimit|sectionOrder|libraryLayout|librarySortAlphabetically|libraryReverseOrder|explorerFit)$/ ], [ 'Layout', 'fa-table-columns', /^(toolbarLayout|controlBarVisible|controlsLayout|playlistSidebar|lyricsStageMode)/ ], [ 'Battery & data saver', 'fa-battery-half', /^(batterySaver|dataSaver)$/ ], [ 'Privacy', 'fa-user-shield', /^(confirmLeave|searchHistory|listeningStatsEnabled|faviconDisguise)$/ ], [ 'Keyboard shortcuts', 'fa-keyboard', /^keybinds$/ ] ];
 
 export function start(player, { kind = 'settings', code = null } = {}) {
   const scope = kind === 'theme' ? 'theme' : 'settings';
@@ -144,13 +144,9 @@ function cleanSetting(player, key, value) {
   return cleanTree(value) ? value : undefined;
 }
 
-function cleanLocal(player, key, value) {
+function cleanLocal(key, value) {
   if (typeof value !== 'string') {
     return undefined;
-  }
-  if (key === 'disguiseCustomUrl') {
-    const url = value.length <= 2048 && player.normalizeEmbedUrl(value);
-    return url && /^https?:/i.test(url) && cssSafe(url) ? url : undefined;
   }
   if (key === 'playlistSidebarSides') {
     try {
@@ -197,7 +193,7 @@ function sanitize(player, scope, payload) {
   if (scope === 'settings') {
     if (isPlain(payload.l)) {
       LOCAL_KEYS.forEach(key => {
-        const clean = cleanLocal(player, key, payload.l[key]);
+        const clean = cleanLocal(key, payload.l[key]);
         if (clean !== undefined) {
           local.set(key, clean);
         }
@@ -240,7 +236,7 @@ async function collect(player, scope) {
   }
   const l = {};
   LOCAL_KEYS.forEach(key => {
-    const clean = cleanLocal(player, key, localStorage.getItem(key));
+    const clean = cleanLocal(key, localStorage.getItem(key));
     if (clean !== undefined) {
       l[key] = clean;
     }
