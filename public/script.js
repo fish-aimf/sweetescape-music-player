@@ -2962,6 +2962,12 @@ class AdvancedMusicPlayer {
       alert('Failed to save song. Please try again.');
     });
   }
+  _dropLibrarySongs(ids) {
+    if (!this.currentPlaylist) {
+      this.currentSongIndex -= this.songLibrary.slice(0, this.currentSongIndex + 1).filter(song => ids.has(song.id)).length;
+    }
+    this.songLibrary = this.songLibrary.filter(song => !ids.has(song.id));
+  }
   removeSong(songId) {
     const song = this.songLibrary.find(song => song.id === songId);
     if (!song) {
@@ -2987,7 +2993,8 @@ class AdvancedMusicPlayer {
         items: this.recentlyPlayedSongs
       });
     }
-    this.songLibrary = this.songLibrary.filter(song => song.id !== songId);
+    this._dropLibrarySongs(new Set([ songId ]));
+    this.updatePlayerUI();
     return this.deleteSingleSong(songId).then(() => {
       let favoritesPlaylist = this.playlists.find(p => p.name.toLowerCase() === 'favorites' || p.name.toLowerCase() === 'favourite' || p.name.toLowerCase() === 'favourite songs' || p.name.toLowerCase() === 'favorite songs');
       if (favoritesPlaylist) {
@@ -5613,16 +5620,14 @@ class AdvancedMusicPlayer {
           }
         });
         this.saveSingleSong(this.songLibrary[songIndex]).then(() => this.savePlaylists()).then(() => {
-          if (this.currentPlaylist && this.currentPlaylist.songs[this.currentSongIndex]?.id === songId) {
-            if (this.elements.currentSongName) {
-              this.elements.currentSongName.textContent = newName;
-            }
+          this.updatePlayerUI();
+          if (this._activeSong()?.id === songId) {
             if (document.getElementById('lyrics').classList.contains('active')) {
               this.renderLyricsTab();
             }
           }
           if (this.isSidebarVisible && this.currentPlaylist) {
-            this.renderCurrentPlaylistInSidebar();
+            this.renderPlaylistSidebar();
           }
           resolve();
         }).catch(error => {
@@ -7442,6 +7447,7 @@ class AdvancedMusicPlayer {
         this.ytPlayer.stopVideo();
       }
       this.currentPlaylist = null;
+      this.currentSongIndex = Math.max(0, this.songLibrary.findIndex(song => song.videoId === this.currentSong?.videoId));
       this.isPlaying = false;
       this.isLocalPlayback = false;
       this.updatePlayerUI();
@@ -7813,6 +7819,9 @@ class AdvancedMusicPlayer {
     return Boolean(this.currentSong?.queueId);
   }
   _activeSong() {
+    if (!this.currentSong) {
+      return null;
+    }
     if (this._queueSongPlaying()) {
       const { videoId } = this.currentSong;
       return this.songLibrary.find(song => song.videoId === videoId) || this.currentSong;
@@ -8493,15 +8502,7 @@ class AdvancedMusicPlayer {
   updatePlayerUI() {
     this.syncAlbumArtBackdrop();
     this.syncMixLabPlayback();
-    let currentSong = this._activeSong();
-    if (!currentSong && this.ytPlayer?.getVideoData) {
-      try {
-        const { video_id: currentVideoId } = this.ytPlayer.getVideoData();
-        currentSong = this.songLibrary.find(s => s.videoId === currentVideoId) || this.currentPlaylist?.songs.find(s => s.videoId === currentVideoId);
-      } catch (error) {
-        console.warn('Could not get current video data:', error);
-      }
-    }
+    const currentSong = this._activeSong();
     if (!currentSong) {
       this.elements.currentSongName.textContent = 'No Song Playing';
       this.elements.nextSongName.textContent = '-';
@@ -8512,6 +8513,7 @@ class AdvancedMusicPlayer {
       }
       this.updatePageTitle();
       this.syncMediaSession(null);
+      this.refreshTransportPreview();
       return;
     }
     this.elements.currentSongName.textContent = currentSong.name;
@@ -9974,7 +9976,7 @@ class AdvancedMusicPlayer {
     this.currentTimings = [];
     this._lyricsPaneVideoId = this.currentSong?.videoId ?? null;
     this.elements.lyricsPane.innerHTML = '';
-    if (this.currentSongIndex === undefined || !this.songLibrary.length && !this.currentPlaylist) {
+    if (!this.currentSong) {
       const emptyMessage = document.createElement('div');
       emptyMessage.classList.add('empty-lyrics-message');
       emptyMessage.textContent = 'No song is currently playing.';
@@ -19933,7 +19935,8 @@ class AdvancedMusicPlayer {
       }
       if (added.length) {
         const drop = new Set(added.map(song => song.id));
-        this.songLibrary = this.songLibrary.filter(song => !drop.has(song.id));
+        this._dropLibrarySongs(drop);
+        this.updatePlayerUI();
         await new Promise((resolve, reject) => {
           const transaction = this.db.transaction([ 'songLibrary' ], 'readwrite');
           const store = transaction.objectStore('songLibrary');
