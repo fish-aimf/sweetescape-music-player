@@ -3277,10 +3277,25 @@ class AdvancedMusicPlayer {
       const current = this.elements.songLibrary?.querySelector(`.compact-library-view > [data-library-section="${id}"]`);
       const section = this.libraryLayout.sections.find(item => item.id === id);
       if (current && section?.show) {
+        this._releaseLibraryObservers(current);
         current.replaceWith(this._buildLibrarySection(section));
       }
     });
     this._libraryRender?.pass();
+  }
+  _releaseLibraryObservers(root) {
+    const render = this._libraryRender;
+    if (!render) {
+      return;
+    }
+    render.observers = render.observers.filter(item => {
+      if (!item.body || !root.contains(item.body)) {
+        return true;
+      }
+      item.disconnect();
+      return false;
+    });
+    render.fills.forEach(fill => root.contains(fill.node) && render.fills.delete(fill));
   }
   _buildLibraryShell(section, { count = null, actions = [], cover = null, sub = '' } = {}) {
     const spec = AdvancedMusicPlayer.LIBRARY_SECTIONS[section.id];
@@ -3399,7 +3414,10 @@ class AdvancedMusicPlayer {
         root: this.elements.songLibrary,
         rootMargin: '0px 0px 800px 0px'
       });
-      render?.observers.push(observer);
+      render?.observers.push({
+        body,
+        disconnect: () => observer.disconnect()
+      });
       step();
       return;
     }
@@ -3454,6 +3472,7 @@ class AdvancedMusicPlayer {
       body = UI.el('div', 'lib-sec__body');
       shell.appendChild(body);
     }
+    this._releaseLibraryObservers(body);
     body.classList.remove('is-clipped');
     body.replaceChildren(expanded);
     this.elements.songLibrary.scrollTop = 0;
@@ -4290,7 +4309,14 @@ class AdvancedMusicPlayer {
       passive: false
     });
     wrap.addEventListener('pointerdown', glide.stop);
-    new ResizeObserver(schedule).observe(row);
+    const resize = new ResizeObserver(() => {
+      if (row.isConnected) {
+        schedule();
+      } else {
+        resize.disconnect();
+      }
+    });
+    resize.observe(row);
     wrap.append(row, ...buttons);
     return wrap;
   }
