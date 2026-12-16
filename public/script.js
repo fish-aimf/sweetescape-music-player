@@ -24586,4 +24586,4 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initializeMusicPlayer);
 } else {
   initializeMusicPlayer();
-}
+}
