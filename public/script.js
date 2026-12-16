@@ -7604,6 +7604,10 @@ class AdvancedMusicPlayer {
         this.localAudio.removeAttribute('src');
         this.localAudio.load();
       }
+      if (this.isLocalPlayback) {
+        this.stopListeningTimeTracking();
+        this.idleVisualizerAudio();
+      }
     }
     this.isLocalPlayback = false;
     if (this.dataSaverActive('offline')) {
@@ -7816,6 +7820,9 @@ class AdvancedMusicPlayer {
     }
     this.isPlaying = false;
     this.isLocalPlayback = false;
+    this.stopListeningTimeTracking();
+    this.stopPlaybackTrackingIntervals();
+    this.idleVisualizerAudio();
     this.updatePlayerUI();
   }
   _noPlayableSong() {
@@ -8274,6 +8281,7 @@ class AdvancedMusicPlayer {
     return this.temporarilySkippedSongs.has(entryId);
   }
   playLocalAudio(url) {
+    this.stopPlaybackTrackingIntervals();
     if (this.ytPlayer) {
       try {
         this.ytPlayer.pauseVideo();
@@ -8697,6 +8705,10 @@ class AdvancedMusicPlayer {
     if (this.isLocalPlayback) {
       return;
     }
+    if ([ YT.PlayerState.ENDED, YT.PlayerState.UNSTARTED, YT.PlayerState.CUED ].includes(event.data)) {
+      this.stopListeningTimeTracking();
+      this.stopPlaybackTrackingIntervals();
+    }
     if (event.data === YT.PlayerState.ENDED) {
       setTimeout(() => {
         if (this.isLooping) {
@@ -8723,10 +8735,7 @@ class AdvancedMusicPlayer {
       this._discordScheduleSend();
       this.stopListeningTimeTracking();
       this.updatePageTitle();
-      clearInterval(this.progressInterval);
-      this.progressInterval = null;
-      clearInterval(this.lyricsInterval);
-      this.lyricsInterval = null;
+      this.stopPlaybackTrackingIntervals();
     } else if (event.data === YT.PlayerState.PLAYING) {
       this.isPlaying = true;
       this.updatePlayerUI();
@@ -10081,7 +10090,7 @@ class AdvancedMusicPlayer {
   _startLyricsInterval() {
     clearInterval(this.lyricsInterval);
     this.lyricsInterval = null;
-    if (this.currentTimings?.length && this.ytPlayer && this.isTabVisible) {
+    if (this.currentTimings?.length && this.ytPlayer && this.isTabVisible && this.isPlaying && !this.isLocalPlayback && this.elements.lyricsPane?.classList.contains('active')) {
       this.lyricsInterval = setInterval(() => {
         if (!this.isTabVisible) {
           return;
