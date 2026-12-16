@@ -8780,6 +8780,7 @@ class AdvancedMusicPlayer {
   hideSidebar() {
     this.elements.currentPlaylistSidebar.classList.remove('visible');
     this.isSidebarVisible = false;
+    this._sidebarSpot = null;
     document.body.classList.remove('playlist-expanded-active');
     delete document.body.dataset.playlistPanel;
     if (this.elements.sidebarSearchInput) {
@@ -8795,24 +8796,38 @@ class AdvancedMusicPlayer {
       this.elements.playlistTotalDuration.textContent = this.getPlaylistDurationText();
     }
     this.updatePlaylistLoopButton();
-    this.elements.sidebarPlaylistSongs.innerHTML = '';
-    if (this.playlistSidebarMode === 'expanded') {
-      this.renderPlaylistSidebarExpandedMode();
-    } else {
-      this.renderPlaylistSidebarOverlayMode();
-    }
-    if (this.currentPlaylist.songs.length > 0) {
-      const activeElement = this.elements.sidebarPlaylistSongs.querySelector('.sidebar-song-item.active, .sidebar-song-card.active');
-      if (activeElement) {
-        activeElement.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center'
-        });
-      }
-    }
+    const list = this.elements.sidebarPlaylistSongs;
+    const library = this._libraryByVideoId();
+    const key = JSON.stringify([ this.playlistSidebarMode, this.currentPlaylist.id, this.currentPlaylist.songs.map(song => {
+      const source = library.get(song.videoId) || song;
+      return [ song.entryId, song.videoId, source.name, source.author, source.thumbnailUrl, this.isSongTemporarilySkipped(song) ];
+    }) ]);
     const term = this.elements.sidebarSearchInput ? this.elements.sidebarSearchInput.value.trim() : '';
-    if (term) {
+    const rebuilt = key !== this._sidebarKey;
+    if (rebuilt) {
+      const scrollTop = list.scrollTop;
+      this._sidebarKey = key;
+      list.innerHTML = '';
+      if (this.playlistSidebarMode === 'expanded') {
+        this.renderPlaylistSidebarExpandedMode();
+      } else {
+        this.renderPlaylistSidebarOverlayMode();
+      }
+      list.scrollTop = scrollTop;
+    } else {
+      list.querySelector(':scope > .active')?.classList.remove('active');
+      list.children[this.currentSongIndex]?.classList.add('active');
+    }
+    if (rebuilt && term || term !== this._sidebarTerm) {
       this.filterPlaylistSidebarSongs(term);
+    }
+    const spot = `${this.playlistSidebarMode}|${this.currentPlaylist.id}|${this.currentSongIndex}`;
+    if (spot !== this._sidebarSpot) {
+      this._sidebarSpot = spot;
+      list.querySelector(':scope > .active')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
     }
   }
   renderPlaylistSidebarExpandedMode() {
@@ -8923,8 +8938,9 @@ class AdvancedMusicPlayer {
     if (this.elements.sidebarSideToggleBtn) {
       this.elements.sidebarSideToggleBtn.title = side === 'left' ? 'Move to the right' : 'Move to the left';
     }
-    if (this.elements.sidebarSearchInput) {
+    if (this.elements.sidebarSearchInput?.value) {
       this.elements.sidebarSearchInput.value = '';
+      this.filterPlaylistSidebarSongs('');
     }
   }
   togglePlaylistSidebarMode() {
@@ -8982,6 +8998,7 @@ class AdvancedMusicPlayer {
   }
   filterPlaylistSidebarSongs(searchTerm) {
     clearTimeout(this.sidebarSearchDebounceTimer);
+    this._sidebarTerm = searchTerm.trim();
     this.sidebarSearchDebounceTimer = setTimeout(() => {
       const term = searchTerm.trim();
       const matches = term ? this._searchMatcher(term) : null;
