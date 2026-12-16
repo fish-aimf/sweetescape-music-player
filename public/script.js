@@ -883,8 +883,8 @@ class AdvancedMusicPlayer {
     this.recentlyPlayedDisplayLimit = 4;
     this.suggestedSongsDisplayLimit = 0;
     this.yourPicksDisplayLimit = 0;
-    this.recentlyPlayedPlaylistsDisplayLimit = 2;
-    this.recentlyAddedDisplayLimit = 0;
+    this.recentlyPlayedPlaylistsDisplayLimit = 3;
+    this.recentlyAddedDisplayLimit = 3;
     this.explorerFit = true;
     this.longPressTimer = null;
     this.isLongPressing = false;
@@ -1024,8 +1024,8 @@ class AdvancedMusicPlayer {
     this._discordLastUpdate = null;
     this._discordUpdateTickInterval = null;
     this._discordSendTimer = null;
-    this.librarySortAlphabetically = true;
-    this.libraryReverseOrder = false;
+    this.librarySortAlphabetically = false;
+    this.libraryReverseOrder = true;
     this.isTabVisible = !document.hidden;
     this.handleVisibilityChange = null;
     this.dlQueue = [];
@@ -2599,7 +2599,7 @@ class AdvancedMusicPlayer {
           break;
 
          case 'recentlyPlayedPlaylistsDisplayLimit':
-          this.recentlyPlayedPlaylistsDisplayLimit = result.value ?? 2;
+          this.recentlyPlayedPlaylistsDisplayLimit = result.value ?? 3;
           break;
 
          case 'explorerFit':
@@ -2607,7 +2607,7 @@ class AdvancedMusicPlayer {
           break;
 
          case 'recentlyAddedDisplayLimit':
-          this.recentlyAddedDisplayLimit = result.value ?? 0;
+          this.recentlyAddedDisplayLimit = result.value ?? 3;
           break;
 
          case 'sectionOrder':
@@ -2621,21 +2621,21 @@ class AdvancedMusicPlayer {
     }
   }
   setDefaultDiscoverMoreValuesOnStartup() {
-    this.recentlyAddedDisplayLimit = 0;
+    this.recentlyAddedDisplayLimit = 3;
     this.recentlyPlayedLimit = this.recentlyPlayedLimit || 20;
     this.recentlyPlayedDisplayLimit = 4;
     this.suggestedSongsDisplayLimit = 0;
     this.yourPicksDisplayLimit = 0;
-    this.recentlyPlayedPlaylistsDisplayLimit = 2;
+    this.recentlyPlayedPlaylistsDisplayLimit = 3;
     this.sectionOrder = this._getDefaultSectionOrder().map(s => s.key);
   }
   setDefaultDiscoverMoreValues() {
-    this.recentlyAddedDisplayLimit = 0;
+    this.recentlyAddedDisplayLimit = 3;
     this.recentlyPlayedLimit = this.recentlyPlayedLimit || 20;
     this.recentlyPlayedDisplayLimit = 4;
     this.suggestedSongsDisplayLimit = 0;
     this.yourPicksDisplayLimit = 0;
-    this.recentlyPlayedPlaylistsDisplayLimit = 2;
+    this.recentlyPlayedPlaylistsDisplayLimit = 3;
     this.sectionOrder = this._getDefaultSectionOrder().map(s => s.key);
   }
   async loadDiscoverMoreSettings() {
@@ -2697,12 +2697,6 @@ class AdvancedMusicPlayer {
       max: 10,
       suffix: 'items'
     }, {
-      key: 'recentlyAdded',
-      label: 'Recently Added',
-      limitKey: 'recentlyAddedDisplayLimit',
-      max: 10,
-      suffix: 'songs'
-    }, {
       key: 'suggested',
       label: 'Suggested',
       limitKey: 'suggestedSongsDisplayLimit',
@@ -2720,6 +2714,12 @@ class AdvancedMusicPlayer {
       limitKey: 'recentlyPlayedPlaylistsDisplayLimit',
       max: 5,
       suffix: 'playlists'
+    }, {
+      key: 'recentlyAdded',
+      label: 'Recently Added',
+      limitKey: 'recentlyAddedDisplayLimit',
+      max: 10,
+      suffix: 'songs'
     } ];
   }
   _renderSectionOrderUI() {
@@ -2798,11 +2798,11 @@ class AdvancedMusicPlayer {
       const store = transaction.objectStore('settings');
       const request = store.get('librarySortAlphabetically');
       request.onsuccess = () => {
-        this.librarySortAlphabetically = request.result ? request.result.value : true;
+        this.librarySortAlphabetically = request.result ? request.result.value : false;
         resolve();
       };
       request.onerror = () => {
-        this.librarySortAlphabetically = true;
+        this.librarySortAlphabetically = false;
         resolve();
       };
     });
@@ -2817,11 +2817,11 @@ class AdvancedMusicPlayer {
       const store = transaction.objectStore('settings');
       const request = store.get('libraryReverseOrder');
       request.onsuccess = () => {
-        this.libraryReverseOrder = request.result ? request.result.value : false;
+        this.libraryReverseOrder = request.result ? request.result.value : true;
         resolve();
       };
       request.onerror = () => {
-        this.libraryReverseOrder = false;
+        this.libraryReverseOrder = true;
         resolve();
       };
     });
@@ -2868,7 +2868,7 @@ class AdvancedMusicPlayer {
     const store = transaction.objectStore('settings');
     const request = store.get('librarySortAlphabetically');
     request.onsuccess = () => {
-      this.librarySortAlphabetically = request.result ? request.result.value : true;
+      this.librarySortAlphabetically = request.result ? request.result.value : false;
       if (this.elements.librarySortToggle) {
         this.elements.librarySortToggle.checked = this.librarySortAlphabetically;
       }
@@ -2877,7 +2877,7 @@ class AdvancedMusicPlayer {
       }
     };
     request.onerror = () => {
-      this.librarySortAlphabetically = true;
+      this.librarySortAlphabetically = false;
       if (this.elements.librarySortToggle) {
         this.elements.librarySortToggle.checked = true;
       }
@@ -2891,7 +2891,7 @@ class AdvancedMusicPlayer {
     const store = transaction.objectStore('settings');
     const request = store.get('libraryReverseOrder');
     request.onsuccess = () => {
-      this.libraryReverseOrder = request.result ? request.result.value : false;
+      this.libraryReverseOrder = request.result ? request.result.value : true;
       if (this.elements.libraryReverseToggle) {
         this.elements.libraryReverseToggle.checked = this.libraryReverseOrder;
       }
@@ -2900,7 +2900,7 @@ class AdvancedMusicPlayer {
       }
     };
     request.onerror = () => {
-      this.libraryReverseOrder = false;
+      this.libraryReverseOrder = true;
       if (this.elements.libraryReverseToggle) {
         this.elements.libraryReverseToggle.checked = false;
       }

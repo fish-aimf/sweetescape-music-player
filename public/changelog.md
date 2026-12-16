@@ -953,3 +953,4 @@ Fixed Library search results and sections getting cut off. Deleting letters afte
 In glass mode, pasting a YouTube link into Add Song put the video thumbnail on top of the dialog, covering its close button and the Import/Export tab. The thumbnail now stays in the corner of the window, as it does with solid panels. v86.4.18
 The introduction and tutorial have all new screenshots: glass panels over a sunset photo, and a library of well-known songs with their album covers. v86.4.19
 Share settings links no longer include the website you saved under Disguise, and opening an older link that has one leaves yours unchanged. v86.4.20
+The library and Music Explorer now open with the settings from the shared link: the Classic library layout, library order reversed and not sorted alphabetically, Recently Added shown after Recently Played Playlists, and three items each for Recently Added and Recently Played Playlists. v86.4.21
