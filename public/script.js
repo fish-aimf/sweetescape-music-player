@@ -1619,6 +1619,9 @@ class AdvancedMusicPlayer {
   }
   _setupDelegatedListeners() {
     document.addEventListener('click', e => {
+      if (!this.elements.speedBtn.contains(e.target) && !this.elements.speedOptions.contains(e.target)) {
+        this.elements.speedOptions.classList.remove('show');
+      }
       if (e.target.closest('#resetKeybindsBtn')) {
         this.resetKeybindsToDefault();
       }
@@ -8215,17 +8218,6 @@ class AdvancedMusicPlayer {
   }
   toggleSpeedOptions() {
     this.elements.speedOptions.classList.toggle('show');
-    if (this.elements.speedOptions.classList.contains('show')) {
-      setTimeout(() => {
-        const closeSpeedMenu = e => {
-          if (!this.elements.speedBtn.contains(e.target) && !this.elements.speedOptions.contains(e.target)) {
-            this.elements.speedOptions.classList.remove('show');
-            document.removeEventListener('click', closeSpeedMenu);
-          }
-        };
-        document.addEventListener('click', closeSpeedMenu);
-      }, 0);
-    }
   }
   restartCurrentSong() {
     if (this.isLocalPlayback && this.localAudio) {
@@ -10932,18 +10924,15 @@ class AdvancedMusicPlayer {
         connector.dataset.index = index;
         previewArea.appendChild(connector);
         const setupDragForMarkerGroup = () => {
-          let isDragging = false;
-          let dragStartX = 0;
           const startDrag = e => {
-            isDragging = true;
-            dragStartX = e.clientX;
             marker.classList.add('lyricmaker-marker-dragging');
+            document.addEventListener('mousemove', doDrag);
+            document.addEventListener('mouseup', stopDrag, {
+              once: true
+            });
             e.preventDefault();
           };
           const doDrag = e => {
-            if (!isDragging) {
-              return;
-            }
             const timeline = singleLane;
             const rect = timeline.getBoundingClientRect();
             const x = e.clientX - rect.left;
@@ -10959,16 +10948,12 @@ class AdvancedMusicPlayer {
             }
           };
           const stopDrag = () => {
-            if (isDragging) {
-              isDragging = false;
-              marker.classList.remove('lyricmaker-marker-dragging');
-            }
+            document.removeEventListener('mousemove', doDrag);
+            marker.classList.remove('lyricmaker-marker-dragging');
           };
           marker.addEventListener('mousedown', startDrag);
           preview.addEventListener('mousedown', startDrag);
           connector.addEventListener('mousedown', startDrag);
-          document.addEventListener('mousemove', doDrag);
-          document.addEventListener('mouseup', stopDrag);
         };
         setupDragForMarkerGroup();
       });
