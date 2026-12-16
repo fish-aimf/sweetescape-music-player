@@ -7809,6 +7809,16 @@ class AdvancedMusicPlayer {
       npTime.textContent = timeText;
     }
   }
+  _queueSongPlaying() {
+    return Boolean(this.currentSong?.queueId);
+  }
+  _activeSong() {
+    if (this._queueSongPlaying()) {
+      const { videoId } = this.currentSong;
+      return this.songLibrary.find(song => song.videoId === videoId) || this.currentSong;
+    }
+    return this._getPreviewSource()[this.currentSongIndex];
+  }
   _getPreviewSource() {
     return this.currentPlaylist ? this.currentPlaylist.songs : this.songLibrary;
   }
@@ -7836,7 +7846,7 @@ class AdvancedMusicPlayer {
     const source = this._getPreviewSource();
     const total = source.length;
     const skip = this._navSkipFilter();
-    let idx = this.currentSongIndex;
+    let idx = this.currentSongIndex + (step < 0 && this._queueSongPlaying() ? 1 : 0);
     for (let steps = 0; steps < total; steps++) {
       if (step > 0 && idx >= total - 1 && !this.isPlaylistLooping) {
         return -1;
@@ -7939,7 +7949,7 @@ class AdvancedMusicPlayer {
     }
     const total = source.length;
     const skip = this._navSkipFilter();
-    let idx = this.currentSongIndex;
+    let idx = this.currentSongIndex + (this._queueSongPlaying() ? 1 : 0);
     let steps = 0;
     while (items.length < count && steps < total) {
       idx = (idx - 1 + total) % total;
@@ -7951,7 +7961,6 @@ class AdvancedMusicPlayer {
         ...this._songToPreviewItem(candidate),
         index: idx
       });
-      if (idx === this.currentSongIndex) break;
     }
     return items.slice(0, count);
   }
@@ -8285,7 +8294,7 @@ class AdvancedMusicPlayer {
     this.renderPlaylistSidebar();
     if (this.currentPlaylist && this.isPlaying) {
       const currentSongEntryId = this.currentPlaylist.songs[this.currentSongIndex].entryId || 'id_' + this.currentPlaylist.songs[this.currentSongIndex].videoId;
-      if (entryId === currentSongEntryId) {
+      if (entryId === currentSongEntryId && !this._queueSongPlaying()) {
         this.playNextNonSkippedSong();
       } else {
         this.updatePlayerUI();
@@ -8484,20 +8493,13 @@ class AdvancedMusicPlayer {
   updatePlayerUI() {
     this.syncAlbumArtBackdrop();
     this.syncMixLabPlayback();
-    let currentSong;
-    if (this.currentPlaylist && this.currentPlaylist.songs[this.currentSongIndex]) {
-      currentSong = this.currentPlaylist.songs[this.currentSongIndex];
-    } else if (this.songLibrary[this.currentSongIndex]) {
-      currentSong = this.songLibrary[this.currentSongIndex];
-    } else {
-      if (this.ytPlayer && this.ytPlayer.getVideoData) {
-        try {
-          const videoData = this.ytPlayer.getVideoData();
-          const currentVideoId = videoData.video_id;
-          currentSong = this.songLibrary.find(s => s.videoId === currentVideoId) || this.currentPlaylist && this.currentPlaylist.songs.find(s => s.videoId === currentVideoId);
-        } catch (error) {
-          console.warn('Could not get current video data:', error);
-        }
+    let currentSong = this._activeSong();
+    if (!currentSong && this.ytPlayer?.getVideoData) {
+      try {
+        const { video_id: currentVideoId } = this.ytPlayer.getVideoData();
+        currentSong = this.songLibrary.find(s => s.videoId === currentVideoId) || this.currentPlaylist?.songs.find(s => s.videoId === currentVideoId);
+      } catch (error) {
+        console.warn('Could not get current video data:', error);
       }
     }
     if (!currentSong) {
@@ -8847,6 +8849,7 @@ class AdvancedMusicPlayer {
     }) ]);
     const term = this.elements.sidebarSearchInput ? this.elements.sidebarSearchInput.value.trim() : '';
     const rebuilt = key !== this._sidebarKey;
+    const current = this._queueSongPlaying() ? -1 : this.currentSongIndex;
     if (rebuilt) {
       const scrollTop = list.scrollTop;
       this._sidebarKey = key;
@@ -8859,12 +8862,12 @@ class AdvancedMusicPlayer {
       list.scrollTop = scrollTop;
     } else {
       list.querySelector(':scope > .active')?.classList.remove('active');
-      list.children[this.currentSongIndex]?.classList.add('active');
+      list.children[current]?.classList.add('active');
     }
     if (rebuilt && term || term !== this._sidebarTerm) {
       this.filterPlaylistSidebarSongs(term);
     }
-    const spot = `${this.playlistSidebarMode}|${this.currentPlaylist.id}|${this.currentSongIndex}`;
+    const spot = `${this.playlistSidebarMode}|${this.currentPlaylist.id}|${current}`;
     if (spot !== this._sidebarSpot) {
       this._sidebarSpot = spot;
       list.querySelector(':scope > .active')?.scrollIntoView({
@@ -8883,7 +8886,7 @@ class AdvancedMusicPlayer {
       const entryId = song.entryId || 'id_' + song.videoId;
       const skipped = this.temporarilySkippedSongs.has(entryId);
       songCard.dataset.entryId = entryId;
-      songCard.classList.toggle('active', index === this.currentSongIndex);
+      songCard.classList.toggle('active', index === this.currentSongIndex && !this._queueSongPlaying());
       songCard.classList.toggle('temporarily-skipped', skipped);
       songCard.innerHTML = `<div class="song-card-info"><div class="song-card-title"></div><div class="song-card-meta"></div></div><div class="song-card-actions"><button type="button" class="song-card-btn play-btn" title="Play this song"><i class="fas fa-play"></i></button><button type="button" class="song-card-btn skip-btn${skipped ? ' active' : ''}" title="${skipped ? 'Stop skipping' : 'Skip for now'}"><i class="fas fa-ban"></i></button></div>`;
       songCard.prepend(this._buildCoverImage(source, 'song-card-thumbnail'));
@@ -8917,7 +8920,7 @@ class AdvancedMusicPlayer {
       songElement.classList.add('sidebar-song-item');
       const entryId = song.entryId || 'id_' + song.videoId;
       songElement.dataset.entryId = entryId;
-      songElement.classList.toggle('active', index === this.currentSongIndex);
+      songElement.classList.toggle('active', index === this.currentSongIndex && !this._queueSongPlaying());
       songElement.classList.toggle('temporarily-skipped', this.temporarilySkippedSongs.has(entryId));
       songElement.innerHTML = `<span class="sidebar-song-index">${index + 1}</span><span class="sidebar-song-text"><span class="sidebar-song-title"></span><span class="sidebar-song-artist"></span></span>`;
       songElement.querySelector('.sidebar-song-title').textContent = source.name;
@@ -9978,7 +9981,7 @@ class AdvancedMusicPlayer {
       this.elements.lyricsPane.appendChild(emptyMessage);
       return;
     }
-    const currentSong = this.currentPlaylist ? this.currentPlaylist.songs[this.currentSongIndex] : this.songLibrary[this.currentSongIndex];
+    const currentSong = this._activeSong();
     if (!currentSong) {
       const errorMessage = document.createElement('div');
       errorMessage.classList.add('error-message');
@@ -10185,7 +10188,7 @@ class AdvancedMusicPlayer {
     return KaraokeEncoder.generateURL(song.videoId, lines);
   }
   async shareKaraokeURL() {
-    const currentSong = this.currentPlaylist ? this.currentPlaylist.songs[this.currentSongIndex] : this.songLibrary[this.currentSongIndex];
+    const currentSong = this._activeSong();
     if (!currentSong) {
       this.showNotification('No song is currently playing', 'error');
       return;
@@ -11232,7 +11235,7 @@ class AdvancedMusicPlayer {
     dialog.open();
   }
   resolveLyricsStageSong() {
-    const song = this.currentPlaylist ? this.currentPlaylist.songs?.[this.currentSongIndex] : this.songLibrary[this.currentSongIndex];
+    const song = this._activeSong();
     if (!song) {
       return {
         song: null,
@@ -11591,7 +11594,7 @@ class AdvancedMusicPlayer {
     if (!stage.open) {
       return;
     }
-    const song = this.currentPlaylist ? this.currentPlaylist.songs?.[this.currentSongIndex] : this.songLibrary[this.currentSongIndex];
+    const song = this._activeSong();
     if (stage.dirty || (song || null) !== stage.song || (stage.source?.lyrics || '') !== stage.text) {
       this.loadLyricsStageSong();
     }
@@ -12339,6 +12342,12 @@ class AdvancedMusicPlayer {
       this.showNotification(`Skipped ${this._songCountText(dropped)} in the queue without an offline file (Offline songs only is on)`, 'info');
     }
   }
+  _replayCurrentSong() {
+    const playing = this.isLocalPlayback ? this.localAudio?.paused === false : this.ytPlayerReady && this.ytPlayer.getPlayerState() === YT.PlayerState.PLAYING;
+    if (this.currentSong && !playing) {
+      this.playSongById(this.currentSong.videoId);
+    }
+  }
   _consumeQueueHead() {
     this._dropBlockedQueueSongs();
     if (!this.songQueue.length) {
@@ -12353,11 +12362,7 @@ class AdvancedMusicPlayer {
       if (this.elements.autoplayBtn) {
         this.elements.autoplayBtn.classList.remove('active');
       }
-      if (this.ytPlayer) {
-        this.ytPlayer.stopVideo();
-      }
-      this.isPlaying = false;
-      this.updatePlayerUI();
+      this._haltPlayback();
       this.updateQueueVisualIndicators();
       this._queueRefreshPanel();
       return true;
@@ -12371,6 +12376,7 @@ class AdvancedMusicPlayer {
       this.updateQueueVisualIndicators();
       this._queueRefreshPanel();
       this.updatePlayerUI();
+      this._replayCurrentSong();
       return true;
     }
     if (block.type === 'song') {
@@ -12388,11 +12394,9 @@ class AdvancedMusicPlayer {
       this._debouncedSaveQueue();
       this.updateQueueVisualIndicators();
       this._queueRefreshPanel();
-      const songInLibrary = this.songLibrary.find(s => s.videoId === block.videoId);
-      if (songInLibrary) {
-        this.currentSongIndex = this.songLibrary.findIndex(s => s.id === songInLibrary.id);
+      if (!this.currentSong) {
+        this.currentSongIndex = Math.max(0, this.songLibrary.findIndex(s => s.videoId === block.videoId));
       }
-      this.currentPlaylist = null;
       this.currentSong = block;
       this.saveRecentlyPlayedSong(block);
       this.playSongById(block.videoId);
@@ -12418,7 +12422,7 @@ class AdvancedMusicPlayer {
     const seen = new Map();
     let pos = 0;
     this.songQueue.forEach(block => {
-      if (block.type === 'stop') {
+      if (block.type !== 'song') {
         return;
       }
       if (!seen.has(block.videoId)) {
@@ -20202,7 +20206,7 @@ class AdvancedMusicPlayer {
   playMixLabTrack(key) {
     if (this.isMixLabActive()) {
       const index = this.currentPlaylist.songs.findIndex(song => song.mixKey === key);
-      if (index === this.currentSongIndex) {
+      if (index === this.currentSongIndex && !this._queueSongPlaying()) {
         this.togglePlayPause();
         return;
       }
