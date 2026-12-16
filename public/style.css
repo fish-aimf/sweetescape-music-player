@@ -8481,7 +8481,6 @@ body:has(#ytPlayer.fullscreen-video) {
   transition:
     opacity 0.15s ease,
     transform 0.15s ease;
-  pointer-events: none;
 }
 .transport-preview-popup.visible {
   opacity: 1;
@@ -8504,8 +8503,19 @@ body:has(#ytPlayer.fullscreen-video) {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
   padding: 6px;
+  border: 0;
   border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+}
+button.transport-preview-item {
+  cursor: pointer;
+}
+button.transport-preview-item:hover {
+  background: var(--bg-primary);
 }
 .transport-preview-item + .transport-preview-item {
   margin-top: 2px;

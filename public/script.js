@@ -7635,15 +7635,17 @@ class AdvancedMusicPlayer {
       this._haltPlayback();
       return;
     }
-    this.currentSongIndex = index;
-    const currentSong = source[this.currentSongIndex];
-    this.currentSong = currentSong;
-    this.saveRecentlyPlayedSong(currentSong);
-    if (this.currentPlaylist) {
-      this.playSongById(currentSong.videoId);
-    } else {
-      this.playCurrentSong();
+    this._playSourceIndex(index);
+  }
+  _playSourceIndex(index) {
+    const song = this._getPreviewSource()[index];
+    if (!song) {
+      return;
     }
+    this.currentSongIndex = index;
+    this.currentSong = song;
+    this.saveRecentlyPlayedSong(song);
+    this.playSongById(song.videoId);
     this.updateCurrentSongDisplay();
     this._discordScheduleSend();
   }
@@ -7657,27 +7659,7 @@ class AdvancedMusicPlayer {
       this._noPlayableSong();
       return;
     }
-    this.currentSongIndex = index;
-    const song = source[this.currentSongIndex];
-    this.currentSong = this.currentPlaylist ? this.songLibrary.find(s => s.id === song.id) ?? song : song;
-    this.saveRecentlyPlayedSong(song);
-    if (this.currentPlaylist) {
-      this.playSongById(song.videoId);
-    } else {
-      this.playCurrentSong();
-    }
-    this.updateCurrentSongDisplay();
-    this._discordScheduleSend();
-  }
-  playCurrentSong() {
-    if (!this.songLibrary.length) {
-      return;
-    }
-    const currentSong = this.songLibrary[this.currentSongIndex];
-    this.currentSong = currentSong;
-    this.playSongById(currentSong.videoId);
-    this.updateCurrentSongDisplay();
-    this._discordScheduleSend();
+    this._playSourceIndex(index);
   }
   playSongFromPlaylist(index) {
     if (!this.currentPlaylist || index >= this.currentPlaylist.songs.length) {
@@ -7802,7 +7784,8 @@ class AdvancedMusicPlayer {
       if (block.type === 'song' && (!offline || offline.has(block.id) || offline.has(block.videoId))) {
         items.push({
           ...this._songToPreviewItem(block),
-          queued: true
+          queued: true,
+          queueId: block.queueId
         });
       }
     }
@@ -7820,7 +7803,10 @@ class AdvancedMusicPlayer {
           if (!candidate) continue;
           if (idx <= this.currentSongIndex && !this.isPlaylistLooping) break;
           if (skip?.(candidate)) continue;
-          items.push(this._songToPreviewItem(candidate));
+          items.push({
+            ...this._songToPreviewItem(candidate),
+            index: idx
+          });
           if (idx === this.currentSongIndex) break;
         }
       }
@@ -7843,14 +7829,28 @@ class AdvancedMusicPlayer {
       const candidate = source[idx];
       if (!candidate) continue;
       if (skip?.(candidate)) continue;
-      items.push(this._songToPreviewItem(candidate));
+      items.push({
+        ...this._songToPreviewItem(candidate),
+        index: idx
+      });
       if (idx === this.currentSongIndex) break;
     }
     return items.slice(0, count);
   }
-  _buildTransportPreviewPopup(items, label) {
-    const popup = document.createElement('div');
-    popup.className = 'transport-preview-popup';
+  _playPreviewItem(item) {
+    if (!item.queueId) {
+      this._playSourceIndex(item.index);
+      return;
+    }
+    const index = this.songQueue.findIndex(block => block.queueId === item.queueId);
+    if (index === -1) {
+      return;
+    }
+    this.songQueue.unshift(...this.songQueue.splice(index, 1));
+    this._consumeQueueHead();
+  }
+  _fillTransportPreview(popup, items, label) {
+    popup.replaceChildren();
     const title = document.createElement('div');
     title.className = 'transport-preview-title';
     title.textContent = label;
@@ -7860,63 +7860,92 @@ class AdvancedMusicPlayer {
       empty.className = 'transport-preview-empty';
       empty.textContent = 'Nothing queued.';
       popup.appendChild(empty);
-      return popup;
+      return;
     }
     items.forEach(item => {
-      const row = document.createElement('div');
+      const row = document.createElement(item.isMarker ? 'div' : 'button');
       row.className = 'transport-preview-item';
       if (item.isMarker) {
         row.classList.add('transport-preview-marker');
         row.innerHTML = `<i class="fas fa-info-circle"></i><span>${this.escapeHtml(item.name)}</span>`;
       } else {
         row.innerHTML = `\n          <img class="transport-preview-thumb" src="${this.escapeHtml(item.thumbnailUrl)}" alt="" loading="lazy">\n          <div class="transport-preview-info">\n            <div class="transport-preview-name">${this.escapeHtml(item.name)}</div>\n            ${item.author ? `<div class="transport-preview-author">${this.escapeHtml(item.author)}</div>` : ''}\n          </div>\n        `;
+        row.type = 'button';
+        row.tabIndex = -1;
+        row.title = `Play ${item.name}`;
+        row.addEventListener('mousedown', e => e.preventDefault());
+        row.addEventListener('click', () => this._playPreviewItem(item));
       }
       popup.appendChild(row);
     });
-    return popup;
   }
   showTransportPreview(anchorEl, direction) {
     this.hideTransportPreview();
-    const items = direction === 'next' ? this.getUpcomingSongsPreview(3) : this.getPreviousSongsPreview(3);
-    const label = direction === 'next' ? 'Next Up' : 'Previously Played';
-    const popup = this._buildTransportPreviewPopup(items, label);
+    const popup = document.createElement('div');
+    popup.className = 'transport-preview-popup';
+    popup.addEventListener('pointerenter', () => clearTimeout(this._transportPreviewTimer));
+    popup.addEventListener('pointerleave', () => this._scheduleTransportPreviewHide());
     document.body.appendChild(popup);
+    this._transportPreview = {
+      popup,
+      anchorEl,
+      direction,
+      key: null
+    };
+    this.refreshTransportPreview();
+    requestAnimationFrame(() => popup.classList.add('visible'));
+  }
+  refreshTransportPreview() {
+    const preview = this._transportPreview;
+    if (!preview) {
+      return;
+    }
+    const { popup, anchorEl, direction } = preview;
+    if (!anchorEl.getClientRects().length) {
+      this.hideTransportPreview();
+      return;
+    }
+    const items = direction === 'next' ? this.getUpcomingSongsPreview(3) : this.getPreviousSongsPreview(3);
+    const key = JSON.stringify(items);
+    if (key === preview.key) {
+      return;
+    }
+    preview.key = key;
+    this._fillTransportPreview(popup, items, direction === 'next' ? 'Next Up' : 'Previous Songs');
     const rect = anchorEl.getBoundingClientRect();
-    const popupRect = popup.getBoundingClientRect();
-    let top = rect.top - popupRect.height - 10;
+    let top = rect.top - popup.offsetHeight - 10;
     if (top < 8) {
       top = rect.bottom + 10;
     }
-    let left = rect.left + rect.width / 2 - popupRect.width / 2;
-    left = Math.max(8, Math.min(left, window.innerWidth - popupRect.width - 8));
+    let left = rect.left + rect.width / 2 - popup.offsetWidth / 2;
+    left = Math.max(8, Math.min(left, window.innerWidth - popup.offsetWidth - 8));
     popup.style.top = `${top + window.scrollY}px`;
     popup.style.left = `${left + window.scrollX}px`;
-    requestAnimationFrame(() => popup.classList.add('visible'));
-    this._transportPreviewEl = popup;
   }
   hideTransportPreview() {
-    if (this._transportPreviewEl) {
-      this._transportPreviewEl.remove();
-      this._transportPreviewEl = null;
-    }
+    clearTimeout(this._transportPreviewTimer);
+    this._transportPreview?.popup.remove();
+    this._transportPreview = null;
+  }
+  _scheduleTransportPreviewHide() {
+    clearTimeout(this._transportPreviewTimer);
+    this._transportPreviewTimer = setTimeout(() => this.hideTransportPreview(), 220);
   }
   setupTransportHoverPreviews() {
     const bind = (id, direction) => {
       const btn = document.getElementById(id);
       if (!btn) return;
-      let hoverTimer = null;
-      btn.addEventListener('mouseenter', () => {
-        clearTimeout(hoverTimer);
-        hoverTimer = setTimeout(() => this.showTransportPreview(btn, direction), 500);
+      btn.addEventListener('pointerenter', e => {
+        if (e.pointerType !== 'mouse') {
+          return;
+        }
+        clearTimeout(this._transportPreviewTimer);
+        if (this._transportPreview?.anchorEl === btn) {
+          return;
+        }
+        this._transportPreviewTimer = setTimeout(() => this.showTransportPreview(btn, direction), this._transportPreview ? 120 : 500);
       });
-      btn.addEventListener('mouseleave', () => {
-        clearTimeout(hoverTimer);
-        this.hideTransportPreview();
-      });
-      btn.addEventListener('click', () => {
-        clearTimeout(hoverTimer);
-        this.hideTransportPreview();
-      });
+      btn.addEventListener('pointerleave', () => this._scheduleTransportPreviewHide());
     };
     bind('prevBtn', 'prev');
     bind('nextBtn', 'next');
@@ -8386,6 +8415,7 @@ class AdvancedMusicPlayer {
     this.updatePageTitle();
     this.syncMediaSession(currentSong);
     this.updateNowPlayingView();
+    this.refreshTransportPreview();
   }
   _nextSongLabel(currentSong) {
     if (!this.isAutoplayEnabled) {
@@ -9050,6 +9080,7 @@ class AdvancedMusicPlayer {
   updateCurrentSongDisplay() {
     this.syncAlbumArtBackdrop();
     this._syncLibraryPlayingState();
+    this.refreshTransportPreview();
     if (!this.currentSong) {
       this.hideCurrentSongSection();
       this.hideNowPlayingTab();
@@ -24555,4 +24586,4 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initializeMusicPlayer);
 } else {
   initializeMusicPlayer();
-}
+}
