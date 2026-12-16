@@ -14867,16 +14867,11 @@ class AdvancedMusicPlayer {
         youtubeRed: this.elements.youtubeRedColorPicker?.value || '#ff0000'
       };
       const themeString = JSON.stringify(themeData, null, 2);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(themeString).then(() => {
-          this.showNotification('Theme exported to clipboard!', 'success');
-        }).catch(err => {
-          console.error('Failed to copy theme: ', err);
-          this.fallbackCopyToClipboard(themeString);
-        });
-      } else {
-        this.fallbackCopyToClipboard(themeString);
-      }
+      const copied = navigator.clipboard ? navigator.clipboard.writeText(themeString) : Promise.reject(new Error('Clipboard unavailable'));
+      copied.then(() => this.showNotification('Theme exported to clipboard!', 'success')).catch(error => {
+        console.warn('Could not copy the theme:', error);
+        this.showExportModal(themeString, 'Export theme');
+      });
     } catch (error) {
       console.error('Export error:', error);
       this.showNotification('Failed to export theme', 'error');
