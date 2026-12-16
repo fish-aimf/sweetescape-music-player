@@ -4472,6 +4472,9 @@ class AdvancedMusicPlayer {
     return song.videoId && !song.localFileHandle ? `<button class="song-card-btn download-btn" data-song-id="${this.escapeHtml(song.id)}" title="Download"><i class="fas fa-download"></i></button>` : '';
   }
   _syncSongRow(song) {
+    if (this.dataSaverActive('offline')) {
+      this.debouncedUpdatePlayerUI();
+    }
     document.querySelectorAll(`.song-item .favorite-btn[data-song-id="${song.id}"]`).forEach(favoriteBtn => {
       const actions = favoriteBtn.parentElement;
       favoriteBtn.title = song.favorite ? 'Unfavourite' : 'Favourite';
@@ -7779,6 +7782,7 @@ class AdvancedMusicPlayer {
   }
   getUpcomingSongsPreview(count = 3) {
     const items = [];
+    const offline = this.dataSaverActive('offline') ? this._offlineSongKeys() : null;
     for (const block of this.songQueue) {
       if (items.length >= count) break;
       if (block.type === 'stop') {
@@ -7795,19 +7799,17 @@ class AdvancedMusicPlayer {
         });
         break;
       }
-      if (block.type === 'song') {
-        items.push(this._songToPreviewItem(block));
+      if (block.type === 'song' && (!offline || offline.has(block.id) || offline.has(block.videoId))) {
+        items.push({
+          ...this._songToPreviewItem(block),
+          queued: true
+        });
       }
     }
     if (items.length < count && !items.some(i => i.isMarker)) {
       const source = this._getPreviewSource();
       const skip = this._navSkipFilter();
-      if (source.length && this.isLooping) {
-        const current = source[this.currentSongIndex];
-        if (current) {
-          items.push(this._songToPreviewItem(current));
-        }
-      } else if (source.length) {
+      if (source.length) {
         const total = source.length;
         let idx = this.currentSongIndex;
         let steps = 0;
@@ -8038,6 +8040,7 @@ class AdvancedMusicPlayer {
   togglePlaylistLoop() {
     this.isPlaylistLooping = !this.isPlaylistLooping;
     this.updatePlaylistLoopButton();
+    this.updatePlayerUI();
     this.saveSetting('isPlaylistLooping', this.isPlaylistLooping);
   }
   updatePlaylistLoopButton() {
@@ -8368,28 +8371,7 @@ class AdvancedMusicPlayer {
       return;
     }
     this.elements.currentSongName.textContent = currentSong.name;
-    if (!this.isAutoplayEnabled) {
-      this.elements.nextSongName.textContent = 'Autoplay disabled';
-    } else if (this.isLooping) {
-      this.elements.nextSongName.textContent = currentSong.name;
-    } else if (this.songQueue.length > 0) {
-      const next = this.songQueue[0];
-      if (next.type === 'stop') {
-        this.elements.nextSongName.textContent = 'Stop Autoplay';
-      } else if (next.type === 'loop') {
-        this.elements.nextSongName.textContent = 'Loop Previous Song Forever';
-      } else {
-        this.elements.nextSongName.textContent = `Queue: ${next.name}`;
-      }
-    } else {
-      const source = this.currentPlaylist ? this.currentPlaylist.songs : this.songLibrary;
-      if (this.currentSongIndex === source.length - 1 && !this.isPlaylistLooping) {
-        this.elements.nextSongName.textContent = 'End of playlist';
-      } else {
-        const nextSongIndex = (this.currentSongIndex + 1) % source.length;
-        this.elements.nextSongName.textContent = source[nextSongIndex].name;
-      }
-    }
+    this.elements.nextSongName.textContent = this._nextSongLabel(currentSong);
     const playPauseIcon = this.elements.playPauseBtn.querySelector('i');
     if (playPauseIcon) {
       playPauseIcon.classList.remove('fa-play', 'fa-pause');
@@ -8404,6 +8386,22 @@ class AdvancedMusicPlayer {
     this.updatePageTitle();
     this.syncMediaSession(currentSong);
     this.updateNowPlayingView();
+  }
+  _nextSongLabel(currentSong) {
+    if (!this.isAutoplayEnabled) {
+      return 'Autoplay disabled';
+    }
+    if (this.isLooping) {
+      return currentSong.name;
+    }
+    const next = this.getUpcomingSongsPreview(1)[0];
+    if (next) {
+      return next.queued ? `Queue: ${next.name}` : next.name;
+    }
+    if (this._playableIndex(1) === -1) {
+      return 'End of playlist';
+    }
+    return this.dataSaverActive('offline') ? 'No offline songs' : 'Nothing to play';
   }
   watchInstallPrompt() {
     window.addEventListener('beforeinstallprompt', event => {
@@ -12163,7 +12161,25 @@ class AdvancedMusicPlayer {
     clearTimeout(this._saveQueueTimer);
     this._saveQueueTimer = setTimeout(() => this.saveQueue(), 300);
   }
+  _dropBlockedQueueSongs() {
+    if (!this.songQueue.length || !this.dataSaverActive('offline')) {
+      return;
+    }
+    const offline = this._offlineSongKeys();
+    let dropped = 0;
+    while (this.songQueue[0]?.type === 'song' && !offline.has(this.songQueue[0].id) && !offline.has(this.songQueue[0].videoId)) {
+      this.songQueue.shift();
+      dropped++;
+    }
+    if (dropped) {
+      this._debouncedSaveQueue();
+      this.updateQueueVisualIndicators();
+      this._queueRefreshPanel();
+      this.showNotification(`Skipped ${this._songCountText(dropped)} in the queue without an offline file (Offline songs only is on)`, 'info');
+    }
+  }
   _consumeQueueHead() {
+    this._dropBlockedQueueSongs();
     if (!this.songQueue.length) {
       return false;
     }
@@ -16074,6 +16090,7 @@ class AdvancedMusicPlayer {
     if (this.dataSaverActive('offline')) {
       this.stopStreaming();
     }
+    this.updatePlayerUI();
   }
   stopStreaming() {
     try {
@@ -16199,6 +16216,7 @@ class AdvancedMusicPlayer {
     this.offlineFolder.handle = null;
     this.saveOfflineFolder();
     this.renderOfflineFolder();
+    this.updatePlayerUI();
     this.showNotification(`Forgot ${name}. Songs keep the files they are linked to.`, 'success');
   }
   async offlineFolderAllowed(ask) {
