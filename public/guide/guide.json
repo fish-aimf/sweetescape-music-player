@@ -93,7 +93,7 @@
     },
     {
       "id": "library-layout",
-      "target": ".library-customize-btn",
+      "target": "#customizeLibraryBtn",
       "prepare": { "tab": "library" },
       "title": "Customize this page",
       "body": "Opens a panel you can drag anywhere, while the page behind it updates live. Hover a section in the panel to outline it on the page. Start from a layout (Classic, Shelves, Gallery, Mosaic, Videos, Compact or Just songs), set the style for the whole page (cover size, square or wide covers, corners, panels, titles, names on hover, spacing), then move, hide, rename and restyle each part. Surprise me rolls a random layout. Press Done or Esc when you are finished.",

@@ -3182,16 +3182,6 @@ class AdvancedMusicPlayer {
         }));
       }
       view.appendChild(empty);
-    } else if (!editing) {
-      const bar = UI.el('div', 'library-customize');
-      bar.appendChild(UI.button('Customize this page', {
-        variant: 'ghost',
-        size: 'sm',
-        icon: 'fa-pen',
-        className: 'library-customize-btn',
-        onClick: () => this.customizeLibrary()
-      }));
-      view.appendChild(bar);
     }
     this._bindLibraryTiles(view);
     if (!editing) {
@@ -3958,6 +3948,7 @@ class AdvancedMusicPlayer {
   }
   _setupLibraryLayout() {
     document.getElementById('libraryCustomizeBtn')?.addEventListener('click', () => this.customizeLibrary());
+    document.getElementById('customizeLibraryBtn')?.addEventListener('click', () => this.libraryEditing ? this.finishLibraryEditing() : this.customizeLibrary());
   }
   _stableShuffle(list, store, key) {
     const rank = this[store] ||= new Map();
@@ -5992,7 +5983,7 @@ class AdvancedMusicPlayer {
     const heading = UI.el('h3', 'welcome-layout-title');
     heading.textContent = 'Pick a look for your Library';
     const note = UI.el('p', 'welcome-layout-note');
-    note.textContent = 'Change it whenever you like: Customize this page, at the bottom of the Library tab, lets you move, hide and restyle every part.';
+    note.textContent = 'Change it whenever you like: the sliders button beside Modify Library lets you move, hide and restyle every part.';
     const presets = UI.el('div', 'library-presets');
     presets.setAttribute('role', 'group');
     presets.setAttribute('aria-label', 'Library layouts');

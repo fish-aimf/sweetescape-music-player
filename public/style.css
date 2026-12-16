@@ -11063,10 +11063,9 @@ body:has(#ytPlayer.fullscreen-video) {
 .lib-chip.is-create .lib-chip__name {
   color: var(--text-secondary);
 }
-.library-customize {
-  display: flex;
-  flex: 0 0 auto;
-  justify-content: center;
+#customizeLibraryBtn {
+  flex-shrink: 0;
+  margin-left: 4px;
 }
 .ui-select.library-edit-select {
   width: auto;
