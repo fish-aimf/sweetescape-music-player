@@ -960,3 +960,4 @@ The introduction and tutorial screenshots now show the full-window layout and th
 The Billboard Hot 100 chart and the lyric maker now open truly full screen, without a thin border of the page showing around the edges. v87.0.2
 The Library, Playlists, Now Playing and Lyrics tabs light up in your theme colour when you hover over them. v87.0.3
 Songs in From your library get bigger covers and text on large screens, so the list you use most stays easy to read instead of shrinking next to the album art. v87.0.4
+The player bar shows the album cover of the song that is playing, next to its name. v87.0.5

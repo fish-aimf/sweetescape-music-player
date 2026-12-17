@@ -8601,6 +8601,7 @@ class AdvancedMusicPlayer {
     this.syncAlbumArtBackdrop();
     this.syncMixLabPlayback();
     const currentSong = this._activeSong();
+    this._syncBarCover(currentSong);
     if (!currentSong) {
       this.elements.currentSongName.textContent = 'No Song Playing';
       this.elements.nextSongName.textContent = '-';
@@ -8631,6 +8632,27 @@ class AdvancedMusicPlayer {
     this.syncMediaSession(currentSong);
     this.updateNowPlayingView();
     this.refreshTransportPreview();
+  }
+  _syncBarCover(song) {
+    const img = document.querySelector('#barCover > img');
+    if (!img) {
+      return;
+    }
+    const art = song ? this.songLibrary.find(item => item.videoId === song.videoId) || song : null;
+    const custom = /^https?:\/\//i.test(art?.thumbnailUrl || '') && !art.thumbnailUrl.includes('i.ytimg.com/') ? art.thumbnailUrl : '';
+    const src = custom || (art?.videoId ? `https://i.ytimg.com/vi/${encodeURIComponent(art.videoId)}/mqdefault.jpg` : '');
+    if (img.dataset.src === src) {
+      return;
+    }
+    img.dataset.src = src;
+    img.hidden = true;
+    if (!src) {
+      img.removeAttribute('src');
+      return;
+    }
+    img.onload = () => img.hidden = false;
+    img.onerror = () => img.hidden = true;
+    img.src = src;
   }
   _nextSongLabel(currentSong) {
     if (!this.isAutoplayEnabled) {

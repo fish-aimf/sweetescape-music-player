@@ -971,6 +971,26 @@ body[data-playlist-panel="left"] .watermark {
 .timer-status {
   text-align: center;
 }
+.now-playing-cover {
+  position: relative;
+  display: none;
+  grid-area: cover;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
+}
+.now-playing-cover > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 @media (min-width: 901px) {
   .now-playing {
     display: grid;
@@ -996,24 +1016,38 @@ body[data-playlist-panel="left"] .watermark {
       "info volume progress";
   }
   .now-playing .now-playing-info {
+    display: grid;
     grid-area: info;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "cover name"
+      "cover next";
+    align-items: center;
+    column-gap: 0.75rem;
     min-width: 0;
     margin: 0;
     padding: 0;
     text-align: left;
   }
-  .now-playing-info > div {
+  .now-playing-info > :is(.current-song, .next-song) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .now-playing-info .current-song {
+    grid-area: name;
+    align-self: end;
     font-weight: 600;
   }
   .now-playing-info .next-song {
+    grid-area: next;
+    align-self: start;
     margin-top: 0.125rem;
     color: var(--text-secondary);
     font-size: 0.8125rem;
+  }
+  .now-playing-cover {
+    display: flex;
   }
   .now-playing .player-controls {
     grid-area: controls;
