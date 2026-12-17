@@ -3227,7 +3227,7 @@ class AdvancedMusicPlayer {
       this._measureLibraryColumns(render);
       const fills = [];
       render.fills.forEach(fill => fill.node.isConnected ? fills.push(fill) : render.fills.delete(fill));
-      for (let round = 0; round < 4 && (round === 0 || this._shrinkLibraryCovers(render, fills)); round++) {
+      for (let round = 0; round < 4 && (round === 0 || this._fitLibraryCovers(render, fills)); round++) {
         fills.filter(fill => !fill.fit).forEach(fill => fill.run());
         fills.filter(fill => fill.fit).forEach(fill => fill.run());
       }
@@ -3274,6 +3274,7 @@ class AdvancedMusicPlayer {
       ratio,
       low,
       cols: colsFor(cover),
+      baseCols: colsFor(cover),
       maxCols: colsFor(low),
       chipCols: Math.max(1, Math.round((width + gap) / (size('--lib-chip') * zoom + gap)))
     });
@@ -3285,12 +3286,12 @@ class AdvancedMusicPlayer {
     render.view.style.setProperty('--lib-cols', render.cols);
     render.view.style.setProperty('--lib-chip-cols', render.chipCols);
   }
-  _shrinkLibraryCovers(render, fills) {
+  _fitLibraryCovers(render, fills) {
     const fit = fills.find(fill => fill.fit);
     const list = fit?.node;
     const first = list?.firstElementChild;
     const thumb = [ ...render.view.querySelectorAll('.playlist-shelf-tile > .playlist-shelf-thumb') ].find(node => node.offsetHeight > 0)?.offsetHeight;
-    if (!first || !thumb || !render.maxCols || render.cols >= render.maxCols) {
+    if (!first || !thumb || render.baseCols >= render.maxCols) {
       return false;
     }
     const grid = list.classList.contains('lib-grid');
@@ -3303,15 +3304,20 @@ class AdvancedMusicPlayer {
     const pane = this.elements.songLibrary;
     const space = list.parentElement.clientHeight - Math.max(0, pane.scrollHeight - pane.clientHeight);
     const coverFor = rows => (space + coverRows * thumb - rows * text - (rows - 1) * gap) / (coverRows + (grid ? rows : 0));
+    const smallest = ((render.width + render.gap) / render.maxCols - render.gap) / render.ratio;
     let rows = Math.min(AdvancedMusicPlayer.LIBRARY_FIT_ROWS[grid ? 'grid' : 'list'], Math.ceil(fit.total / (grid ? render.cols : render.chipCols)));
-    while (rows > 1 && coverFor(rows) < render.low) {
+    while (rows > 1 && coverFor(rows) < smallest) {
       rows--;
     }
     const height = coverFor(rows);
-    if (height >= thumb - 0.5) {
+    if (Math.abs(height - thumb) < 0.5) {
       return false;
     }
-    render.cols = Math.min(render.maxCols, Math.max(render.cols + 1, Math.ceil((render.width + render.gap) / (height * render.ratio + render.gap))));
+    const cols = Math.min(render.maxCols, Math.max(render.baseCols, Math.ceil((render.width + render.gap) / (height * render.ratio + render.gap))));
+    if (cols === render.cols) {
+      return false;
+    }
+    render.cols = cols;
     this._applyLibraryColumns(render);
     return true;
   }

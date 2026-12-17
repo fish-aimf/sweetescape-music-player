@@ -141,8 +141,9 @@ The file has four layers, in order:
   option is a `--lib-share` of the library pane's height, clamped to `--lib-cover-min` / `--lib-cover-max`) and sets
   `--lib-cols` / `--lib-chip-cols` once for the page so every grid lines up, then each section's fill re-runs (fixed
   rows first, then Fill the page). When Fill the page would get fewer than `LIBRARY_FIT_ROWS` rows (3 for a list, 2
-  for a grid), `_shrinkLibraryCovers` adds columns until it fits or the covers reach their minimum, settling for the
-  most rows that fit at that size; it never makes the page scroll to reach the target. Song cards (`.lib-chip`)
+  for a grid), `_fitLibraryCovers` adds columns until it fits or the covers reach their minimum, settling for the
+  most rows that fit at that size. When fewer rows fit than it planned, it gives columns back so the rows that do fit
+  get bigger covers, never past the area model's own size. It never makes the page scroll to reach the target. Song cards (`.lib-chip`)
   scale by `--lib-chip-zoom`: the pane's height in rem over `LIBRARY_CHIP_PANE`, between 1 and 1.5. Everything renders
   in pages behind an IntersectionObserver sentinel. Settings, Library and the welcome dialog only offer the presets.
   A new section needs an entry in `LIBRARY_SECTIONS` and a builder in `_buildLibrarySection`; presets list only
