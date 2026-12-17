@@ -85,7 +85,8 @@ The file has four layers, in order:
 - Music Explorer is `clamp(17.5rem, 18vw, 24rem)` wide and, when fitted, stretches to the shell's height;
   `_fitExplorer` only hides what overflows.
 - From 901px the control bar is a grid: song info, the transport buttons over the progress bar, then volume.
-  `controls-left` / `controls-right` move the transport column to that side. Narrower screens keep the stacked bar.
+  `controls-left` / `controls-center` / `controls-right` only align the transport buttons inside the middle column;
+  the song stays on the left and the volume on the right. Narrower screens keep the stacked bar.
   Anything placed relative to the bar (floating buttons, fullscreen video, side panel) uses `--control-bar-inset`.
 
 ### Conventions

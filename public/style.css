@@ -1003,18 +1003,6 @@ body[data-playlist-panel="left"] .watermark {
     row-gap: 0.25rem;
     padding: 0.625rem max(var(--shell-gutter), 5.5rem) 0.625rem var(--shell-gutter);
   }
-  .now-playing.controls-left {
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "controls info volume"
-      "progress info volume";
-  }
-  .now-playing.controls-right {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr);
-    grid-template-areas:
-      "info volume controls"
-      "info volume progress";
-  }
   .now-playing .now-playing-info {
     display: grid;
     grid-area: info;
