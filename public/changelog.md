@@ -967,3 +967,4 @@ The player bar has a queue button next to the playlist button, with a new queue 
 The speed menu has a slider beside the usual steps: drag it for any speed in between, like 1.15x, the way YouTube does. The speed keys step to the next quarter from wherever you are. v87.0.9
 Drag the top edge of the player bar down to hide it, like resizing a window. While it is hidden, a small tab waits at the bottom of the window and slides out when your mouse comes near: click it or pull it up to bring the bar back. v87.0.10
 The two round buttons in the bottom left corner are gone: hide the player bar by dragging its edge, and choose left, centre or right for the playback buttons in Settings, Toolbar. The page uses the freed space. v87.0.11
+The speed slider now looks like the rest of the app's sliders, with a thin track and a round handle in your theme colour. v87.0.12
