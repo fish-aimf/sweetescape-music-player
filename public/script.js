@@ -8629,13 +8629,17 @@ class AdvancedMusicPlayer {
     this.updateNowPlayingView();
     this.refreshTransportPreview();
   }
+  _customArt(song) {
+    const url = song?.thumbnailUrl || '';
+    return /^https?:\/\//i.test(url) && !url.includes('i.ytimg.com/') ? url : '';
+  }
   _syncBarCover(song) {
     const img = document.querySelector('#barCover > img');
     if (!img) {
       return;
     }
     const art = song ? this.songLibrary.find(item => item.videoId === song.videoId) || song : null;
-    const custom = /^https?:\/\//i.test(art?.thumbnailUrl || '') && !art.thumbnailUrl.includes('i.ytimg.com/') ? art.thumbnailUrl : '';
+    const custom = this._customArt(art);
     const src = custom || (art?.videoId ? `https://i.ytimg.com/vi/${encodeURIComponent(art.videoId)}/mqdefault.jpg` : '');
     if (img.dataset.src === src) {
       return;
@@ -9225,6 +9229,7 @@ class AdvancedMusicPlayer {
     document.getElementById('npAutoplayBtn')?.addEventListener('click', () => this.toggleAutoplay());
     document.getElementById('npShowPlaylistBtn')?.addEventListener('click', () => this.togglePlaylistSidebar());
     document.getElementById('queueBtn')?.addEventListener('click', () => this.showQueueOverlay());
+    document.getElementById('npQueueBtn')?.addEventListener('click', () => this.showQueueOverlay());
     document.getElementById('npAddToPlaylistBtn')?.addEventListener('click', e => this.openAddToPlaylistMenu(this.currentSong, e.currentTarget));
     document.getElementById('npProgressBar')?.addEventListener('change', e => {
       if (this.isLocalPlayback && this.localAudio) {
@@ -9300,7 +9305,15 @@ class AdvancedMusicPlayer {
     const ppBtn = document.getElementById('npPlayPauseBtn');
     const loopBtn = document.getElementById('npLoopBtn');
     const autoBtn = document.getElementById('npAutoplayBtn');
-    if (thumb) {
+    const custom = this._customArt(this.songLibrary.find(item => item.videoId === song.videoId) || song);
+    if (thumb && custom) {
+      thumb.onload = null;
+      thumb.onerror = () => {
+        thumb.onerror = null;
+        thumb.src = `https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg`;
+      };
+      thumb.src = /\.dzcdn\.net\//.test(custom) ? custom.replace(/\/\d+x\d+-([^/]*)$/, '/500x500-$1') : custom;
+    } else if (thumb) {
       thumb.src = `https://i.ytimg.com/vi/${song.videoId}/maxresdefault.jpg`;
       thumb.onload = function() {
         if (thumb.naturalHeight <= 90) {

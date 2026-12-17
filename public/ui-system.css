@@ -2406,8 +2406,6 @@ button.settings-tile {
 [data-surface="glass"] .ui-textarea,
 [data-surface="glass"] .ui-chip,
 [data-surface="glass"] .tab,
-[data-surface="glass"] .np-controls button,
-[data-surface="glass"] #npSpeedBtn,
 [data-surface="glass"] .setting-group select,
 [data-surface="glass"] .modal button:where(:not(.ui-modal__close)):where(:not(.ui-btn)):where(:not(.ui-tab)) {
   backdrop-filter: blur(10px) saturate(var(--glass-sat));
@@ -2496,8 +2494,7 @@ button.settings-tile {
 
 [data-surface="glass"] .ui-btn--primary,
 [data-surface="glass"] button.ui-btn--primary,
-[data-surface="glass"] a.ui-btn--primary,
-[data-surface="glass"] #npPlayPauseBtn {
+[data-surface="glass"] a.ui-btn--primary {
   background-color: color-mix(in srgb, var(--accent-color) 80%, transparent);
   border-color: color-mix(in srgb, var(--accent-color) 92%, transparent);
 }

@@ -977,3 +977,4 @@ The tutorial and introduction pictures show the current player: the album cover 
 The introduction page shows how many visits SweetEscape has had, counting up to the latest number. v87.0.19
 Glass mode uses less power while music plays: the page no longer rechecks for open windows on every progress update. v87.0.20
 Playing music uses much less power: the progress clock no longer makes the browser restyle the whole library four times a second. v87.0.21
+The Now Playing tab is redesigned: a large album cover sized to the window, the title and artist in bigger type, centred controls with a bold play button, a queue button, and speed and volume in a tidy row below. On a tall or narrow window the cover sits above the controls. v87.0.22

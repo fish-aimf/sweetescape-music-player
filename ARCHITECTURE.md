@@ -86,6 +86,9 @@ The file has four layers, in order:
   `applyAppearance`, so it only runs in glass mode) uses one MutationObserver on `<body>`'s children and each dialog's
   own attributes, so playback and page updates never wake it, and at most once a frame marks the topmost shown `.ui-overlay` (or the queue's `.qv2-backdrop`) with `data-overlay-top` and sets `data-overlay-open` on `<html>`;
   `ui-system.css` then hides the app, other dialogs and the visualizer, which also stops drawing.
+- `#nowplaying` is a size container (`np`): the cover is `min(70cqh, 44cqw, 34rem)` beside the controls, or sits above them
+  when the pane is portrait or under 34rem wide. Its buttons are `ui-btn` ghosts with a primary play button; loop and
+  autoplay show a dot when on. The cover and the bar's cover use `_customArt` (the song's own art) before YouTube's.
 - Music Explorer is `clamp(17.5rem, 18vw, 24rem)` wide and, when fitted, stretches to the shell's height;
   `_fitExplorer` only hides what overflows.
 - From 901px the control bar is a grid: song info, the transport buttons over the progress bar, then volume.

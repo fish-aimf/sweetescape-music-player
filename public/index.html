@@ -260,19 +260,22 @@
                               <div class="np-song-author" id="npSongAuthor"></div>
                           </div>
                           <div class="np-progress-wrap">
-                              <input type="range" id="npProgressBar" min="0" max="100" value="0" step="0.1">
+                              <input type="range" id="npProgressBar" min="0" max="100" value="0" step="0.1" aria-label="Seek">
                               <div class="np-time" id="npTimeDisplay">0:00/0:00</div>
                           </div>
                           <div class="np-controls">
-                              <button id="npPrevBtn" title="Previous"><i class="fas fa-step-backward"></i></button>
-                              <button id="npPlayPauseBtn" title="Play/Pause"><i class="fas fa-play"></i></button>
-                              <button id="npNextBtn" title="Next"><i class="fas fa-step-forward"></i></button>
-                              <button id="npLoopBtn" title="Loop"><i class="fas fa-redo"></i></button>
-                              <button id="npAutoplayBtn" title="Autoplay"><i class="fas fa-forward"></i></button>
-                              <button id="npShowPlaylistBtn" title="Playlist"><i class="fas fa-list"></i></button>
-                              <button id="npAddToPlaylistBtn" title="Add to playlist"><i class="fas fa-plus"></i></button>
+                              <button id="npLoopBtn" class="ui-btn ui-btn--ghost" title="Loop"><i class="fas fa-redo"></i></button>
+                              <button id="npPrevBtn" class="ui-btn ui-btn--ghost" title="Previous"><i class="fas fa-step-backward"></i></button>
+                              <button id="npPlayPauseBtn" class="ui-btn ui-btn--primary" title="Play/Pause"><i class="fas fa-play"></i></button>
+                              <button id="npNextBtn" class="ui-btn ui-btn--ghost" title="Next"><i class="fas fa-step-forward"></i></button>
+                              <button id="npAutoplayBtn" class="ui-btn ui-btn--ghost" title="Autoplay"><i class="fas fa-forward"></i></button>
+                          </div>
+                          <div class="np-extras">
+                              <button id="npShowPlaylistBtn" class="ui-btn ui-btn--ghost" title="Playlist"><i class="fas fa-list"></i></button>
+                              <button id="npQueueBtn" class="ui-btn ui-btn--ghost" title="Queue"><i class="fas fa-arrow-down-short-wide" aria-hidden="true"></i></button>
+                              <button id="npAddToPlaylistBtn" class="ui-btn ui-btn--ghost" title="Add to playlist"><i class="fas fa-plus"></i></button>
                               <div class="np-speed-control">
-                                  <button id="npSpeedBtn">1x</button>
+                                  <button id="npSpeedBtn" class="ui-btn ui-btn--ghost" title="Playback speed">1x</button>
                                   <div class="np-speed-options" id="npSpeedOptions">
                                       <div class="speed-fine">
                                          <span class="speed-fine__value">1x</span>
@@ -290,11 +293,11 @@
                                       </div>
                                   </div>
                               </div>
-                          </div>
-                          <div class="np-volume">
-                              <i class="fas fa-volume-down"></i>
-                              <input type="range" id="npVolumeSlider" min="0" max="100" value="50">
-                              <i class="fas fa-volume-up"></i>
+                              <div class="np-volume">
+                                  <i class="fas fa-volume-down"></i>
+                                  <input type="range" id="npVolumeSlider" min="0" max="100" value="50" aria-label="Volume">
+                                  <i class="fas fa-volume-up"></i>
+                              </div>
                           </div>
                       </div>
                   </div>
