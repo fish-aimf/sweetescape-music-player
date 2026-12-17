@@ -133,6 +133,9 @@ Read the "UI Design System" section of `ARCHITECTURE.md` first. Short version:
 - **Size in `rem`, never px** (borders, outlines, shadows and blurs excepted). The root font size is fluid, so px
   sizes stop scaling on big screens. Heights come from the flex shell, never `100vh - N`. See "Sizing and the app
   shell" in `ARCHITECTURE.md`, including how JS must read lengths.
+- Avoid `:has()` on a container with a big subtree (the library view, `body`, `.main-container`): Chromium then
+  restyles it on every DOM change inside, and the progress clock changes text four times a second. Set a class from
+  JS instead (`.compact-library-view.has-expanded`, `body.video-fullscreen`).
 - Overlays open with `display: flex` (inline style, or an existing `.active` /
   `.subtitles-import-modal-show` class). Never `display: block`.
 - Icons are Font Awesome 6.0 **local** (`public/all.min.css`) with an explicit prefix:

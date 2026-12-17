@@ -976,3 +976,4 @@ Picking a speed on the Now Playing page applies and saves it once instead of twi
 The tutorial and introduction pictures show the current player: the album cover and queue button in the player bar, no corner buttons, and glass windows over your background. v87.0.18
 The introduction page shows how many visits SweetEscape has had, counting up to the latest number. v87.0.19
 Glass mode uses less power while music plays: the page no longer rechecks for open windows on every progress update. v87.0.20
+Playing music uses much less power: the progress clock no longer makes the browser restyle the whole library four times a second. v87.0.21

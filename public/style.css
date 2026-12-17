@@ -1882,7 +1882,7 @@ body.control-bar-hidden .bar-tab {
   opacity: 1 !important;
   pointer-events: auto !important;
 }
-body:has(#ytPlayer.fullscreen-video) .now-playing {
+body.video-fullscreen .now-playing {
   position: fixed !important;
   bottom: 0 !important;
   left: 0 !important;
@@ -1916,7 +1916,7 @@ body:has(#ytPlayer.fullscreen-video) .now-playing {
   background: rgba(30, 30, 30, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
-body:has(#ytPlayer.fullscreen-video) {
+body.video-fullscreen {
   overflow: hidden;
 }
 #ytPlayer {
@@ -3800,7 +3800,7 @@ body:has(#ytPlayer.fullscreen-video) {
     font-size: 0.75rem;
     padding: 0.5rem 0.75rem;
   }
-  body:has(#ytPlayer.fullscreen-video) .now-playing {
+  body.video-fullscreen .now-playing {
     padding: 0.625rem 0.9375rem !important;
   }
   .settings-modal-content {
@@ -11017,7 +11017,7 @@ button.transport-preview-item:hover {
   overflow: clip;
   overflow-clip-margin: 0.375rem;
 }
-.compact-library-view:has(> .lib-sec.is-expanded) > :not(.lib-sec.is-expanded) {
+.compact-library-view.has-expanded > :not(.lib-sec.is-expanded) {
   display: none;
 }
 .lib-sec__head {
@@ -11081,11 +11081,11 @@ button.transport-preview-item:hover {
   gap: 0.375rem;
 }
 @container (max-width: 25rem) {
-  .lib-sec__actions:has(> :nth-child(2)) > .lib-sec__btn:not(.ui-btn--primary) {
+  .lib-sec__actions > .lib-sec__btn:not(.ui-btn--primary, :only-child) {
     width: var(--ui-control-h-sm);
     padding: 0;
   }
-  .lib-sec__actions:has(> :nth-child(2)) > .lib-sec__btn:not(.ui-btn--primary) > span {
+  .lib-sec__actions > .lib-sec__btn:not(.ui-btn--primary, :only-child) > span {
     position: absolute;
     width: 1px;
     height: 1px;

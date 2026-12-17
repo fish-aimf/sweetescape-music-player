@@ -3340,6 +3340,8 @@ class AdvancedMusicPlayer {
         current.replaceWith(this._buildLibrarySection(section));
       }
     });
+    const view = this.elements.songLibrary?.querySelector('.compact-library-view');
+    view?.classList.toggle('has-expanded', Boolean(view.querySelector(':scope > .lib-sec.is-expanded')));
     this._libraryRender?.pass();
   }
   _releaseLibraryObservers(root) {
@@ -3520,6 +3522,7 @@ class AdvancedMusicPlayer {
       return;
     }
     shell.classList.add('is-expanded');
+    shell.parentElement?.classList.add('has-expanded');
     shell.classList.remove('is-fit');
     shell.style.minHeight = '';
     button.querySelector('i').className = 'fas fa-chevron-up';
@@ -12241,6 +12244,7 @@ class AdvancedMusicPlayer {
     document.querySelector('.watermark').style.display = 'none';
     const ytPlayerEl = document.getElementById('ytPlayer');
     ytPlayerEl.classList.add('fullscreen-video');
+    document.body.classList.add('video-fullscreen');
     this.ytPlayer.setSize(window.innerWidth, window.innerHeight - this.getControlBarInset());
     if (isCurrentlyPlaying) {
       setTimeout(() => {
@@ -12259,6 +12263,7 @@ class AdvancedMusicPlayer {
     document.querySelector('.watermark').style.display = 'block';
     const ytPlayerEl = document.getElementById('ytPlayer');
     ytPlayerEl.classList.remove('fullscreen-video');
+    document.body.classList.remove('video-fullscreen');
     this.ytPlayer.setSize(1, 1);
     if (isCurrentlyPlaying) {
       setTimeout(() => {
