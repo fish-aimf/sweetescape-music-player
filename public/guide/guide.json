@@ -17,7 +17,7 @@
     "side-panel",
     "lyrics",
     "toolbar",
-    "corner-buttons",
+    "bar-edge",
     "keys",
     "done"
   ],
@@ -479,19 +479,6 @@
       "target": "#barTab",
       "title": "Bring the bar back",
       "body": "Click this tab, or pull it up, to show the player bar again."
-    },
-    {
-      "id": "corner-buttons",
-      "target": ".control-bar-toggle",
-      "title": "Layout buttons",
-      "body": "This one hides the control bar for a cleaner screen. The one above it moves the playback buttons left, centre or right.",
-      "keys": [["H", "hide the control bar"]]
-    },
-    {
-      "id": "layout-button",
-      "target": ".layout-toggle",
-      "title": "Button alignment",
-      "body": "Moves the playback buttons to the left, centre or right of the bar."
     },
     {
       "id": "version",

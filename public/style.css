@@ -2,9 +2,7 @@
 .tab {
   color: var(--text-secondary);
 }
-#loopBtn.active i,
-.control-bar-toggle button:hover,
-.layout-toggle button:hover {
+#loopBtn.active i {
   transform: scale(1.1);
 }
 #modifyLibraryBtn,
@@ -109,7 +107,7 @@ html {
 }
 @media (min-width: 901px) {
   :root {
-    --shell-gutter: calc(var(--ui-floating-btn) + 1.875rem);
+    --shell-gutter: clamp(2.5rem, 3vw, 4.375rem);
   }
 }
 body {
@@ -818,12 +816,6 @@ body {
   opacity: 1;
   pointer-events: auto;
 }
-.control-bar-toggle,
-.layout-toggle {
-  transition: left var(--ui-motion-enter);
-}
-body[data-playlist-panel="left"] .control-bar-toggle,
-body[data-playlist-panel="left"] .layout-toggle,
 body[data-playlist-panel="left"] .watermark {
   visibility: hidden;
 }
@@ -834,22 +826,13 @@ body[data-playlist-panel="left"] .watermark {
   body.playlist-expanded-active[data-playlist-panel="right"] {
     padding-right: calc(var(--ui-side-panel-w-expanded) + var(--ui-side-panel-gap));
   }
-  body.playlist-expanded-active[data-playlist-panel] .control-bar-toggle,
-  body.playlist-expanded-active[data-playlist-panel] .layout-toggle {
-    visibility: visible;
-  }
-  body.playlist-expanded-active[data-playlist-panel="left"] .control-bar-toggle,
-  body.playlist-expanded-active[data-playlist-panel="left"] .layout-toggle {
-    left: calc(var(--ui-side-panel-w-expanded) + var(--ui-side-panel-gap) + 0.9375rem);
-  }
 }
 #speedBtn:hover,
 .speed-option:hover {
   background-color: var(--hover-color);
   color: var(--button-text-color);
 }
-.bulk-actions button#exportLibraryBtn,
-.layout-toggle button {
+.bulk-actions button#exportLibraryBtn {
   background-color: var(--accent-color);
 }
 #saveLyricsBtn,
@@ -964,20 +947,6 @@ body[data-playlist-panel="left"] .watermark {
   font-size: 1rem;
   margin-top: -1.25rem;
   margin-bottom: 0.625rem;
-}
-.layout-toggle {
-  position: fixed;
-  bottom: calc(var(--control-bar-inset, 0px) + 1.875rem + var(--ui-floating-btn));
-  left: 0.9375rem;
-  z-index: 100;
-}
-.layout-toggle button {
-  border-image: initial;
-  color: var(--button-text-color);
-  box-shadow: 0 2px 5px var(--shadow-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 .action-buttons,
 .controls-left .player-controls,
@@ -1587,28 +1556,6 @@ body.control-bar-hidden .bar-tab {
 .import-btn:hover {
   opacity: 0.9;
 }
-.control-bar-toggle {
-  position: fixed;
-  bottom: calc(var(--control-bar-inset, 0px) + 1.25rem);
-  left: 0.9375rem;
-  z-index: 100;
-}
-.control-bar-toggle button,
-.layout-toggle button {
-  width: var(--ui-floating-btn);
-  height: var(--ui-floating-btn);
-  border-radius: 50%;
-  border: currentcolor;
-  border-image: initial;
-  background-color: var(--accent-color);
-  color: var(--text-primary);
-  box-shadow: rgba(0, 0, 0, 0.2) 0 2px 5px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: 0.3s;
-}
 .np-speed-options.show {
   display: flex;
   flex-direction: row;
@@ -1961,8 +1908,6 @@ body:has(#ytPlayer.fullscreen-video) {
   width: 1px !important;
   height: 1px !important;
 }
-.control-bar-toggle,
-.layout-toggle,
 .listening-stats,
 .main-container,
 .theme-toggle,

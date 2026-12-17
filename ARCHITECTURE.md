@@ -77,7 +77,7 @@ The file has four layers, in order:
   `<length>` (`--lib-gap`, `--lib-chip`, `--lib-cover-min`, `--lib-cover-max`), so `getComputedStyle` returns px;
   otherwise measure the element. A px threshold in JS is written in rem and multiplied by `_rootFontSize()`.
 - `.app-container` is a full-height flex column (`height: 100dvh`, at most `120rem` wide) with `--shell-gutter` at
-  the sides (1.25rem, and from 901px room for the floating buttons) and `--control-bar-inset` + 1rem at the bottom.
+  the sides (1.25rem, then `clamp(2.5rem, 3vw, 4.375rem)` from 901px) and `--control-bar-inset` + 1rem at the bottom.
   `--control-bar-inset` is the bar's measured height, 0 while it is hidden, kept by `watchControlBarInset`.
   `.main-container`, `.player-area`, `.tab-content`, the panes and the managers are flex, so `#songLibrary` and
   `#playlistContainer` fill down to the bar. Never size a region with `100vh - N`. The Lyrics pane scrolls itself;
@@ -87,7 +87,8 @@ The file has four layers, in order:
 - From 901px the control bar is a grid: song info, the transport buttons over the progress bar, then volume.
   `controls-left` / `controls-center` / `controls-right` only align the transport buttons inside the middle column;
   the song stays on the left and the volume on the right. Narrower screens keep the stacked bar.
-  Anything placed relative to the bar (floating buttons, fullscreen video, side panel) uses `--control-bar-inset`.
+  Anything placed relative to the bar (fullscreen video, side panel) uses `--control-bar-inset`. Settings, Toolbar sets the
+  alignment through `setControlsLayout`, saved as `controlsLayout` in localStorage.
   `setControlBarVisible` is the only place that hides or shows the bar (the H key, dragging `#barGrip` down,
   `#barTab`). While it is hidden, `_watchBarTab` listens for the pointer near the bottom edge to reveal the tab, and
   stops listening once the bar is back.

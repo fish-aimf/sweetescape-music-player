@@ -869,7 +869,6 @@ class AdvancedMusicPlayer {
     this.isVideoFullscreen = false;
     this.isWebEmbedVisible = false;
     this.isAdditionalDetailsHidden = false;
-    this.currentLayout = 'center';
     this.playlistSidebarMode = 'overlay';
     this.playlistSidebarSides = {
       overlay: 'right',
@@ -1231,7 +1230,6 @@ class AdvancedMusicPlayer {
       searchHistoryToggle: document.getElementById('searchHistoryToggle'),
       toolbar: document.querySelector('.app-container > .theme-toggle'),
       toolbarLayoutList: document.getElementById('toolbarLayoutList'),
-      toggleControlBarBtn: document.getElementById('toggleControlBarBtn'),
       additionalDetails: document.getElementById('additionalDetails'),
       playlistContainer: document.getElementById('playlistContainer'),
       timeDisplay: document.getElementById('timeDisplay'),
@@ -1441,7 +1439,6 @@ class AdvancedMusicPlayer {
       closeLibraryModal: this.closeLibraryModal.bind(this),
       libraryModificationTabAddSongClick: () => this.switchLibraryModificationTab('addSong'),
       libraryModificationTabImportExportClick: () => this.switchLibraryModificationTab('importExport'),
-      toggleControlBar: this.toggleControlBar.bind(this),
       toggleTheme: this.toggleTheme.bind(this),
       toggleSpeedOptions: this.toggleSpeedOptions.bind(this),
       speedOptionClick: e => this.setPlaybackSpeed(parseFloat(e.target.dataset.speed)),
@@ -1499,7 +1496,7 @@ class AdvancedMusicPlayer {
       refreshRandomRecommendations: () => this.refreshRandomRecommendations(),
       visualizerToggle: e => this.handleVisualizerToggle(e)
     };
-    const simpleBindings = [ [ this.elements.addSongBtn, 'click', handlers.addSong ], [ this.elements.addSongToPlaylistBtn, 'click', handlers.addSongToPlaylist ], [ this.elements.playPauseBtn, 'click', handlers.togglePlayPause ], [ this.elements.prevBtn, 'click', handlers.playPrevious ], [ this.elements.nextBtn, 'click', handlers.playNext ], [ this.elements.loopBtn, 'click', handlers.toggleLoop ], [ this.elements.showPlaylistBtn, 'click', handlers.toggleSidebar ], [ this.elements.closeSidebarBtn, 'click', handlers.toggleSidebar ], [ this.elements.themeToggle, 'click', handlers.toggleTheme ], [ this.elements.autoplayBtn, 'click', handlers.toggleAutoplay ], [ this.elements.speedBtn, 'click', handlers.toggleSpeedOptions ], [ this.elements.volumeSlider, 'input', handlers.volumeChange ], [ this.elements.progressBar, 'click', handlers.seekMusic ], [ this.elements.currentSongName, 'contextmenu', handlers.songNameRightClick ], [ this.elements.toggleControlBarBtn, 'click', handlers.toggleControlBar ], [ this.elements.modifyLibraryBtn, 'click', handlers.openLibraryModal ], [ this.elements.closeLibraryModalBtn, 'click', handlers.closeLibraryModal ], [ this.elements.importLibraryBtn, 'click', handlers.importLibrary ], [ this.elements.exportLibraryBtn, 'click', handlers.exportLibrary ], [ this.elements.libraryModificationTabAddSong, 'click', handlers.libraryModificationTabAddSongClick ], [ this.elements.libraryModificationTabImportExport, 'click', handlers.libraryModificationTabImportExportClick ], [ this.elements.loopPlaylistBtn, 'click', handlers.togglePlaylistLoop ], [ this.elements.discordButton, 'click', handlers.discordClick ], [ this.elements.librarySortToggle, 'change', handlers.librarySortToggle ], [ this.elements.libraryReverseToggle, 'change', handlers.libraryReverseToggle ], [ this.elements.closeImportModalBtn, 'click', handlers.closeImportModal ], [ this.elements.importSongsBtn, 'click', handlers.importSongs ], [ this.elements.playlistSearch, 'input', handlers.filterPlaylists ], [ this.elements.playlistSearch, 'keypress', handlers.playlistSearchEnter ], [ this.elements.newPlaylistBtn, 'click', handlers.newPlaylist ], [ this.elements.artistPlaylistBtn, 'click', handlers.artistPlaylist ], [ this.elements.youtubePlaylistBtn, 'click', handlers.youtubePlaylist ], [ this.elements.songUrlPlaylistHint, 'click', handlers.songUrlPlaylistHint ], [ this.elements.settingsButton, 'click', handlers.openSettings ], [ this.elements.settingsCloseBtn, 'click', handlers.closeSettings ], [ this.elements.settingsModal, 'click', handlers.settingsModalClick ], [ this.elements.themeMode, 'change', handlers.themeModeChange ], [ this.elements.saveDiscoverMoreSettings, 'click', handlers.saveDiscoverMoreSettings ], [ this.elements.visualizerToggle, 'change', handlers.visualizerToggle ], [ this.elements.visualizerStyleGrid, 'click', this.handleVisualizerStyleClick.bind(this) ], [ this.elements.visualizerGain, 'input', this.handleVisualizerGainInput.bind(this) ], [ this.elements.findSongsBtn, 'click', handlers.findSongsOpen ], [ this.elements.closeFindSongs, 'click', handlers.findSongsClose ], [ this.elements.statsButton, 'click', this.openStatsModal.bind(this) ], [ this.elements.disguiseButton, 'click', this.openDisguiseModal.bind(this) ], [ this.elements.lsPanel, 'click', this._handleStatsShowAllClick.bind(this) ], [ this.elements.lsPanel, 'input', this._handleStatsSearchInput.bind(this) ], [ this.elements.lsPanel, 'keydown', this._handleStatsRowKeydown.bind(this) ], [ document.getElementById('lsCloseBtn'), 'click', this.closeStatsModal.bind(this) ], [ this.elements.lsRangeTabs, 'click', this._handleStatsRangeToggle.bind(this) ], [ this.elements.listeningStatsToggle, 'change', this.handleListeningStatsToggle.bind(this) ], [ this.elements.libTopicBtn, 'click', handlers.toggleTopicKeyword ] ];
+    const simpleBindings = [ [ this.elements.addSongBtn, 'click', handlers.addSong ], [ this.elements.addSongToPlaylistBtn, 'click', handlers.addSongToPlaylist ], [ this.elements.playPauseBtn, 'click', handlers.togglePlayPause ], [ this.elements.prevBtn, 'click', handlers.playPrevious ], [ this.elements.nextBtn, 'click', handlers.playNext ], [ this.elements.loopBtn, 'click', handlers.toggleLoop ], [ this.elements.showPlaylistBtn, 'click', handlers.toggleSidebar ], [ this.elements.closeSidebarBtn, 'click', handlers.toggleSidebar ], [ this.elements.themeToggle, 'click', handlers.toggleTheme ], [ this.elements.autoplayBtn, 'click', handlers.toggleAutoplay ], [ this.elements.speedBtn, 'click', handlers.toggleSpeedOptions ], [ this.elements.volumeSlider, 'input', handlers.volumeChange ], [ this.elements.progressBar, 'click', handlers.seekMusic ], [ this.elements.currentSongName, 'contextmenu', handlers.songNameRightClick ], [ this.elements.modifyLibraryBtn, 'click', handlers.openLibraryModal ], [ this.elements.closeLibraryModalBtn, 'click', handlers.closeLibraryModal ], [ this.elements.importLibraryBtn, 'click', handlers.importLibrary ], [ this.elements.exportLibraryBtn, 'click', handlers.exportLibrary ], [ this.elements.libraryModificationTabAddSong, 'click', handlers.libraryModificationTabAddSongClick ], [ this.elements.libraryModificationTabImportExport, 'click', handlers.libraryModificationTabImportExportClick ], [ this.elements.loopPlaylistBtn, 'click', handlers.togglePlaylistLoop ], [ this.elements.discordButton, 'click', handlers.discordClick ], [ this.elements.librarySortToggle, 'change', handlers.librarySortToggle ], [ this.elements.libraryReverseToggle, 'change', handlers.libraryReverseToggle ], [ this.elements.closeImportModalBtn, 'click', handlers.closeImportModal ], [ this.elements.importSongsBtn, 'click', handlers.importSongs ], [ this.elements.playlistSearch, 'input', handlers.filterPlaylists ], [ this.elements.playlistSearch, 'keypress', handlers.playlistSearchEnter ], [ this.elements.newPlaylistBtn, 'click', handlers.newPlaylist ], [ this.elements.artistPlaylistBtn, 'click', handlers.artistPlaylist ], [ this.elements.youtubePlaylistBtn, 'click', handlers.youtubePlaylist ], [ this.elements.songUrlPlaylistHint, 'click', handlers.songUrlPlaylistHint ], [ this.elements.settingsButton, 'click', handlers.openSettings ], [ this.elements.settingsCloseBtn, 'click', handlers.closeSettings ], [ this.elements.settingsModal, 'click', handlers.settingsModalClick ], [ this.elements.themeMode, 'change', handlers.themeModeChange ], [ this.elements.saveDiscoverMoreSettings, 'click', handlers.saveDiscoverMoreSettings ], [ this.elements.visualizerToggle, 'change', handlers.visualizerToggle ], [ this.elements.visualizerStyleGrid, 'click', this.handleVisualizerStyleClick.bind(this) ], [ this.elements.visualizerGain, 'input', this.handleVisualizerGainInput.bind(this) ], [ this.elements.findSongsBtn, 'click', handlers.findSongsOpen ], [ this.elements.closeFindSongs, 'click', handlers.findSongsClose ], [ this.elements.statsButton, 'click', this.openStatsModal.bind(this) ], [ this.elements.disguiseButton, 'click', this.openDisguiseModal.bind(this) ], [ this.elements.lsPanel, 'click', this._handleStatsShowAllClick.bind(this) ], [ this.elements.lsPanel, 'input', this._handleStatsSearchInput.bind(this) ], [ this.elements.lsPanel, 'keydown', this._handleStatsRowKeydown.bind(this) ], [ document.getElementById('lsCloseBtn'), 'click', this.closeStatsModal.bind(this) ], [ this.elements.lsRangeTabs, 'click', this._handleStatsRangeToggle.bind(this) ], [ this.elements.listeningStatsToggle, 'change', this.handleListeningStatsToggle.bind(this) ], [ this.elements.libTopicBtn, 'click', handlers.toggleTopicKeyword ] ];
     simpleBindings.forEach(([element, event, handler]) => {
       if (element) {
         element.addEventListener(event, handler);
@@ -12235,12 +12232,10 @@ class AdvancedMusicPlayer {
     document.querySelector('.main-container').style.display = 'none';
     document.querySelector('.theme-toggle').style.display = 'none';
     document.querySelector('.listening-stats').style.display = 'none';
-    document.querySelector('.control-bar-toggle').style.display = 'none';
-    document.querySelector('.layout-toggle').style.display = 'none';
     document.querySelector('.watermark').style.display = 'none';
     const ytPlayerEl = document.getElementById('ytPlayer');
     ytPlayerEl.classList.add('fullscreen-video');
-    this.ytPlayer.setSize(window.innerWidth, window.innerHeight - 120);
+    this.ytPlayer.setSize(window.innerWidth, window.innerHeight - this.getControlBarInset());
     if (isCurrentlyPlaying) {
       setTimeout(() => {
         this.ytPlayer.seekTo(currentTime, true);
@@ -12255,8 +12250,6 @@ class AdvancedMusicPlayer {
     document.querySelector('.main-container').style.display = 'flex';
     document.querySelector('.theme-toggle').style.display = 'flex';
     document.querySelector('.listening-stats').style.display = 'flex';
-    document.querySelector('.control-bar-toggle').style.display = 'block';
-    document.querySelector('.layout-toggle').style.display = 'block';
     document.querySelector('.watermark').style.display = 'block';
     const ytPlayerEl = document.getElementById('ytPlayer');
     ytPlayerEl.classList.remove('fullscreen-video');
@@ -13240,33 +13233,26 @@ class AdvancedMusicPlayer {
     });
   }
   setupLayoutEventListeners() {
-    const layoutToggleBtn = document.getElementById('layoutToggleBtn');
-    const nowPlayingSection = document.querySelector('.now-playing');
-    const playlistSidebar = document.getElementById('currentPlaylistSidebar');
-    layoutToggleBtn.addEventListener('click', () => {
-      nowPlayingSection.classList.remove('controls-left', 'controls-center', 'controls-right');
-      if (this.currentLayout === 'center') {
-        this.currentLayout = 'left';
-        nowPlayingSection.classList.add('controls-left');
-        layoutToggleBtn.title = 'Controls aligned left';
-      } else if (this.currentLayout === 'left') {
-        this.currentLayout = 'right';
-        nowPlayingSection.classList.add('controls-right');
-        layoutToggleBtn.title = 'Controls aligned right';
-      } else {
-        this.currentLayout = 'center';
-        nowPlayingSection.classList.add('controls-center');
-        layoutToggleBtn.title = 'Controls aligned center';
+    const saved = localStorage.getItem('controlsLayout');
+    this.setControlsLayout([ 'left', 'center', 'right' ].includes(saved) ? saved : 'center', false);
+    document.getElementById('controlsAlignTabs')?.addEventListener('click', e => {
+      const tab = e.target.closest('[data-align]');
+      if (tab) {
+        this.setControlsLayout(tab.dataset.align);
       }
-      localStorage.setItem('controlsLayout', this.currentLayout);
     });
     this._setupControlBarDrag();
-    const savedLayout = localStorage.getItem('controlsLayout');
-    if (savedLayout) {
-      this.currentLayout = savedLayout;
-      nowPlayingSection.classList.add(`controls-${this.currentLayout}`);
-    } else {
-      nowPlayingSection.classList.add('controls-center');
+  }
+  setControlsLayout(layout, save = true) {
+    const bar = document.querySelector('.now-playing');
+    bar?.classList.remove('controls-left', 'controls-center', 'controls-right');
+    bar?.classList.add(`controls-${layout}`);
+    document.querySelectorAll('#controlsAlignTabs [data-align]').forEach(tab => {
+      tab.classList.toggle('active', tab.dataset.align === layout);
+      tab.setAttribute('aria-checked', String(tab.dataset.align === layout));
+    });
+    if (save) {
+      localStorage.setItem('controlsLayout', layout);
     }
   }
   toggleControlBar() {
