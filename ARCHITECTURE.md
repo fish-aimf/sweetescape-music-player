@@ -88,6 +88,9 @@ The file has four layers, in order:
   `controls-left` / `controls-center` / `controls-right` only align the transport buttons inside the middle column;
   the song stays on the left and the volume on the right. Narrower screens keep the stacked bar.
   Anything placed relative to the bar (floating buttons, fullscreen video, side panel) uses `--control-bar-inset`.
+  `setControlBarVisible` is the only place that hides or shows the bar (the H key, dragging `#barGrip` down,
+  `#barTab`). While it is hidden, `_watchBarTab` listens for the pointer near the bottom edge to reveal the tab, and
+  stops listening once the bar is back.
 
 ### Conventions
 

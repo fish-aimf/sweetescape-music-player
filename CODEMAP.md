@@ -12,8 +12,8 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 | Source | sha256 (first 12) | Lines |
 |---|---|---|
-| `public/script.js` | `fb93d6de9c2c` | 24846 |
-| `public/index.html` | `a65f54820478` | 1583 |
+| `public/script.js` | `17b28d3a5c9f` | 24885 |
+| `public/index.html` | `ce16f4926517` | 1585 |
 | `public/lite.js` | `ab24617b0e5c` | 459 |
 | `public/karaoke-player.js` | `76c2cda646d7` | 681 |
 | `public/karaoke-encoder.js` | `d277db62d9e9` | 147 |
@@ -38,7 +38,7 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 ---
 
-## `AdvancedMusicPlayer` by topic (968 methods)
+## `AdvancedMusicPlayer` by topic (972 methods)
 
 Names only. `grep -n "^  name(" public/script.js` gives the current line, and a name
 here that you cannot find has been renamed since this file was generated.
@@ -77,11 +77,11 @@ here that you cannot find has been renamed since this file was generated.
 
 ### Modals, notifications & UI chrome
 
-`_checkControlBarVisibility` · `showImportBackupModal` · `showWelcomeModal` · `showSidebar` · `hideSidebar` · `watchControlBarInset` · `switchTab` · `cycleToNextTab` · `initNowPlayingTab` · `showNowPlayingTab` · `hideNowPlayingTab` · `openDisguiseModal` · `buildDisguiseModal` · `syncDisguiseModal` · `openTimerModal` · `toggleControlBar` · `showExportModal` · `showImportModal` · `closeImportModal` · `handleSettingsModalClick` · `showNotification` · `getControlBarInset` · `dismissNotifications` · `openDiscordModal` · `closeDiscordModal` · `_discordRefreshModal` · `initDownloadModal` · `suspendHiddenTabWork` · `openTemporarySongSampleModal` · `closeTemporarySongSampleModal` · `createTemporarySongModal` · `showChangelogModal` · `setupChangelogModal`
+`_checkControlBarVisibility` · `showImportBackupModal` · `showWelcomeModal` · `showSidebar` · `hideSidebar` · `watchControlBarInset` · `switchTab` · `cycleToNextTab` · `initNowPlayingTab` · `showNowPlayingTab` · `hideNowPlayingTab` · `openDisguiseModal` · `buildDisguiseModal` · `syncDisguiseModal` · `openTimerModal` · `toggleControlBar` · `setControlBarVisible` · `_watchBarTab` · `_setupControlBarDrag` · `showExportModal` · `showImportModal` · `closeImportModal` · `handleSettingsModalClick` · `showNotification` · `getControlBarInset` · `dismissNotifications` · `openDiscordModal` · `closeDiscordModal` · `_discordRefreshModal` · `initDownloadModal` · `suspendHiddenTabWork` · `openTemporarySongSampleModal` · `closeTemporarySongSampleModal` · `createTemporarySongModal` · `showChangelogModal` · `setupChangelogModal`
 
 ### Input, keybinds & escaping
 
-`setupGuideHotkey` · `setupKeyboardControls` · `_dragFloatPanel` · `escapeHtml` · `decodeHtmlEntities` · `handleUrlPaste` · `_setupSongItemDragDrop` · `_dragListRow` · `showPastedLinkCard` · `_keybindsFromRows` · `_migrateKeybinds` · `_applyKeybinds` · `_keybindValue` · `_keybindRepeats` · `runKeybind` · `_runValueKeybind` · `formatKeybind` · `_fillKeybindChip` · `_keybindList` · `_keybindLabel` · `renderKeybindsPanel` · `_keybindRow` · `_keybindValueRow` · `_setupKeybindsPanel` · `filterKeybinds` · `startKeybindRecording` · `stopKeybindRecording` · `addKeybind` · `removeKeybind` · `resetKeybind` · `addValueKeybind` · `resetKeybindsToDefault` · `_confirmKeybind`
+`setupGuideHotkey` · `setupKeyboardControls` · `_dragFloatPanel` · `escapeHtml` · `decodeHtmlEntities` · `handleUrlPaste` · `_setupSongItemDragDrop` · `_dragVertical` · `_dragListRow` · `showPastedLinkCard` · `_keybindsFromRows` · `_migrateKeybinds` · `_applyKeybinds` · `_keybindValue` · `_keybindRepeats` · `runKeybind` · `_runValueKeybind` · `formatKeybind` · `_fillKeybindChip` · `_keybindList` · `_keybindLabel` · `renderKeybindsPanel` · `_keybindRow` · `_keybindValueRow` · `_setupKeybindsPanel` · `filterKeybinds` · `startKeybindRecording` · `stopKeybindRecording` · `addKeybind` · `removeKeybind` · `resetKeybind` · `addValueKeybind` · `resetKeybindsToDefault` · `_confirmKeybind`
 
 ### Settings, import & export
 
@@ -118,14 +118,14 @@ The rest match their id exactly.
 | `libraryModificationModal` | 449 | `modal ui-overlay` |
 | `importModal` | 487 | `modal ui-overlay` |
 | `timerModal` | 533 | `modal ui-overlay` |
-| `changelogModal` | 671 | `changelog-modal ui-overlay` |
-| `subtitlesImportModal` | 680 | `subtitles-import-modal-overlay ui-overlay` |
-| `settingsModal` | 749 | `settings-modal ui-overlay` |
-| `recentlyPlayedModal` | 1249 | `recently-played-modal-bg ui-overlay` |
-| `lyricsModal` | 1264 | `lyrics-maker-modal hidden ui-overlay` |
-| `downloadModal` | 1415 | `dl-overlay ui-overlay` |
-| `shazamModal` | 1507 | `sz-overlay ui-overlay` |
-| `statsModal` | 1558 | `ls-overlay ui-overlay` |
+| `changelogModal` | 673 | `changelog-modal ui-overlay` |
+| `subtitlesImportModal` | 682 | `subtitles-import-modal-overlay ui-overlay` |
+| `settingsModal` | 751 | `settings-modal ui-overlay` |
+| `recentlyPlayedModal` | 1251 | `recently-played-modal-bg ui-overlay` |
+| `lyricsModal` | 1266 | `lyrics-maker-modal hidden ui-overlay` |
+| `downloadModal` | 1417 | `dl-overlay ui-overlay` |
+| `shazamModal` | 1509 | `sz-overlay ui-overlay` |
+| `statsModal` | 1560 | `ls-overlay ui-overlay` |
 
 ---
 

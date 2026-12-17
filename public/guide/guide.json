@@ -468,6 +468,19 @@
       "body": "How long you've listened in total, and how many visits the site has had."
     },
     {
+      "id": "bar-edge",
+      "target": "#barGrip",
+      "title": "Hide the player bar",
+      "body": "Drag this edge down to hide the bar for a cleaner screen. While it's hidden, a small tab waits at the bottom of the window: move the mouse near it, then click it or pull it up to bring the bar back.",
+      "keys": [["H", "hide or show the bar"]]
+    },
+    {
+      "id": "bar-tab",
+      "target": "#barTab",
+      "title": "Bring the bar back",
+      "body": "Click this tab, or pull it up, to show the player bar again."
+    },
+    {
       "id": "corner-buttons",
       "target": ".control-bar-toggle",
       "title": "Layout buttons",

@@ -1420,17 +1420,8 @@ class AdvancedMusicPlayer {
     }
   }
   _checkControlBarVisibility() {
-    const controlBarVisible = localStorage.getItem('controlBarVisible');
-    if (controlBarVisible === 'false') {
-      const controlBarContainer = document.querySelector('.player-controls')?.closest('.player-container');
-      const targetElement = controlBarContainer || document.querySelector('.player-controls')?.parentElement;
-      const layoutToggleBtn = document.querySelector('.layout-toggle-button');
-      if (targetElement) {
-        targetElement.style.cssText = 'visibility:hidden;position:absolute;pointer-events:none;';
-      }
-      if (layoutToggleBtn && !targetElement?.contains(layoutToggleBtn)) {
-        layoutToggleBtn.style.cssText = 'visibility:visible;position:;pointer-events:auto;';
-      }
+    if (localStorage.getItem('controlBarVisible') === 'false') {
+      this.setControlBarVisible(false);
     }
   }
   setupEventListeners() {
@@ -1807,17 +1798,8 @@ class AdvancedMusicPlayer {
       this.applyFaviconDisguise(savedDisguise);
     }
     this._showPlaybackSpeed();
-    const controlBarVisible = localStorage.getItem('controlBarVisible');
-    if (controlBarVisible === 'false') {
-      requestAnimationFrame(() => {
-        const controlBar = document.querySelector('.player-controls').closest('.player-container') || document.querySelector('.player-controls').parentElement;
-        if (controlBar) {
-          controlBar.style.visibility = 'hidden';
-          controlBar.style.position = 'absolute';
-          controlBar.style.pointerEvents = 'none';
-          document.body.classList.add('control-bar-hidden');
-        }
-      });
+    if (localStorage.getItem('controlBarVisible') === 'false') {
+      requestAnimationFrame(() => this.setControlBarVisible(false));
     }
     this.updateDiscordButtonUI();
     if (this.discordEnabled) {
@@ -13278,6 +13260,7 @@ class AdvancedMusicPlayer {
       }
       localStorage.setItem('controlsLayout', this.currentLayout);
     });
+    this._setupControlBarDrag();
     const savedLayout = localStorage.getItem('controlsLayout');
     if (savedLayout) {
       this.currentLayout = savedLayout;
@@ -13287,28 +13270,84 @@ class AdvancedMusicPlayer {
     }
   }
   toggleControlBar() {
-    const controlBarContainer = document.querySelector('.player-controls').closest('.player-container');
-    const targetElement = controlBarContainer || document.querySelector('.player-controls').parentElement;
-    const layoutToggleBtn = document.querySelector('.layout-toggle-button');
-    const isVisible = targetElement.style.visibility !== 'hidden';
-    if (isVisible) {
-      targetElement.style.visibility = 'hidden';
-      targetElement.style.position = 'absolute';
-      targetElement.style.pointerEvents = 'none';
-      localStorage.setItem('controlBarVisible', 'false');
-      document.body.classList.add('control-bar-hidden');
-      if (layoutToggleBtn && !targetElement.contains(layoutToggleBtn)) {
-        layoutToggleBtn.style.visibility = 'visible';
-        layoutToggleBtn.style.position = '';
-        layoutToggleBtn.style.pointerEvents = 'auto';
-      }
-    } else {
-      targetElement.style.visibility = 'visible';
-      targetElement.style.position = '';
-      targetElement.style.pointerEvents = 'auto';
-      localStorage.setItem('controlBarVisible', 'true');
-      document.body.classList.remove('control-bar-hidden');
+    this.setControlBarVisible(document.body.classList.contains('control-bar-hidden'));
+  }
+  setControlBarVisible(visible) {
+    const bar = document.querySelector('.now-playing');
+    if (!bar) {
+      return;
     }
+    bar.style.visibility = visible ? 'visible' : 'hidden';
+    bar.style.position = visible ? '' : 'absolute';
+    bar.style.pointerEvents = visible ? 'auto' : 'none';
+    localStorage.setItem('controlBarVisible', String(visible));
+    document.body.classList.toggle('control-bar-hidden', !visible);
+    this._watchBarTab(!visible);
+  }
+  _watchBarTab(on) {
+    const tab = document.getElementById('barTab');
+    if (!tab) {
+      return;
+    }
+    this._barTabNear ||= e => tab.classList.toggle('is-near', innerHeight - e.clientY < this._barTabReach);
+    document.removeEventListener('pointermove', this._barTabNear);
+    clearTimeout(this._barTabTimer);
+    tab.classList.remove('is-near');
+    tab.classList.toggle('is-peek', on);
+    if (on) {
+      this._barTabReach = 6 * this._rootFontSize();
+      document.addEventListener('pointermove', this._barTabNear, {
+        passive: true
+      });
+      this._barTabTimer = setTimeout(() => tab.classList.remove('is-peek'), 2500);
+    }
+  }
+  _setupControlBarDrag() {
+    const bar = document.querySelector('.now-playing');
+    const grip = document.getElementById('barGrip');
+    const tab = document.getElementById('barTab');
+    if (!bar || !grip || !tab) {
+      return;
+    }
+    this._dragVertical(grip, moved => {
+      bar.classList.add('is-dragging');
+      bar.style.transform = `translateY(${Math.max(0, moved)}px)`;
+    }, moved => {
+      bar.classList.remove('is-dragging');
+      bar.style.transform = '';
+      if (moved > bar.offsetHeight / 3) {
+        this.setControlBarVisible(false);
+      }
+    });
+    this._dragVertical(tab, moved => {
+      tab.style.transform = `translate(-50%, ${Math.min(0, moved)}px)`;
+    }, moved => {
+      tab.style.transform = '';
+      if (moved < -12) {
+        this.setControlBarVisible(true);
+      }
+    });
+    tab.addEventListener('click', () => this.setControlBarVisible(true));
+  }
+  _dragVertical(handle, onMove, onEnd) {
+    handle.addEventListener('pointerdown', down => {
+      if (down.button !== 0) {
+        return;
+      }
+      down.preventDefault();
+      handle.setPointerCapture(down.pointerId);
+      let moved = 0;
+      const move = e => onMove(moved = e.clientY - down.clientY);
+      const end = () => {
+        handle.removeEventListener('pointermove', move);
+        handle.removeEventListener('pointerup', end);
+        handle.removeEventListener('pointercancel', end);
+        onEnd(moved);
+      };
+      handle.addEventListener('pointermove', move);
+      handle.addEventListener('pointerup', end);
+      handle.addEventListener('pointercancel', end);
+    });
   }
   exportLibrary() {
     let exportText = '';
