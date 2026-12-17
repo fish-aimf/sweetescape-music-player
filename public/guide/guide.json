@@ -196,7 +196,7 @@
       "id": "transport",
       "target": ".player-controls",
       "title": "Playback buttons",
-      "body": "Previous, play, next, loop this song, autoplay (keep going when a song ends), the playlist side panel, and speed from 0.25x to 2x.",
+      "body": "Previous, play, next, loop this song, autoplay (keep going when a song ends), the playlist side panel, the queue, and speed from 0.25x to 2x.",
       "keys": [["Space", "play / pause"], ["← →", "previous / next"], ["L", "loop"], ["R", "restart"]],
       "tips": ["Hover next or previous to see the three songs on that side."]
     },
@@ -266,7 +266,7 @@
     {
       "id": "queue",
       "target": "#qv2-panel",
-      "fallback": ".player-controls",
+      "fallback": "#queueBtn",
       "prepare": { "queue": true },
       "title": "The queue",
       "body": "Songs that play next, before the playlist carries on. Open it with Y. Search to add songs, use − and + to play one several times, and drag to reorder. The header can shuffle, add a stop block (playback stops there), add a loop block (the song before it repeats forever), or clear everything.",

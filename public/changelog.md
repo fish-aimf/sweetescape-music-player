@@ -963,3 +963,4 @@ Songs in From your library get bigger covers and text on large screens, so the l
 The player bar shows the album cover of the song that is playing, next to its name. v87.0.5
 Choosing left, centre or right for the player controls now lines the buttons up on that side of the bar, while the song stays on the left and the volume on the right. v87.0.6
 Pressing the playlist button when no playlist is playing now tells you why nothing opened, instead of doing nothing. v87.0.7
+The player bar has a queue button next to the playlist button, with a new queue icon that shows a list you can reorder. v87.0.8
