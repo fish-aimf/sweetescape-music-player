@@ -972,3 +972,4 @@ Dragging the speed slider no longer makes the speed menu and button jump in widt
 The queue button uses a bolder icon, an arrow beside a list, so it matches the size of the other player buttons. v87.0.14
 In glass mode, an open window or the queue now hides the page and any windows behind it, so you only see it over your background picture. v87.0.15
 On tall screens such as a tablet held upright, the library no longer settles for one row of tiny covers above an empty gap; the covers grow to use the space. v87.0.16
+Picking a speed on the Now Playing page applies and saves it once instead of twice. v87.0.17

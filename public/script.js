@@ -1542,7 +1542,7 @@ class AdvancedMusicPlayer {
       currentSongName.style.cursor = 'pointer';
       currentSongName.title = 'Right-click to copy song name';
     }
-    document.querySelectorAll('.speed-option').forEach(opt => {
+    document.querySelectorAll('#speedOptions .speed-option').forEach(opt => {
       opt.addEventListener('click', handlers.speedOptionClick);
     });
     if (this.elements.tabs) {
