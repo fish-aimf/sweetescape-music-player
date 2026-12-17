@@ -184,6 +184,10 @@ body {
   background-color: var(--accent-color);
   color: #fff;
 }
+.tab:not(.active):hover {
+  background-color: color-mix(in srgb, var(--accent-color) 55%, var(--bg-primary));
+  color: var(--text-primary);
+}
 .tab-content,
 .toggle-label:hover {
   background-color: var(--bg-secondary);
