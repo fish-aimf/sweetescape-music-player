@@ -12,8 +12,8 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 | Source | sha256 (first 12) | Lines |
 |---|---|---|
-| `public/script.js` | `cb7e827bdd9f` | 24835 |
-| `public/index.html` | `0f991a7eb0ad` | 1570 |
+| `public/script.js` | `fb93d6de9c2c` | 24846 |
+| `public/index.html` | `a65f54820478` | 1583 |
 | `public/lite.js` | `ab24617b0e5c` | 459 |
 | `public/karaoke-player.js` | `76c2cda646d7` | 681 |
 | `public/karaoke-encoder.js` | `d277db62d9e9` | 147 |
@@ -38,7 +38,7 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 ---
 
-## `AdvancedMusicPlayer` by topic (965 methods)
+## `AdvancedMusicPlayer` by topic (968 methods)
 
 Names only. `grep -n "^  name(" public/script.js` gives the current line, and a name
 here that you cannot find has been renamed since this file was generated.
@@ -53,7 +53,7 @@ here that you cannot find has been renamed since this file was generated.
 
 ### Playback & queue
 
-`_setupSpeedButton` · `_stableShuffle` · `_shuffleArray` · `playSong` · `playSongById` · `togglePlayPause` · `playNextSong` · `playPreviousSong` · `playSongFromPlaylist` · `_queueSongPlaying` · `seekMusic` · `seekBy` · `setVolume` · `adjustVolume` · `showVolumeIndicator` · `_endSongLoop` · `toggleLoop` · `togglePlaylistLoop` · `updatePlaylistLoopButton` · `toggleAutoplay` · `initializeAutoplay` · `setPlaybackSpeed` · `toggleSpeedOptions` · `playNextNonSkippedSong` · `updateProgressBar` · `togglePlaylistSidebar` · `togglePlaylistSidebarMode` · `togglePlaylistSidebarSide` · `_queueRecentlyAddedRefresh` · `addToQueue` · `addLoopBlock` · `removeFromQueue` · `clearQueue` · `shuffleQueue` · `duplicateQueueBlock` · `_debouncedSaveQueue` · `_dropBlockedQueueSongs` · `_consumeQueueHead` · `reorderQueue` · `updateQueueVisualIndicators` · `showQueueNotification` · `_queueRefreshPanel` · `_queueBuildOverlay` · `showQueueOverlay` · `_queueRenderRows` · `_queueBuildRow` · `_queueBindDrag` · `_queueBindSearch` · `addQueueStyles` · `isVisualizerQueued` · `queueVisualizerFrame` · `setFolderLinkerProgress` · `stepPlaybackSpeed` · `seekToFraction`
+`_setupSpeedButton` · `_stableShuffle` · `_shuffleArray` · `playSong` · `playSongById` · `togglePlayPause` · `playNextSong` · `playPreviousSong` · `playSongFromPlaylist` · `_queueSongPlaying` · `seekMusic` · `seekBy` · `setVolume` · `adjustVolume` · `showVolumeIndicator` · `_endSongLoop` · `toggleLoop` · `togglePlaylistLoop` · `updatePlaylistLoopButton` · `toggleAutoplay` · `initializeAutoplay` · `setPlaybackSpeed` · `_applyPlaybackSpeed` · `_showPlaybackSpeed` · `_savePlaybackSpeed` · `toggleSpeedOptions` · `playNextNonSkippedSong` · `updateProgressBar` · `togglePlaylistSidebar` · `togglePlaylistSidebarMode` · `togglePlaylistSidebarSide` · `_queueRecentlyAddedRefresh` · `addToQueue` · `addLoopBlock` · `removeFromQueue` · `clearQueue` · `shuffleQueue` · `duplicateQueueBlock` · `_debouncedSaveQueue` · `_dropBlockedQueueSongs` · `_consumeQueueHead` · `reorderQueue` · `updateQueueVisualIndicators` · `showQueueNotification` · `_queueRefreshPanel` · `_queueBuildOverlay` · `showQueueOverlay` · `_queueRenderRows` · `_queueBuildRow` · `_queueBindDrag` · `_queueBindSearch` · `addQueueStyles` · `isVisualizerQueued` · `queueVisualizerFrame` · `setFolderLinkerProgress` · `stepPlaybackSpeed` · `seekToFraction`
 
 ### Playlists
 
@@ -114,18 +114,18 @@ The rest match their id exactly.
 
 | id | line | classes |
 |---|---|---|
-| `discordRpcModal` | 306 | `modal discord-rpc-modal-overlay ui-overlay` |
-| `libraryModificationModal` | 443 | `modal ui-overlay` |
-| `importModal` | 481 | `modal ui-overlay` |
-| `timerModal` | 527 | `modal ui-overlay` |
-| `changelogModal` | 658 | `changelog-modal ui-overlay` |
-| `subtitlesImportModal` | 667 | `subtitles-import-modal-overlay ui-overlay` |
-| `settingsModal` | 736 | `settings-modal ui-overlay` |
-| `recentlyPlayedModal` | 1236 | `recently-played-modal-bg ui-overlay` |
-| `lyricsModal` | 1251 | `lyrics-maker-modal hidden ui-overlay` |
-| `downloadModal` | 1402 | `dl-overlay ui-overlay` |
-| `shazamModal` | 1494 | `sz-overlay ui-overlay` |
-| `statsModal` | 1545 | `ls-overlay ui-overlay` |
+| `discordRpcModal` | 312 | `modal discord-rpc-modal-overlay ui-overlay` |
+| `libraryModificationModal` | 449 | `modal ui-overlay` |
+| `importModal` | 487 | `modal ui-overlay` |
+| `timerModal` | 533 | `modal ui-overlay` |
+| `changelogModal` | 671 | `changelog-modal ui-overlay` |
+| `subtitlesImportModal` | 680 | `subtitles-import-modal-overlay ui-overlay` |
+| `settingsModal` | 749 | `settings-modal ui-overlay` |
+| `recentlyPlayedModal` | 1249 | `recently-played-modal-bg ui-overlay` |
+| `lyricsModal` | 1264 | `lyrics-maker-modal hidden ui-overlay` |
+| `downloadModal` | 1415 | `dl-overlay ui-overlay` |
+| `shazamModal` | 1507 | `sz-overlay ui-overlay` |
+| `statsModal` | 1558 | `ls-overlay ui-overlay` |
 
 ---
 

@@ -196,7 +196,7 @@
       "id": "transport",
       "target": ".player-controls",
       "title": "Playback buttons",
-      "body": "Previous, play, next, loop this song, autoplay (keep going when a song ends), the playlist side panel, the queue, and speed from 0.25x to 2x.",
+      "body": "Previous, play, next, loop this song, autoplay (keep going when a song ends), the playlist side panel, the queue, and speed from 0.25x to 2x, with a slider for anything in between.",
       "keys": [["Space", "play / pause"], ["← →", "previous / next"], ["L", "loop"], ["R", "restart"]],
       "tips": ["Hover next or previous to see the three songs on that side."]
     },

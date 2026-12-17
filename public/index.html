@@ -274,14 +274,20 @@
                               <div class="np-speed-control">
                                   <button id="npSpeedBtn">1x</button>
                                   <div class="np-speed-options" id="npSpeedOptions">
-                                      <div class="speed-option" data-speed="0.25">0.25x</div>
-                                      <div class="speed-option" data-speed="0.5">0.5x</div>
-                                      <div class="speed-option" data-speed="0.75">0.75x</div>
-                                      <div class="speed-option" data-speed="1">1x</div>
-                                      <div class="speed-option" data-speed="1.25">1.25x</div>
-                                      <div class="speed-option" data-speed="1.5">1.5x</div>
-                                      <div class="speed-option" data-speed="1.75">1.75x</div>
-                                      <div class="speed-option" data-speed="2">2x</div>
+                                      <div class="speed-fine">
+                                         <span class="speed-fine__value">1x</span>
+                                         <input type="range" class="speed-fine__slider" min="0.25" max="2" step="0.05" value="1" aria-label="Playback speed" title="Drag for any speed in between">
+                                      </div>
+                                      <div class="speed-list">
+                                          <div class="speed-option" data-speed="0.25">0.25x</div>
+                                          <div class="speed-option" data-speed="0.5">0.5x</div>
+                                          <div class="speed-option" data-speed="0.75">0.75x</div>
+                                          <div class="speed-option" data-speed="1">1x</div>
+                                          <div class="speed-option" data-speed="1.25">1.25x</div>
+                                          <div class="speed-option" data-speed="1.5">1.5x</div>
+                                          <div class="speed-option" data-speed="1.75">1.75x</div>
+                                          <div class="speed-option" data-speed="2">2x</div>
+                                      </div>
                                   </div>
                               </div>
                           </div>
@@ -618,14 +624,20 @@ Another Playlist{
                <div class="speed-control">
                   <button id="speedBtn">1x</button>
                   <div class="speed-options" id="speedOptions">
-                     <div class="speed-option" data-speed="0.25">0.25x</div>
-                     <div class="speed-option" data-speed="0.5">0.5x</div>
-                     <div class="speed-option" data-speed="0.75">0.75x</div>
-                     <div class="speed-option" data-speed="1">1x</div>
-                     <div class="speed-option" data-speed="1.25">1.25x</div>
-                     <div class="speed-option" data-speed="1.5">1.5x</div>
-                     <div class="speed-option" data-speed="1.75">1.75x</div>
-                     <div class="speed-option" data-speed="2">2x</div>
+                     <div class="speed-fine">
+                        <span class="speed-fine__value">1x</span>
+                        <input type="range" class="speed-fine__slider" min="0.25" max="2" step="0.05" value="1" aria-label="Playback speed" title="Drag for any speed in between">
+                     </div>
+                     <div class="speed-list">
+                        <div class="speed-option" data-speed="0.25">0.25x</div>
+                        <div class="speed-option" data-speed="0.5">0.5x</div>
+                        <div class="speed-option" data-speed="0.75">0.75x</div>
+                        <div class="speed-option" data-speed="1">1x</div>
+                        <div class="speed-option" data-speed="1.25">1.25x</div>
+                        <div class="speed-option" data-speed="1.5">1.5x</div>
+                        <div class="speed-option" data-speed="1.75">1.75x</div>
+                        <div class="speed-option" data-speed="2">2x</div>
+                     </div>
                   </div>
                </div>
             </div>

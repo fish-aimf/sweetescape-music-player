@@ -1384,9 +1384,11 @@ class AdvancedMusicPlayer {
     this._checkControlBarVisibility();
   }
   _setupSpeedButton() {
-    if (this.elements.speedBtn) {
-      this.elements.speedBtn.textContent = this.currentSpeed + 'x';
-    }
+    this._showPlaybackSpeed();
+    document.querySelectorAll('.speed-fine__slider').forEach(slider => {
+      slider.addEventListener('input', () => this._applyPlaybackSpeed(slider.value));
+      slider.addEventListener('change', () => this._savePlaybackSpeed());
+    });
   }
   _setupLibraryModificationModalTabs() {
     if (!this.elements.libraryModificationTabAddSong || !this.elements.libraryModificationTabImportExport) {
@@ -1804,7 +1806,7 @@ class AdvancedMusicPlayer {
     if (savedDisguise) {
       this.applyFaviconDisguise(savedDisguise);
     }
-    this.elements.speedBtn.textContent = this.currentSpeed + 'x';
+    this._showPlaybackSpeed();
     const controlBarVisible = localStorage.getItem('controlBarVisible');
     if (controlBarVisible === 'false') {
       requestAnimationFrame(() => {
@@ -8359,20 +8361,26 @@ class AdvancedMusicPlayer {
     };
   }
   setPlaybackSpeed(speed) {
-    this.currentSpeed = speed;
-    this.elements.speedBtn.textContent = speed + 'x';
-    const npSpeedBtn = document.getElementById('npSpeedBtn');
-    if (npSpeedBtn) {
-      npSpeedBtn.textContent = speed + 'x';
-    }
+    this._applyPlaybackSpeed(speed);
     this.elements.speedOptions.classList.remove('show');
-    if (this.ytPlayer) {
-      this.ytPlayer.setPlaybackRate(speed);
-    }
+    this._savePlaybackSpeed();
+  }
+  _applyPlaybackSpeed(speed) {
+    this.currentSpeed = Math.min(2, Math.max(0.25, Math.round(Number(speed) * 100) / 100 || 1));
+    this._showPlaybackSpeed();
+    this.ytPlayer?.setPlaybackRate?.(this.currentSpeed);
     if (this.isLocalPlayback && this.localAudio) {
-      this.localAudio.playbackRate = speed;
+      this.localAudio.playbackRate = this.currentSpeed;
     }
-    this.saveSetting('playbackSpeed', speed).catch(err => {
+  }
+  _showPlaybackSpeed() {
+    const speed = this.currentSpeed;
+    document.querySelectorAll('#speedBtn, #npSpeedBtn, .speed-fine__value').forEach(el => el.textContent = `${speed}x`);
+    document.querySelectorAll('.speed-fine__slider').forEach(slider => slider.value = speed);
+    document.querySelectorAll('.speed-option').forEach(option => option.classList.toggle('is-current', Number(option.dataset.speed) === speed));
+  }
+  _savePlaybackSpeed() {
+    this.saveSetting('playbackSpeed', this.currentSpeed).catch(err => {
       console.error('Error saving playback speed:', err);
     });
   }
@@ -9270,8 +9278,10 @@ class AdvancedMusicPlayer {
         npSpeedOptions?.classList.remove('show');
       });
     });
-    document.addEventListener('click', () => {
-      npSpeedOptions?.classList.remove('show');
+    document.addEventListener('click', e => {
+      if (!npSpeedOptions?.contains(e.target)) {
+        npSpeedOptions?.classList.remove('show');
+      }
     });
   }
   showNowPlayingTab() {
@@ -9302,7 +9312,6 @@ class AdvancedMusicPlayer {
     const ppBtn = document.getElementById('npPlayPauseBtn');
     const loopBtn = document.getElementById('npLoopBtn');
     const autoBtn = document.getElementById('npAutoplayBtn');
-    const speedBtn = document.getElementById('npSpeedBtn');
     if (thumb) {
       thumb.src = `https://i.ytimg.com/vi/${song.videoId}/maxresdefault.jpg`;
       thumb.onload = function() {
@@ -9335,9 +9344,7 @@ class AdvancedMusicPlayer {
     if (autoBtn) {
       autoBtn.classList.toggle('active', this.isAutoplayEnabled);
     }
-    if (speedBtn) {
-      speedBtn.textContent = this.currentSpeed + 'x';
-    }
+    this._showPlaybackSpeed();
   }
   initializeCurrentSongSection() {
     this.updateCurrentSongDisplay();
@@ -21272,7 +21279,8 @@ class AdvancedMusicPlayer {
     this.showVolumeIndicator(next, next ? `Volume: ${Math.round(next)}%` : 'Muted');
   }
   stepPlaybackSpeed(direction) {
-    const speed = Math.min(2, Math.max(0.25, Math.round((Number(this.currentSpeed) || 1) * 4 + direction) / 4));
+    const steps = (Number(this.currentSpeed) || 1) * 4;
+    const speed = Math.min(2, Math.max(0.25, (direction > 0 ? Math.floor(steps + 1e-6) + 1 : Math.ceil(steps - 1e-6) - 1) / 4));
     this.setPlaybackSpeed(speed);
     this.showVolumeIndicator(0, `Speed: ${speed}x`);
   }

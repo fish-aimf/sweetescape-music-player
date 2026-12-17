@@ -964,3 +964,4 @@ The player bar shows the album cover of the song that is playing, next to its na
 Choosing left, centre or right for the player controls now lines the buttons up on that side of the bar, while the song stays on the left and the volume on the right. v87.0.6
 Pressing the playlist button when no playlist is playing now tells you why nothing opened, instead of doing nothing. v87.0.7
 The player bar has a queue button next to the playlist button, with a new queue icon that shows a list you can reorder. v87.0.8
+The speed menu has a slider beside the usual steps: drag it for any speed in between, like 1.15x, the way YouTube does. The speed keys step to the next quarter from wherever you are. v87.0.9
