@@ -8931,6 +8931,8 @@ class AdvancedMusicPlayer {
   togglePlaylistSidebar() {
     if (this.isSidebarVisible) {
       this.hideSidebar();
+    } else if (!this.currentPlaylist) {
+      this.showQueueNotification('No playlist is playing. Play one and this button shows its songs.');
     } else {
       this.showSidebar();
     }
