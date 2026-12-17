@@ -4934,6 +4934,7 @@ body:has(#ytPlayer.fullscreen-video) {
   --lib-cover-max: 11rem;
   --lib-chip: 13.75rem;
   --lib-chip-cover: 2.375rem;
+  --lib-chip-zoom: 1;
   --lib-text: 1;
   --lib-gap: 0.875rem;
   --lib-sec-gap: 0.875rem;
@@ -11143,11 +11144,12 @@ button.transport-preview-item:hover {
   }
 }
 .lib-chip {
+  --lib-chip-unit: calc(var(--lib-text) * var(--lib-chip-zoom, 1));
   display: flex;
   align-items: center;
-  gap: calc(0.625rem * var(--lib-text));
+  gap: calc(0.625rem * var(--lib-chip-unit));
   min-width: 0;
-  padding: calc(0.3125rem * var(--lib-text)) 0.625rem calc(0.3125rem * var(--lib-text)) calc(0.3125rem * var(--lib-text));
+  padding: calc(0.3125rem * var(--lib-chip-unit)) calc(0.625rem * var(--lib-chip-zoom, 1)) calc(0.3125rem * var(--lib-chip-unit)) calc(0.3125rem * var(--lib-chip-unit));
   border-radius: calc(var(--lib-radius) * 0.6 + 0.3125rem);
   background-color: var(--lib-surface);
   cursor: pointer;
@@ -11167,7 +11169,7 @@ button.transport-preview-item:hover {
   position: relative;
   flex: 0 0 auto;
   width: auto;
-  height: var(--lib-chip-cover);
+  height: calc(var(--lib-chip-cover) * var(--lib-chip-zoom, 1));
   aspect-ratio: var(--lib-ratio);
   overflow: hidden;
   border-radius: calc(var(--lib-radius) * 0.6);
@@ -11225,7 +11227,7 @@ button.transport-preview-item:hover {
 }
 .lib-chip__name {
   color: var(--text-primary);
-  font-size: calc(0.8em * var(--lib-text));
+  font-size: calc(0.8em * var(--lib-chip-unit));
   font-weight: 600;
 }
 .lib-chip.is-playing .lib-chip__name {
@@ -11233,7 +11235,7 @@ button.transport-preview-item:hover {
 }
 .lib-chip__sub {
   color: var(--text-secondary);
-  font-size: calc(0.72em * var(--lib-text));
+  font-size: calc(0.72em * var(--lib-chip-unit));
 }
 .lib-chip__sub:empty {
   display: none;

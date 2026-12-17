@@ -639,6 +639,7 @@ class AdvancedMusicPlayer {
     grid: 2,
     list: 3
   };
+  static LIBRARY_CHIP_PANE = 34;
   static LIBRARY_LOOK = {
     size: {
       label: 'Covers',
@@ -3282,7 +3283,9 @@ class AdvancedMusicPlayer {
     const width = body.clientWidth;
     const ratio = over / under || 1;
     const low = size('--lib-cover-min');
-    const cover = Math.min(size('--lib-cover-max'), Math.max(low, this.elements.songLibrary.clientHeight * size('--lib-share')));
+    const pane = this.elements.songLibrary.clientHeight;
+    const cover = Math.min(size('--lib-cover-max'), Math.max(low, pane * size('--lib-share')));
+    const zoom = Math.min(1.5, Math.max(1, pane / this._rootFontSize() / AdvancedMusicPlayer.LIBRARY_CHIP_PANE));
     const colsFor = height => Math.max(2, Math.round((width + gap) / (height * ratio + gap)));
     Object.assign(render, {
       width,
@@ -3291,8 +3294,9 @@ class AdvancedMusicPlayer {
       low,
       cols: colsFor(cover),
       maxCols: colsFor(low),
-      chipCols: Math.max(1, Math.round((width + gap) / (size('--lib-chip') + gap)))
+      chipCols: Math.max(1, Math.round((width + gap) / (size('--lib-chip') * zoom + gap)))
     });
+    render.view.style.setProperty('--lib-chip-zoom', zoom.toFixed(3));
     this._applyLibraryColumns(render);
   }
   _applyLibraryColumns(render) {
