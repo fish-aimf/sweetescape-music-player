@@ -969,3 +969,4 @@ Drag the top edge of the player bar down to hide it, like resizing a window. Whi
 The two round buttons in the bottom left corner are gone: hide the player bar by dragging its edge, and choose left, centre or right for the playback buttons in Settings, Toolbar. The page uses the freed space. v87.0.11
 The speed slider now looks like the rest of the app's sliders, with a thin track and a round handle in your theme colour. v87.0.12
 Dragging the speed slider no longer makes the speed menu and button jump in width as the number changes. v87.0.13
+The queue button uses a bolder icon, an arrow beside a list, so it matches the size of the other player buttons. v87.0.14
