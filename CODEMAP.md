@@ -12,8 +12,8 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 | Source | sha256 (first 12) | Lines |
 |---|---|---|
-| `public/script.js` | `b99389679899` | 24871 |
-| `public/index.html` | `a5fd8b84c31b` | 1584 |
+| `public/script.js` | `3f4f7163b0b9` | 24905 |
+| `public/index.html` | `6dd142826cc3` | 1584 |
 | `public/lite.js` | `ab24617b0e5c` | 459 |
 | `public/karaoke-player.js` | `76c2cda646d7` | 681 |
 | `public/karaoke-encoder.js` | `d277db62d9e9` | 147 |
@@ -38,7 +38,7 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 ---
 
-## `AdvancedMusicPlayer` by topic (973 methods)
+## `AdvancedMusicPlayer` by topic (976 methods)
 
 Names only. `grep -n "^  name(" public/script.js` gives the current line, and a name
 here that you cannot find has been renamed since this file was generated.
@@ -77,7 +77,7 @@ here that you cannot find has been renamed since this file was generated.
 
 ### Modals, notifications & UI chrome
 
-`_checkControlBarVisibility` · `showImportBackupModal` · `showWelcomeModal` · `showSidebar` · `hideSidebar` · `watchControlBarInset` · `switchTab` · `cycleToNextTab` · `initNowPlayingTab` · `showNowPlayingTab` · `hideNowPlayingTab` · `openDisguiseModal` · `buildDisguiseModal` · `syncDisguiseModal` · `openTimerModal` · `toggleControlBar` · `setControlBarVisible` · `_watchBarTab` · `_setupControlBarDrag` · `showExportModal` · `showImportModal` · `closeImportModal` · `handleSettingsModalClick` · `showNotification` · `getControlBarInset` · `dismissNotifications` · `openDiscordModal` · `closeDiscordModal` · `_discordRefreshModal` · `initDownloadModal` · `suspendHiddenTabWork` · `openTemporarySongSampleModal` · `closeTemporarySongSampleModal` · `createTemporarySongModal` · `showChangelogModal` · `setupChangelogModal`
+`_checkControlBarVisibility` · `showImportBackupModal` · `showWelcomeModal` · `showSidebar` · `hideSidebar` · `watchControlBarInset` · `switchTab` · `cycleToNextTab` · `initNowPlayingTab` · `showNowPlayingTab` · `hideNowPlayingTab` · `openDisguiseModal` · `buildDisguiseModal` · `syncDisguiseModal` · `openTimerModal` · `toggleControlBar` · `setControlBarVisible` · `_watchBarTab` · `_setupControlBarDrag` · `showExportModal` · `showImportModal` · `closeImportModal` · `handleSettingsModalClick` · `showNotification` · `_watchOverlays` · `_scheduleOverlayState` · `_setOverlayTop` · `getControlBarInset` · `dismissNotifications` · `openDiscordModal` · `closeDiscordModal` · `_discordRefreshModal` · `initDownloadModal` · `suspendHiddenTabWork` · `openTemporarySongSampleModal` · `closeTemporarySongSampleModal` · `createTemporarySongModal` · `showChangelogModal` · `setupChangelogModal`
 
 ### Input, keybinds & escaping
 

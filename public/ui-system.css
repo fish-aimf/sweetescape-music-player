@@ -2289,6 +2289,15 @@ button.settings-tile {
   -webkit-backdrop-filter: none;
 }
 
+[data-surface="glass"][data-overlay-open] :is(.app-container, .music-visualizer, .watermark, .version-display, .bar-tab),
+[data-surface="glass"][data-overlay-open] :is(.ui-overlay, .qv2-backdrop):not([data-overlay-top]) {
+  visibility: hidden;
+}
+
+[data-surface="glass"][data-overlay-open] [data-overlay-top] {
+  visibility: visible;
+}
+
 [data-surface="glass"] #appBackdrop {
   background-image:
     radial-gradient(75rem 51.25rem at 10% -12%, color-mix(in srgb, var(--accent-color) 48%, transparent), transparent 62%),

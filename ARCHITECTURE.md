@@ -82,6 +82,10 @@ The file has four layers, in order:
   `.main-container`, `.player-area`, `.tab-content`, the panes and the managers are flex, so `#songLibrary` and
   `#playlistContainer` fill down to the bar. Never size a region with `100vh - N`. The Lyrics pane scrolls itself;
   `.lyrics-display` fills it.
+- In glass mode an open dialog shows only the background picture behind it. `_watchOverlays` (started and stopped by
+  `applyAppearance`, so it only runs in glass mode) watches the page with one MutationObserver and, at most once a
+  frame, marks the topmost shown `.ui-overlay` (or the queue's `.qv2-backdrop`) with `data-overlay-top` and sets `data-overlay-open` on `<html>`;
+  `ui-system.css` then hides the app, other dialogs and the visualizer, which also stops drawing.
 - Music Explorer is `clamp(17.5rem, 18vw, 24rem)` wide and, when fitted, stretches to the shell's height;
   `_fitExplorer` only hides what overflows.
 - From 901px the control bar is a grid: song info, the transport buttons over the progress bar, then volume.

@@ -970,3 +970,4 @@ The two round buttons in the bottom left corner are gone: hide the player bar by
 The speed slider now looks like the rest of the app's sliders, with a thin track and a round handle in your theme colour. v87.0.12
 Dragging the speed slider no longer makes the speed menu and button jump in width as the number changes. v87.0.13
 The queue button uses a bolder icon, an arrow beside a list, so it matches the size of the other player buttons. v87.0.14
+In glass mode, an open window or the queue now hides the page and any windows behind it, so you only see it over your background picture. v87.0.15

@@ -14048,6 +14048,7 @@ class AdvancedMusicPlayer {
     root.style.setProperty('--app-bg-image', image || 'none');
     this.syncAlbumArtBackdrop();
     this.scheduleGlassLegibility();
+    this._watchOverlays();
     this.renderBatterySaverControls();
   }
   getAppearanceBackgroundValue() {
@@ -15824,7 +15825,7 @@ class AdvancedMusicPlayer {
   drawVisualizerFrame() {
     const v = this.visualizer;
     const ctx = v.ctx;
-    if (!ctx || !v.levels) {
+    if (!ctx || !v.levels || this._overlayTop) {
       return;
     }
     if (!v.gradient || v.paletteDirty) {
@@ -16181,6 +16182,39 @@ class AdvancedMusicPlayer {
   }
   batteryActive(key) {
     return this.batterySaver.on && this.batterySaver.features[key] === true;
+  }
+  _watchOverlays() {
+    const glass = this.isGlassSurface();
+    if (glass && !this._overlayObserver) {
+      this._overlayObserver = new MutationObserver(() => this._scheduleOverlayState());
+      this._overlayObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: [ 'class', 'style', 'hidden' ]
+      });
+      this._scheduleOverlayState();
+    } else if (!glass && this._overlayObserver) {
+      this._overlayObserver.disconnect();
+      this._overlayObserver = null;
+      this._setOverlayTop(null);
+    }
+  }
+  _scheduleOverlayState() {
+    this._overlayFrame ||= requestAnimationFrame(() => {
+      this._overlayFrame = 0;
+      const shown = [ ...document.querySelectorAll('.ui-overlay, .qv2-backdrop') ].filter(el => el.getClientRects().length > 0);
+      this._setOverlayTop(shown.reduce((top, el) => !top || this._layerAbove(el, top) ? el : top, null));
+    });
+  }
+  _setOverlayTop(top) {
+    if (top === this._overlayTop) {
+      return;
+    }
+    this._overlayTop?.removeAttribute('data-overlay-top');
+    this._overlayTop = top;
+    top?.setAttribute('data-overlay-top', '');
+    document.documentElement.toggleAttribute('data-overlay-open', Boolean(top));
   }
   isGlassSurface() {
     return (this.appearance || this.getAppearanceDefaults()).surfaceStyle === 'glass' && !this.batteryActive('glass');
