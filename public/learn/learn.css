@@ -228,6 +228,16 @@ kbd {
   max-width: var(--measure);
 }
 
+.visits {
+  margin: 1rem 0 0;
+  color: var(--muted);
+}
+
+.visits strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
 .intro-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

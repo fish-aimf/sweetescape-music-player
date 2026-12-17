@@ -229,6 +229,8 @@ The intro and tutorial promise that listening sets no advertising or tracking co
   `tab`, `queue` and `sidebar` only; add new actions in `GuideSession.prepare`/`restorePrepared`.
 - `vercel.json` sends `/guide/*` with `Cache-Control: no-store` and the service worker skips it, so a
   content change is live on the next press.
+- `introduction.html` shows the live visit count: `/learn/visits.js` reads `/api/count?peek`, which returns the
+  count without adding a visit and is edge-cached for five minutes. Keep it when editing the page.
 - When a feature changes, update `tutorial.html` (and `introduction.html` if it is a headline
   feature). Regenerate screenshots with the dev server running:
   `PLAYWRIGHT_PATH="$SCRATCHPAD/node_modules/playwright" node scripts/tutorial-shots.js [scene ...]`.
