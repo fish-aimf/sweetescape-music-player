@@ -1,8 +1,8 @@
 :root {
-  --ui-radius-sm: 6px;
-  --ui-radius-md: 8px;
-  --ui-radius-lg: 12px;
-  --ui-radius-pill: 999px;
+  --ui-radius-sm: 0.375rem;
+  --ui-radius-md: 0.5rem;
+  --ui-radius-lg: 0.75rem;
+  --ui-radius-pill: 62.4375rem;
 
   --ui-space-1: 0.25rem;
   --ui-space-2: 0.5rem;
@@ -35,23 +35,23 @@
   --ui-modal-pad-y: 0.875rem;
   --ui-modal-radius: var(--ui-radius-lg);
   --ui-modal-max-h: 86vh;
-  --ui-modal-w-sm: 480px;
-  --ui-modal-w-md: 560px;
-  --ui-modal-w-lg: 720px;
-  --ui-modal-w-xl: 900px;
-  --ui-modal-w-2xl: 1080px;
+  --ui-modal-w-sm: 30rem;
+  --ui-modal-w-md: 35rem;
+  --ui-modal-w-lg: 45rem;
+  --ui-modal-w-xl: 56.25rem;
+  --ui-modal-w-2xl: 67.5rem;
 
-  --ui-control-h: 34px;
-  --ui-control-h-sm: 28px;
-  --ui-icon-btn: 30px;
-  --ui-side-panel-w: 320px;
-  --ui-side-panel-w-expanded: 340px;
+  --ui-control-h: 2.125rem;
+  --ui-control-h-sm: 1.75rem;
+  --ui-icon-btn: 1.875rem;
+  --ui-side-panel-w: 20rem;
+  --ui-side-panel-w-expanded: 21.25rem;
   --ui-side-panel-gap: var(--ui-space-3);
-  --ui-side-panel-thumb: 44px;
-  --ui-floating-btn: 40px;
+  --ui-side-panel-thumb: 2.75rem;
+  --ui-floating-btn: 2.5rem;
 
-  --ui-tabs-pad: 3px;
-  --ui-tabs-gap: 2px;
+  --ui-tabs-pad: 0.1875rem;
+  --ui-tabs-gap: 0.125rem;
 
   --ui-motion-fast: 0.15s ease;
   --ui-motion-enter: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
@@ -77,7 +77,7 @@
 @keyframes uiModalIn {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.985);
+    transform: translateY(0.75rem) scale(0.985);
   }
   to {
     opacity: 1;
@@ -182,7 +182,7 @@
 }
 
 .ui-modal__header .ui-modal__subtitle {
-  margin: 2px 0 0;
+  margin: 0.125rem 0 0;
   font-size: var(--ui-font-sm);
   font-weight: var(--ui-weight-regular);
   color: var(--text-secondary);
@@ -430,7 +430,7 @@ a.ui-btn--block {
 
 .ui-textarea {
   resize: vertical;
-  min-height: 120px;
+  min-height: 7.5rem;
 }
 
 .ui-input:focus,
@@ -456,7 +456,7 @@ a.ui-btn--block {
   background-image: var(--ui-chevron);
   background-repeat: no-repeat;
   background-position: right 0.65rem center;
-  background-size: 10px 6px;
+  background-size: 0.625rem 0.375rem;
   cursor: pointer;
 }
 
@@ -488,7 +488,7 @@ a.ui-btn--block {
   display: inline-flex;
   align-items: center;
   gap: var(--ui-space-1);
-  padding: 2px 8px;
+  padding: 0.125rem 0.5rem;
   border: var(--ui-border);
   border-radius: var(--ui-radius-pill);
   background: var(--ui-surface-sunken);
@@ -590,8 +590,8 @@ a.ui-btn--block {
 .ui-scroll::-webkit-scrollbar,
 .ui-modal__body::-webkit-scrollbar,
 .ui-modal::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 0.5rem;
+  height: 0.5rem;
 }
 
 .ui-scroll::-webkit-scrollbar-track,
@@ -1202,7 +1202,7 @@ a.ui-btn--block {
 }
 
 .settings-modal-content.settings-modal-content {
-  height: min(var(--ui-modal-max-h), 760px);
+  height: min(var(--ui-modal-max-h), 47.5rem);
 }
 
 .settings-modal-body.settings-modal-body {
@@ -1225,7 +1225,7 @@ a.ui-btn--block {
 
 .settings-home {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.375rem), 1fr));
   gap: var(--ui-space-3);
 }
 
@@ -1300,7 +1300,7 @@ button.settings-tile {
 }
 
 .folder-linker .ui-modal {
-  height: min(var(--ui-modal-max-h), 860px);
+  height: min(var(--ui-modal-max-h), 53.75rem);
 }
 
 .folder-linker [hidden] {
@@ -1328,7 +1328,7 @@ button.settings-tile {
 
 .folder-linker__folder {
   display: grid;
-  gap: 2px;
+  gap: 0.125rem;
   min-width: 0;
 }
 
@@ -1367,7 +1367,7 @@ button.settings-tile {
 
 .folder-linker__progress {
   display: grid;
-  grid-template-columns: minmax(90px, 180px) minmax(0, 1fr);
+  grid-template-columns: minmax(5.625rem, 11.25rem) minmax(0, 1fr);
   align-items: center;
   gap: var(--ui-space-3);
   font-size: var(--ui-font-sm);
@@ -1375,7 +1375,7 @@ button.settings-tile {
 }
 
 .folder-linker__progress-bar {
-  height: 4px;
+  height: 0.25rem;
   overflow: hidden;
   border-radius: var(--ui-radius-pill);
   background: var(--border-color);
@@ -1470,8 +1470,8 @@ button.settings-tile {
 
 .folder-linker__tick {
   flex-shrink: 0;
-  width: 16px;
-  height: 16px;
+  width: 1rem;
+  height: 1rem;
   margin: 0;
   accent-color: var(--accent-color);
   cursor: pointer;
@@ -1480,7 +1480,7 @@ button.settings-tile {
 .folder-linker__row-main {
   display: grid;
   flex: 1 1 auto;
-  gap: 2px;
+  gap: 0.125rem;
   min-width: 0;
 }
 
@@ -1575,8 +1575,8 @@ button.settings-tile {
 }
 
 .folder-linker__option input {
-  width: 15px;
-  height: 15px;
+  width: 0.9375rem;
+  height: 0.9375rem;
   margin: 0;
   accent-color: var(--accent-color);
   cursor: pointer;
@@ -1795,7 +1795,7 @@ button.settings-tile {
   display: inline-flex;
   align-items: center;
   gap: var(--ui-space-1);
-  padding: 2px 8px;
+  padding: 0.125rem 0.5rem;
   border: var(--ui-border);
   border-radius: var(--ui-radius-pill);
   background: var(--ui-surface-sunken);
@@ -1905,8 +1905,8 @@ button.settings-tile {
 }
 
 .recently-played-thumbnail {
-  width: 80px;
-  height: 45px;
+  width: 5rem;
+  height: 2.8125rem;
   flex-shrink: 0;
   object-fit: cover;
   border-radius: var(--ui-radius-sm);
@@ -1935,7 +1935,7 @@ button.settings-tile {
 }
 
 .recently-played-settings .ui-input {
-  width: 64px;
+  width: 4rem;
   text-align: center;
 }
 
@@ -1996,7 +1996,7 @@ button.settings-tile {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: 0.125rem;
   width: 100%;
   padding: var(--ui-space-3);
   border: var(--ui-border);
@@ -2103,7 +2103,7 @@ button.settings-tile {
 }
 
 .ui-modal input[type="range"] {
-  height: 5px;
+  height: 0.3125rem;
   cursor: pointer;
 }
 
@@ -2292,9 +2292,9 @@ button.settings-tile {
 
 [data-surface="glass"] #appBackdrop {
   background-image:
-    radial-gradient(1200px 820px at 10% -12%, color-mix(in srgb, var(--accent-color) 48%, transparent), transparent 62%),
-    radial-gradient(1000px 720px at 102% 2%, color-mix(in srgb, var(--hover-color) 34%, transparent), transparent 58%),
-    radial-gradient(900px 900px at 48% 118%, color-mix(in srgb, var(--accent-color) 24%, transparent), transparent 60%);
+    radial-gradient(75rem 51.25rem at 10% -12%, color-mix(in srgb, var(--accent-color) 48%, transparent), transparent 62%),
+    radial-gradient(62.5rem 45rem at 102% 2%, color-mix(in srgb, var(--hover-color) 34%, transparent), transparent 58%),
+    radial-gradient(56.25rem 56.25rem at 48% 118%, color-mix(in srgb, var(--accent-color) 24%, transparent), transparent 60%);
 }
 
 [data-surface="glass"] .song-item,

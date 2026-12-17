@@ -21,7 +21,7 @@
 }
 
 .share-list {
-  max-height: 260px;
+  max-height: 16.25rem;
   margin: 0;
   padding: var(--ui-space-1) 0;
   overflow-y: auto;

@@ -1,5 +1,5 @@
 .lite .app-container {
-  padding-bottom: var(--lite-bar, 150px);
+  padding-bottom: var(--lite-bar, 9.375rem);
 }
 .lite-header {
   display: flex;
