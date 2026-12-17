@@ -4953,6 +4953,14 @@ body.video-fullscreen {
   border-radius: 0.1875rem;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
+.saved-theme-photo {
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 1.5rem;
+  border-radius: 0.1875rem;
+  border: 1px solid var(--border-color);
+  background: var(--ui-surface-sunken) center / cover no-repeat;
+}
 .saved-theme-name {
   flex: 1 1 0%;
   font-size: 0.84rem;

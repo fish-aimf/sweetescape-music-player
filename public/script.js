@@ -15174,7 +15174,7 @@ class AdvancedMusicPlayer {
     });
     this.handleSaveCustomTheme(true);
   }
-  saveNamedTheme() {
+  async saveNamedTheme() {
     const nameInput = document.getElementById('savedThemeName');
     const name = nameInput?.value?.trim();
     if (!name) {
@@ -15201,19 +15201,43 @@ class AdvancedMusicPlayer {
       errorHover: this.elements.errorHoverColorPicker?.value || '#c82333',
       youtubeRed: this.elements.youtubeRedColorPicker?.value || '#FF0000'
     };
-    this._getSavedThemesRecord().then(themes => {
-      themes.push({
-        id: `st_${Date.now()}`,
-        name: name,
-        data: themeData,
-        savedAt: Date.now()
-      });
-      this._writeSavedThemes(themes).then(() => {
-        this.showNotification(`Theme "${name}" saved!`, 'success');
-        nameInput.value = '';
-        this.loadSavedThemesList();
-      });
+    try {
+      await this.addSavedTheme(name, themeData);
+      this.showNotification(`Theme "${name}" saved!`, 'success');
+      nameInput.value = '';
+    } catch (error) {
+      console.error('Could not save the theme:', error);
+      this.showNotification('Could not save the theme', 'error');
+    }
+  }
+  async addSavedTheme(name, data, appearance = {
+    ...this.appearance
+  }, blob) {
+    const id = `st_${Date.now()}`;
+    const image = blob === undefined && appearance.backgroundKind === 'image' ? await this.getSetting('backgroundBlob') : blob;
+    const photo = image instanceof Blob;
+    if (photo) {
+      await this.saveSetting(`themeBackground:${id}`, image);
+    }
+    const themes = await this._getSavedThemesRecord();
+    themes.filter(theme => theme.name === name).forEach(theme => this._deleteThemePhoto(theme.id));
+    const kept = themes.filter(theme => theme.name !== name);
+    kept.push({
+      id,
+      name,
+      data,
+      appearance: {
+        ...appearance,
+        backgroundKind: appearance.backgroundKind === 'image' && !photo ? 'none' : appearance.backgroundKind
+      },
+      photo,
+      savedAt: Date.now()
     });
+    await this._writeSavedThemes(kept);
+    this.loadSavedThemesList();
+  }
+  _deleteThemePhoto(id) {
+    this.db?.transaction([ 'settings' ], 'readwrite').objectStore('settings').delete(`themeBackground:${id}`);
   }
   loadSavedThemesList() {
     const container = document.getElementById('savedThemesList');
@@ -15221,6 +15245,8 @@ class AdvancedMusicPlayer {
       return;
     }
     this._getSavedThemesRecord().then(themes => {
+      (this._savedThemePhotoUrls || []).forEach(url => URL.revokeObjectURL(url));
+      const urls = this._savedThemePhotoUrls = [];
       if (!themes.length) {
         container.innerHTML = '';
         return;
@@ -15234,47 +15260,73 @@ class AdvancedMusicPlayer {
           year: '2-digit'
         });
         const swatches = [ d.background, d.secondary, d.primary, d.accent, d.textPrimary ].map(c => `<div class="saved-theme-swatch" style="background:${this.escapeHtml(c)}"></div>`).join('');
-        const safeName = this.escapeHtml(d.name || t.name);
-        return `\n\t\t\t\t<div class="saved-theme-item" data-id="${this.escapeHtml(t.id)}">\n\t\t\t\t  <div class="saved-theme-swatches">${swatches}</div>\n\t\t\t\t  <span class="saved-theme-name">${this.escapeHtml(t.name)}</span>\n\t\t\t\t  <span class="saved-theme-date">${date}</span>\n\t\t\t\t  <div class="saved-theme-actions">\n\t\t\t\t\t<button class="load-theme-btn" title="Apply" data-call="applySavedTheme" data-args="${this.callArgs(t.id)}"><i class="fa-solid fa-check"></i></button>\n\t\t\t\t\t<button class="delete-theme-btn" title="Delete" data-call="deleteSavedTheme" data-args="${this.callArgs(t.id)}"><i class="fa-solid fa-trash"></i></button>\n\t\t\t\t  </div>\n\t\t\t\t</div>`;
+        const photo = t.photo ? `<span class="saved-theme-photo" data-photo="${this.escapeHtml(t.id)}" title="Includes a background photo"></span>` : '';
+        return `\n\t\t\t\t<div class="saved-theme-item" data-id="${this.escapeHtml(t.id)}">\n\t\t\t\t  <div class="saved-theme-swatches">${swatches}</div>${photo}\n\t\t\t\t  <span class="saved-theme-name">${this.escapeHtml(t.name)}</span>\n\t\t\t\t  <span class="saved-theme-date">${date}</span>\n\t\t\t\t  <div class="saved-theme-actions">\n\t\t\t\t\t<button class="load-theme-btn" title="Apply" data-call="applySavedTheme" data-args="${this.callArgs(t.id)}"><i class="fa-solid fa-check"></i></button>\n\t\t\t\t\t<button class="delete-theme-btn" title="Delete" data-call="deleteSavedTheme" data-args="${this.callArgs(t.id)}"><i class="fa-solid fa-trash"></i></button>\n\t\t\t\t  </div>\n\t\t\t\t</div>`;
       }).join('');
+      container.querySelectorAll('[data-photo]').forEach(async el => {
+        const blob = await this.getSetting(`themeBackground:${el.dataset.photo}`);
+        if (!(blob instanceof Blob) || !el.isConnected) {
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        if (urls === this._savedThemePhotoUrls) {
+          urls.push(url);
+          el.style.backgroundImage = `url("${url}")`;
+        } else {
+          URL.revokeObjectURL(url);
+        }
+      });
     });
   }
-  applySavedTheme(id) {
-    this._getSavedThemesRecord().then(themes => {
-      const theme = themes.find(t => t.id === id);
-      if (!theme) {
-        return;
+  async applySavedTheme(id) {
+    const theme = (await this._getSavedThemesRecord()).find(t => t.id === id);
+    if (!theme) {
+      return;
+    }
+    const d = theme.data;
+    const set = (el, v) => {
+      if (this.elements[el] && v) {
+        this.elements[el].value = v;
       }
-      const d = theme.data;
-      const set = (el, v) => {
-        if (this.elements[el]) {
-          this.elements[el].value = v;
+    };
+    set('primaryColorPicker', d.primary);
+    set('backgroundColorPicker', d.background);
+    set('secondaryColorPicker', d.secondary);
+    set('textPrimaryColorPicker', d.textPrimary);
+    set('textSecondaryColorPicker', d.textSecondary);
+    set('hoverColorPicker', d.hover);
+    set('borderColorPicker', d.border);
+    set('accentColorPicker', d.accent);
+    set('buttonTextColorPicker', d.buttonText);
+    set('errorColorPicker', d.error);
+    set('errorHoverColorPicker', d.errorHover);
+    set('youtubeRedColorPicker', d.youtubeRed);
+    if (this.elements.shadowColorPicker) {
+      this.elements.shadowColorPicker.value = d.shadowHex || '#000000';
+    }
+    if (this.elements.shadowOpacity) {
+      this.elements.shadowOpacity.value = d.shadowOpacity || '0.1';
+    }
+    this.handleSaveCustomTheme(true);
+    if (theme.appearance && typeof theme.appearance === 'object') {
+      const defaults = this.getAppearanceDefaults();
+      const appearance = Object.fromEntries(Object.keys(defaults).map(key => [ key, typeof theme.appearance[key] === typeof defaults[key] ? theme.appearance[key] : defaults[key] ]));
+      if (appearance.backgroundKind === 'image') {
+        const blob = theme.photo ? await this.getSetting(`themeBackground:${theme.id}`) : null;
+        if (blob instanceof Blob) {
+          await this.saveSetting('backgroundBlob', blob);
+          this.setAppearanceBackgroundBlob(blob);
+        } else {
+          appearance.backgroundKind = 'none';
         }
-      };
-      set('primaryColorPicker', d.primary);
-      set('backgroundColorPicker', d.background);
-      set('secondaryColorPicker', d.secondary);
-      set('textPrimaryColorPicker', d.textPrimary);
-      set('textSecondaryColorPicker', d.textSecondary);
-      set('hoverColorPicker', d.hover);
-      set('borderColorPicker', d.border);
-      set('accentColorPicker', d.accent);
-      set('buttonTextColorPicker', d.buttonText);
-      set('errorColorPicker', d.error);
-      set('errorHoverColorPicker', d.errorHover);
-      set('youtubeRedColorPicker', d.youtubeRed);
-      if (this.elements.shadowColorPicker) {
-        this.elements.shadowColorPicker.value = d.shadowHex || '#000000';
       }
-      if (this.elements.shadowOpacity) {
-        this.elements.shadowOpacity.value = d.shadowOpacity || '0.1';
-      }
-      this.handleSaveCustomTheme();
-      this.showNotification(`Applied "${theme.name}"`, 'success');
-    });
+      await this.updateAppearance(appearance);
+    }
+    this.showNotification(`Applied "${theme.name}"`, 'success');
   }
   deleteSavedTheme(id) {
     this._getSavedThemesRecord().then(themes => {
+      this._deleteThemePhoto(id);
       this._writeSavedThemes(themes.filter(t => t.id !== id)).then(() => {
         this.showNotification('Theme deleted', 'success');
         this.loadSavedThemesList();

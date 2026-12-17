@@ -475,6 +475,11 @@ class Gallery {
     await player.updateAppearance({
       ...preset.appearance
     });
+    await player.addSavedTheme(preset.name, {
+      ...preset.colors
+    }, {
+      ...preset.appearance
+    }, blob);
   }
 
   async remove(id, button) {
