@@ -120,6 +120,12 @@
       ]
     },
     {
+      "source": "/theme-gallery/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
       "source": "/current-version.txt",
       "headers": [
         { "key": "Cache-Control", "value": "no-store" }

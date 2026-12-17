@@ -17,7 +17,8 @@ const RULES = {
   shazam: { burst: 20, perMinute: 10, perHour: 200 },
   download: { burst: 120, perMinute: 60, perHour: 1500 },
   count: { burst: 30, perMinute: 6 },
-  access: { burst: 10, perMinute: 5 }
+  access: { burst: 10, perMinute: 5 },
+  themes: { burst: 30, perMinute: 15 }
 };
 
 function clientKey(req) {

@@ -1283,6 +1283,104 @@ button.settings-tile {
   color: var(--text-secondary);
 }
 
+.theme-gallery-cta,
+button.theme-gallery-cta {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-4);
+  width: 100%;
+  margin: 0 0 var(--ui-space-4);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--ui-motion-fast),
+    transform var(--ui-motion-fast);
+}
+
+.theme-gallery-cta:hover {
+  border-color: var(--accent-color);
+  transform: translateY(-1px);
+}
+
+.theme-gallery-cta:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+.theme-gallery-cta > i {
+  color: var(--text-secondary);
+}
+
+.theme-gallery-cta__art {
+  position: relative;
+  flex: none;
+  width: 4.25rem;
+  height: 3rem;
+}
+
+.theme-gallery-cta__art i {
+  position: absolute;
+  top: 0.375rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid var(--bg-secondary-base);
+  border-radius: var(--ui-radius-md);
+  background: linear-gradient(135deg, #1e3a5f 0%, #2d1b4e 45%, #0f2027 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform var(--ui-motion-fast);
+}
+
+.theme-gallery-cta__art i:nth-child(1) {
+  left: 0;
+  transform: rotate(-10deg);
+  background: linear-gradient(135deg, #2d1b2e 0%, #6b2737 50%, #1a1015 100%);
+}
+
+.theme-gallery-cta__art i:nth-child(2) {
+  left: 1rem;
+  z-index: 1;
+}
+
+.theme-gallery-cta__art i:nth-child(3) {
+  left: 2rem;
+  transform: rotate(10deg);
+  background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 50%, #b8c6db 100%);
+}
+
+.theme-gallery-cta:hover .theme-gallery-cta__art i:nth-child(1) {
+  transform: rotate(-16deg) translateX(-0.125rem);
+}
+
+.theme-gallery-cta:hover .theme-gallery-cta__art i:nth-child(3) {
+  transform: rotate(16deg) translateX(0.125rem);
+}
+
+.theme-gallery-cta__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+
+.theme-gallery-cta__name {
+  font-size: var(--ui-font-md);
+  font-weight: var(--ui-weight-semibold);
+  line-height: 1.25;
+}
+
+.theme-gallery-cta__hint {
+  font-size: var(--ui-font-xs);
+  line-height: var(--ui-line);
+  color: var(--text-secondary);
+}
+
 .settings-section-bar {
   display: flex;
   align-items: center;

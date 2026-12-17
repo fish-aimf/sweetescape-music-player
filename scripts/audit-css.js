@@ -30,6 +30,11 @@ const GROUPS = [
     sources: [ 'public/share/common.js', 'public/share/settings.js', 'public/share/lists.js' ]
   },
   {
+    label: 'theme-gallery',
+    css: [ 'public/theme-gallery/gallery.css' ],
+    sources: [ 'public/theme-gallery/gallery.js' ]
+  },
+  {
     label: 'lite',
     css: [ 'public/lite.css' ],
     sources: [ 'public/lite.html', 'public/lite.js' ]

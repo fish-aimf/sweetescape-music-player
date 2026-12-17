@@ -12,12 +12,12 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 | Source | sha256 (first 12) | Lines |
 |---|---|---|
-| `public/script.js` | `79000f67c971` | 24949 |
-| `public/index.html` | `6558d2756ad6` | 1587 |
+| `public/script.js` | `b7cd47351f6b` | 24958 |
+| `public/index.html` | `167058fac323` | 1592 |
 | `public/lite.js` | `ab24617b0e5c` | 459 |
 | `public/karaoke-player.js` | `76c2cda646d7` | 681 |
 | `public/karaoke-encoder.js` | `d277db62d9e9` | 147 |
-| `public/sw.js` | `59e2bfc848d1` | 434 |
+| `public/sw.js` | `c886f1d2ca5d` | 434 |
 
 ---
 
@@ -38,7 +38,7 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 ---
 
-## `AdvancedMusicPlayer` by topic (977 methods)
+## `AdvancedMusicPlayer` by topic (978 methods)
 
 Names only. `grep -n "^  name(" public/script.js` gives the current line, and a name
 here that you cannot find has been renamed since this file was generated.
@@ -73,7 +73,7 @@ here that you cannot find has been renamed since this file was generated.
 
 ### Appearance & visualizer
 
-`getAppearanceDefaults` · `initializeAppearance` · `setAppearanceBackgroundBlob` · `applyAppearance` · `getAppearanceBackgroundValue` · `sampleAppearanceBackground` · `syncAlbumArtBackdrop` · `getGlassBackdropColors` · `renderAppearanceControls` · `renderVisualizerColorControls` · `handleVisualizerColorModeClick` · `handleVisualizerColorInput` · `renderAppearancePresets` · `updateAppearance` · `handleSurfaceStyleChange` · `handleAppearanceSliderInput` · `setupAppearanceListeners` · `initializeTheme` · `openThemeEditor` · `closeThemeEditor` · `previewCustomTheme` · `_readCustomThemeColors` · `handleSaveCustomTheme` · `handleThemeModeChange` · `toggleTheme` · `updateFaviconThemeFromDB` · `updateThemeIcon` · `exportTheme` · `importTheme` · `applyImportedTheme` · `resetCustomTheme` · `applySavedTheme` · `deleteSavedTheme` · `_getSavedThemesRecord` · `_writeSavedThemes` · `initializeVisualizer` · `buildVisualizerBars` · `buildVisualizerBands` · `attachVisualizerAnalyser` · `resumeVisualizerAudio` · `idleVisualizerAudio` · `startVisualizer` · `stopVisualizerFrame` · `renderVisualizerFrame` · `sampleVisualizerLevels` · `sampleVisualizerWave` · `readVisualizerColor` · `vividVisualizerColor` · `invalidateVisualizerPalette` · `getVisualizerBackdropColors` · `getAutoVisualizerColor` · `refreshVisualizerPalette` · `buildVisualizerGlowSprites` · `drawVisualizerFrame` · `drawVisualizerBars` · `drawVisualizerLevels` · `drawVisualizerWave` · `drawVisualizerRibbon` · `drawVisualizerRadial` · `drawVisualizerGlow` · `destroyVisualizer` · `refreshVisualizerPower` · `syncVisualizerUI` · `renderVisualizerStyleOptions` · `handleVisualizerStyleClick` · `setVisualizerStyle` · `clampVisualizerGain` · `renderVisualizerGainLabel` · `handleVisualizerGainInput` · `handleVisualizerToggle` · `isGlassSurface` · `isVisualizerShown` · `restorePageAppearance`
+`openThemeGallery` · `getAppearanceDefaults` · `initializeAppearance` · `setAppearanceBackgroundBlob` · `applyAppearance` · `getAppearanceBackgroundValue` · `sampleAppearanceBackground` · `syncAlbumArtBackdrop` · `getGlassBackdropColors` · `renderAppearanceControls` · `renderVisualizerColorControls` · `handleVisualizerColorModeClick` · `handleVisualizerColorInput` · `renderAppearancePresets` · `updateAppearance` · `handleSurfaceStyleChange` · `handleAppearanceSliderInput` · `setupAppearanceListeners` · `initializeTheme` · `openThemeEditor` · `closeThemeEditor` · `previewCustomTheme` · `_readCustomThemeColors` · `handleSaveCustomTheme` · `handleThemeModeChange` · `toggleTheme` · `updateFaviconThemeFromDB` · `updateThemeIcon` · `exportTheme` · `importTheme` · `applyImportedTheme` · `resetCustomTheme` · `applySavedTheme` · `deleteSavedTheme` · `_getSavedThemesRecord` · `_writeSavedThemes` · `initializeVisualizer` · `buildVisualizerBars` · `buildVisualizerBands` · `attachVisualizerAnalyser` · `resumeVisualizerAudio` · `idleVisualizerAudio` · `startVisualizer` · `stopVisualizerFrame` · `renderVisualizerFrame` · `sampleVisualizerLevels` · `sampleVisualizerWave` · `readVisualizerColor` · `vividVisualizerColor` · `invalidateVisualizerPalette` · `getVisualizerBackdropColors` · `getAutoVisualizerColor` · `refreshVisualizerPalette` · `buildVisualizerGlowSprites` · `drawVisualizerFrame` · `drawVisualizerBars` · `drawVisualizerLevels` · `drawVisualizerWave` · `drawVisualizerRibbon` · `drawVisualizerRadial` · `drawVisualizerGlow` · `destroyVisualizer` · `refreshVisualizerPower` · `syncVisualizerUI` · `renderVisualizerStyleOptions` · `handleVisualizerStyleClick` · `setVisualizerStyle` · `clampVisualizerGain` · `renderVisualizerGainLabel` · `handleVisualizerGainInput` · `handleVisualizerToggle` · `isGlassSurface` · `isVisualizerShown` · `restorePageAppearance`
 
 ### Modals, notifications & UI chrome
 
@@ -121,11 +121,11 @@ The rest match their id exactly.
 | `changelogModal` | 666 | `changelog-modal ui-overlay` |
 | `subtitlesImportModal` | 675 | `subtitles-import-modal-overlay ui-overlay` |
 | `settingsModal` | 744 | `settings-modal ui-overlay` |
-| `recentlyPlayedModal` | 1253 | `recently-played-modal-bg ui-overlay` |
-| `lyricsModal` | 1268 | `lyrics-maker-modal hidden ui-overlay` |
-| `downloadModal` | 1419 | `dl-overlay ui-overlay` |
-| `shazamModal` | 1511 | `sz-overlay ui-overlay` |
-| `statsModal` | 1562 | `ls-overlay ui-overlay` |
+| `recentlyPlayedModal` | 1258 | `recently-played-modal-bg ui-overlay` |
+| `lyricsModal` | 1273 | `lyrics-maker-modal hidden ui-overlay` |
+| `downloadModal` | 1424 | `dl-overlay ui-overlay` |
+| `shazamModal` | 1516 | `sz-overlay ui-overlay` |
+| `statsModal` | 1567 | `ls-overlay ui-overlay` |
 
 ---
 

@@ -456,6 +456,12 @@
       "body": "Makes a /settings link that copies your theme, appearance, visualizer, keyboard shortcuts, layout and other settings to another device. Open it there and press Apply settings; the page reloads with them. Songs, playlists, history, linked folders and your Disguise website are not in the link. If you use your own background picture, the other device asks you to choose one, because pictures are not part of the link."
     },
     {
+      "id": "theme-gallery",
+      "target": ".theme-gallery-cta",
+      "title": "Premade themes",
+      "body": "Opens a gallery of ready-made looks. Each card is a small picture of the app in that theme. Preview puts it on your real library with Keep and Revert buttons at the bottom; Esc reverts. Keeping it saves the colours, glass style and background photo in this browser, so nothing is downloaded and it works offline."
+    },
+    {
       "id": "share-theme",
       "target": "#shareThemeBtn",
       "title": "Share theme",

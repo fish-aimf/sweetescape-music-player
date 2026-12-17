@@ -39,7 +39,7 @@ async function getActiveCacheName() {
   return activeCacheName;
 }
 
-const NETWORK_ONLY_PREFIXES = [ "/api/", "/guide/", "/learn/", "/share/", "/introduction", "/tutorial" ];
+const NETWORK_ONLY_PREFIXES = [ "/api/", "/guide/", "/learn/", "/share/", "/theme-gallery/", "/introduction", "/tutorial" ];
 
 const APP_ROUTES = /^\/(playlist|settings|theme|mix|queue)(\/|$)|^\/(add|search)\/?$/;
 

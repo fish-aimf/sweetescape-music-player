@@ -1,0 +1,294 @@
+.tg-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+
+.tg-note[hidden] {
+  display: none;
+}
+
+.tg-note {
+  margin: 0;
+  font-size: var(--ui-font-sm);
+  color: var(--text-secondary);
+}
+
+.tg-note--warn {
+  color: var(--error-color);
+}
+
+.tg-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-6) 0;
+  font-size: var(--ui-font-md);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.tg-status[hidden] {
+  display: none;
+}
+
+.tg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--ui-space-4);
+}
+
+.tg-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.tg-card__shot {
+  container-type: inline-size;
+  overflow: hidden;
+  border: var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  cursor: pointer;
+  transition: border-color var(--ui-motion-fast), transform var(--ui-motion-fast);
+}
+
+.tg-card__shot:hover {
+  border-color: var(--accent-color);
+  transform: translateY(-0.125rem);
+}
+
+.tg-card__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.tg-card__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--ui-font-md);
+  font-weight: var(--ui-weight-semibold);
+  color: var(--text-primary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tg-mock {
+  --tg-surface: color-mix(in srgb, var(--tg-panel) calc(var(--tg-tint) * 100%), transparent);
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 3.4em;
+  aspect-ratio: 16 / 10;
+  font-size: 1.5625cqi;
+  background: var(--tg-gradient, none), var(--tg-bg);
+  pointer-events: none;
+}
+
+.tg-mock__photo,
+.tg-mock__scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tg-mock__photo {
+  object-fit: cover;
+}
+
+.tg-mock__scrim {
+  background: var(--tg-bg);
+  opacity: var(--tg-dim);
+}
+
+.tg-mock__app {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14em minmax(0, 1fr);
+  gap: 1em;
+  min-height: 0;
+  padding: 1.6em 1em 0.6em;
+  overflow: hidden;
+}
+
+.tg-mock__side,
+.tg-mock__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  min-width: 0;
+}
+
+.tg-mock__side {
+  padding: 0.7em;
+  border: 1px solid var(--tg-border);
+  border-radius: 0.5em;
+  background: var(--tg-surface);
+}
+
+.tg-mock__panel {
+  border: 1px solid color-mix(in srgb, var(--tg-border) 70%, transparent);
+  border-radius: 0.4em;
+  background: var(--tg-surface);
+}
+
+.tg-mock__now {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  padding: 0.5em;
+}
+
+.tg-mock__now .tg-mock__song {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.tg-mock__song {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+  padding: 0.35em;
+}
+
+.tg-mock__lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35em;
+  min-width: 0;
+}
+
+.tg-mock__line {
+  display: block;
+  width: 80%;
+  height: 0.5em;
+  border-radius: 0.25em;
+  background: var(--tg-text);
+  opacity: 0.85;
+}
+
+.tg-mock__line--sub {
+  width: 55%;
+  background: var(--tg-muted);
+  opacity: 0.7;
+}
+
+.tg-mock__line--title {
+  width: 70%;
+  height: 0.8em;
+}
+
+.tg-mock__line--label {
+  flex: none;
+  width: 30%;
+  background: var(--tg-muted);
+}
+
+.tg-mock__art {
+  flex: none;
+  width: 2.2em;
+  aspect-ratio: 1;
+  border-radius: 0.25em;
+  background: color-mix(in srgb, var(--tg-muted) 45%, transparent);
+}
+
+.tg-mock__tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  flex: none;
+  height: 2.2em;
+  overflow: hidden;
+}
+
+.tg-mock__tab-on {
+  background: var(--tg-primary);
+}
+
+.tg-mock__tools {
+  display: flex;
+  flex: none;
+  gap: 0.5em;
+  height: 2em;
+}
+
+.tg-mock__search {
+  flex: 1;
+}
+
+.tg-mock__tool {
+  width: 6em;
+}
+
+.tg-mock__covers {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.6em;
+}
+
+.tg-mock__covers .tg-mock__art {
+  width: 100%;
+}
+
+.tg-mock__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45em;
+}
+
+.tg-mock__list .tg-mock__art {
+  width: 1.8em;
+}
+
+.tg-mock__player {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0 1.2em;
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+
+.tg-mock__player .tg-mock__lines {
+  flex: 0 0 9em;
+}
+
+.tg-mock__seek {
+  height: 0.3em;
+  margin-left: 6em;
+  flex: 0 1 22em;
+  border-radius: 0.15em;
+  background: linear-gradient(to right, var(--tg-primary) 35%, color-mix(in srgb, var(--tg-muted) 40%, transparent) 35%);
+}
+
+.tg-preview {
+  position: fixed;
+  bottom: calc(var(--control-bar-inset, 0rem) + var(--ui-space-3));
+  left: 50%;
+  z-index: var(--ui-z-modal);
+  display: flex;
+  width: min(28rem, calc(100% - 2rem));
+  translate: -50% 0;
+}
+
+.tg-preview .tg-preview__card {
+  width: 100%;
+  background: color-mix(in srgb, var(--bg-secondary-base) 94%, transparent);
+  box-shadow: var(--ui-shadow-lg);
+}
+
+.tg-check {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  font-size: var(--ui-font-md);
+  color: var(--text-primary);
+  cursor: pointer;
+}

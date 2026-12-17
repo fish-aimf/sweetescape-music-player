@@ -425,6 +425,8 @@ class AdvancedMusicPlayer {
     saves: 'all streaming'
   } ];
   static YOUTUBE_HOST = 'https://www.youtube-nocookie.com';
+  static SUPABASE_URL = 'https://cwhxanbpymkngzpbsshh.supabase.co';
+  static SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN3aHhhbmJweW1rbmd6cGJzc2hoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM4NTQzMTksImV4cCI6MjA2OTQzMDMxOX0.6K3eM1XoWaPmyMHsLYgw0mAnSxYjME4clflL4PxQalQ';
   static DISCORD_APP_VERSION = '2.2.1';
   static KEYBIND_GROUPS = [ [ 'playback', 'Playback', 'fa-play' ], [ 'volume', 'Volume and speed', 'fa-volume-up' ], [ 'interface', 'Interface', 'fa-desktop' ] ];
   static KEYBIND_ACTIONS = {
@@ -1723,6 +1725,15 @@ class AdvancedMusicPlayer {
       this.guidePromise = null;
     });
     return this.guidePromise;
+  }
+  openThemeGallery() {
+    this.themeGalleryPromise ??= import('/theme-gallery/gallery.js').then(gallery => gallery.start(this)).catch(error => {
+      console.error('Theme gallery failed to load:', error);
+      this.showNotification('The theme gallery could not load. Check your connection and try again.', 'error');
+    }).finally(() => {
+      this.themeGalleryPromise = null;
+    });
+    return this.themeGalleryPromise;
   }
   setupKeyboardControls() {
     document.addEventListener('keydown', e => this._onShortcutKey(e));
@@ -17666,9 +17677,7 @@ class AdvancedMusicPlayer {
     }
     if (!this.supabaseReadyPromise) {
       this.supabaseReadyPromise = loadScriptOnce('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js').then(() => {
-        const supabaseUrl = 'https://cwhxanbpymkngzpbsshh.supabase.co';
-        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN3aHhhbmJweW1rbmd6cGJzc2hoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM4NTQzMTksImV4cCI6MjA2OTQzMDMxOX0.6K3eM1XoWaPmyMHsLYgw0mAnSxYjME4clflL4PxQalQ';
-        this.supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+        this.supabase = window.supabase.createClient(AdvancedMusicPlayer.SUPABASE_URL, AdvancedMusicPlayer.SUPABASE_KEY);
         return this.supabase;
       }).catch(error => {
         this.supabaseReadyPromise = null;
@@ -24895,7 +24904,7 @@ navigator.serviceWorker?.addEventListener('message', event => {
   }
 });
 
-const INLINE_ACTIONS = new Set([ 'resetCustomTheme', 'exportTheme', 'importTheme', 'saveNamedTheme', 'openBillboardHot100Modal', 'closeBillboardHot100Modal', 'applySavedTheme', 'deleteSavedTheme', 'samplePlayTemporarySong', 'addBillboardSongToLibrary' ]);
+const INLINE_ACTIONS = new Set([ 'openThemeGallery', 'resetCustomTheme', 'exportTheme', 'importTheme', 'saveNamedTheme', 'openBillboardHot100Modal', 'closeBillboardHot100Modal', 'applySavedTheme', 'deleteSavedTheme', 'samplePlayTemporarySong', 'addBillboardSongToLibrary' ]);
 
 document.addEventListener('click', event => {
   const target = event.target.closest?.('[data-call]');
