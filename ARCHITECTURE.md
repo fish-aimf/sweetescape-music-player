@@ -65,6 +65,29 @@ The file has four layers, in order:
    entry here.
 4. **Responsive + reduced motion** — one breakpoint at 768px that retunes the tokens.
 
+### Sizing and the app shell
+
+- Everything is sized in `rem`; only borders, outlines, shadows and blurs stay in px. `html` sets
+  `font-size: clamp(100%, calc(30% + min(0.7778vw, 1.4vh)), 150%)` in `style.css`: the browser's default size up to
+  about 1440×800, then growing with the smaller of width and height to 1.5× at 2560×1440. Mixing `%` with viewport
+  units and keeping the maximum within 2.5× the minimum keeps browser zoom able to double text (WCAG 1.4.4).
+  `:where(button, input, select, textarea)` gets `0.8333333rem`, the 13.33px browsers give form controls, so they
+  scale too.
+- JS never `parseFloat`s a length out of CSS. A custom property JS reads is registered with `@property` as a
+  `<length>` (`--lib-gap`, `--lib-chip`, `--lib-cover-min`, `--lib-cover-max`), so `getComputedStyle` returns px;
+  otherwise measure the element. A px threshold in JS is written in rem and multiplied by `_rootFontSize()`.
+- `.app-container` is a full-height flex column (`height: 100dvh`, at most `120rem` wide) with `--shell-gutter` at
+  the sides (1.25rem, and from 901px room for the floating buttons) and `--control-bar-inset` + 1rem at the bottom.
+  `--control-bar-inset` is the bar's measured height, 0 while it is hidden, kept by `watchControlBarInset`.
+  `.main-container`, `.player-area`, `.tab-content`, the panes and the managers are flex, so `#songLibrary` and
+  `#playlistContainer` fill down to the bar. Never size a region with `100vh - N`. The Lyrics pane scrolls itself;
+  `.lyrics-display` fills it.
+- Music Explorer is `clamp(17.5rem, 18vw, 24rem)` wide and, when fitted, stretches to the shell's height;
+  `_fitExplorer` only hides what overflows.
+- From 901px the control bar is a grid: song info, the transport buttons over the progress bar, then volume.
+  `controls-left` / `controls-right` move the transport column to that side. Narrower screens keep the stacked bar.
+  Anything placed relative to the bar (floating buttons, fullscreen video, side panel) uses `--control-bar-inset`.
+
 ### Conventions
 
 - Overlays are shown with `display: flex` (inline style, or an existing `.active` /
@@ -105,8 +128,12 @@ The file has four layers, in order:
   the Music Explorer column at first, a bottom sheet under 700px) whose edits re-render the page through
   `_commitLibraryEdit`; `_spotlightLibrarySection` outlines the section under the pointer. Each section is a `_buildLibraryShell` (`.lib-sec`) filled by `_fillLibraryBody` as a `.lib-row`
   scroller or a `.lib-grid` of `.playlist-shelf-tile`s, or a `.lib-list` of `.lib-chip`s. `_startLibraryRender` keeps
-  one ResizeObserver per view: `_measureLibraryColumns` sets `--lib-cols` / `--lib-chip-cols` once for the page so
-  every grid lines up, then each section's fill re-runs (fixed rows first, then Fill the page). Everything renders
+  one ResizeObserver per view: `_measureLibraryColumns` sizes covers by area rather than by pixels (each Covers
+  option is a `--lib-share` of the library pane's height, clamped to `--lib-cover-min` / `--lib-cover-max`) and sets
+  `--lib-cols` / `--lib-chip-cols` once for the page so every grid lines up, then each section's fill re-runs (fixed
+  rows first, then Fill the page). When Fill the page would get fewer than `LIBRARY_FIT_ROWS` rows (3 for a list, 2
+  for a grid), `_shrinkLibraryCovers` adds columns until it fits or the covers reach their minimum, settling for the
+  most rows that fit at that size; it never makes the page scroll to reach the target. Everything renders
   in pages behind an IntersectionObserver sentinel. Settings, Library and the welcome dialog only offer the presets.
   A new section needs an entry in `LIBRARY_SECTIONS` and a builder in `_buildLibrarySection`; presets list only
   what they show. A new look option needs an entry in `LIBRARY_LOOK` and `.look-<key>-<value>` rules for both

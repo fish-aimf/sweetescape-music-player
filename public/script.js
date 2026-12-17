@@ -635,6 +635,10 @@ class AdvancedMusicPlayer {
     fit: 'Fill the page',
     all: 'Everything'
   };
+  static LIBRARY_FIT_ROWS = {
+    grid: 2,
+    list: 3
+  };
   static LIBRARY_LOOK = {
     size: {
       label: 'Covers',
@@ -1808,6 +1812,7 @@ class AdvancedMusicPlayer {
           controlBar.style.visibility = 'hidden';
           controlBar.style.position = 'absolute';
           controlBar.style.pointerEvents = 'none';
+          document.body.classList.add('control-bar-hidden');
         }
       });
     }
@@ -3069,7 +3074,7 @@ class AdvancedMusicPlayer {
       }
       let art = null;
       if (searchTerm) {
-        const fitsCovers = Math.min(4, Math.floor(this._libraryListHeight() / 136));
+        const fitsCovers = Math.min(4, Math.floor(this._libraryListHeight() / (8.5 * this._rootFontSize())));
         art = sortedLibrary.length <= fitsCovers ? 'cover' : sortedLibrary.length <= 12 ? 'thumb' : null;
       }
       this._mountVirtualScroll(container, sortedLibrary, art, newSearch ? 0 : container.scrollTop);
@@ -3240,8 +3245,10 @@ class AdvancedMusicPlayer {
       this._measureLibraryColumns(render);
       const fills = [];
       render.fills.forEach(fill => fill.node.isConnected ? fills.push(fill) : render.fills.delete(fill));
-      fills.filter(fill => !fill.fit).forEach(fill => fill.run());
-      fills.filter(fill => fill.fit).forEach(fill => fill.run());
+      for (let round = 0; round < 4 && (round === 0 || this._shrinkLibraryCovers(render, fills)); round++) {
+        fills.filter(fill => !fill.fit).forEach(fill => fill.run());
+        fills.filter(fill => fill.fit).forEach(fill => fill.run());
+      }
     };
     const observer = new ResizeObserver(() => {
       if (view.clientWidth === width && view.clientHeight === height) {
@@ -3270,13 +3277,58 @@ class AdvancedMusicPlayer {
     }
     const style = getComputedStyle(render.view);
     const size = name => parseFloat(style.getPropertyValue(name)) || 0;
+    const [ over, under = 1 ] = style.getPropertyValue('--lib-ratio').split('/').map(parseFloat);
     const gap = size('--lib-gap');
     const width = body.clientWidth;
-    render.cols = Math.max(2, Math.round((width + gap) / (size('--lib-tile') + gap)));
-    render.chipCols = Math.max(1, Math.round((width + gap) / (size('--lib-chip') + gap)));
+    const ratio = over / under || 1;
+    const low = size('--lib-cover-min');
+    const cover = Math.min(size('--lib-cover-max'), Math.max(low, this.elements.songLibrary.clientHeight * size('--lib-share')));
+    const colsFor = height => Math.max(2, Math.round((width + gap) / (height * ratio + gap)));
+    Object.assign(render, {
+      width,
+      gap,
+      ratio,
+      low,
+      cols: colsFor(cover),
+      maxCols: colsFor(low),
+      chipCols: Math.max(1, Math.round((width + gap) / (size('--lib-chip') + gap)))
+    });
+    this._applyLibraryColumns(render);
+  }
+  _applyLibraryColumns(render) {
     render.view.style.setProperty('--lib-col-min', '0px');
     render.view.style.setProperty('--lib-cols', render.cols);
     render.view.style.setProperty('--lib-chip-cols', render.chipCols);
+  }
+  _shrinkLibraryCovers(render, fills) {
+    const fit = fills.find(fill => fill.fit);
+    const list = fit?.node;
+    const first = list?.firstElementChild;
+    const thumb = [ ...render.view.querySelectorAll('.playlist-shelf-tile > .playlist-shelf-thumb') ].find(node => node.offsetHeight > 0)?.offsetHeight;
+    if (!first || !thumb || !render.maxCols || render.cols >= render.maxCols) {
+      return false;
+    }
+    const grid = list.classList.contains('lib-grid');
+    const coverRows = [ ...render.view.querySelectorAll('.lib-row, .lib-grid') ].filter(node => node !== list && node.getClientRects().length).reduce((sum, node) => sum + (node.classList.contains('lib-row') ? 1 : Math.ceil(node.childElementCount / render.cols)), 0);
+    if (!coverRows && !grid) {
+      return false;
+    }
+    const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+    const text = grid ? first.offsetHeight - thumb : first.offsetHeight;
+    const pane = this.elements.songLibrary;
+    const space = list.parentElement.clientHeight - Math.max(0, pane.scrollHeight - pane.clientHeight);
+    const coverFor = rows => (space + coverRows * thumb - rows * text - (rows - 1) * gap) / (coverRows + (grid ? rows : 0));
+    let rows = Math.min(AdvancedMusicPlayer.LIBRARY_FIT_ROWS[grid ? 'grid' : 'list'], Math.ceil(fit.total / (grid ? render.cols : render.chipCols)));
+    while (rows > 1 && coverFor(rows) < render.low) {
+      rows--;
+    }
+    const height = coverFor(rows);
+    if (height >= thumb - 0.5) {
+      return false;
+    }
+    render.cols = Math.min(render.maxCols, Math.max(render.cols + 1, Math.ceil((render.width + render.gap) / (height * render.ratio + render.gap))));
+    this._applyLibraryColumns(render);
+    return true;
   }
   _buildLibrarySection(section) {
     const build = {
@@ -3444,6 +3496,7 @@ class AdvancedMusicPlayer {
       render?.fills.add({
         node: list,
         fit: true,
+        total: items.length,
         run: () => {
           shell.style.minHeight = '';
           const cols = perRow();
@@ -4484,7 +4537,10 @@ class AdvancedMusicPlayer {
     return `${count} song${count === 1 ? '' : 's'}`;
   }
   _libraryListHeight() {
-    return parseFloat(getComputedStyle(this.elements.songLibrary).maxHeight) || 480;
+    return this.elements.songLibrary.clientHeight || 480;
+  }
+  _rootFontSize() {
+    return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   }
   _rememberLibraryView() {
     const list = this.elements.songLibrary;
@@ -4508,16 +4564,19 @@ class AdvancedMusicPlayer {
   }
   _mountVirtualScroll(container, songs, art = null, scrollTop = 0) {
     const BUFFER = 5;
-    const probe = this.createSongElement(songs[0], art);
-    probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;';
-    container.appendChild(probe);
-    const ITEM_H = probe.getBoundingClientRect().height || 44;
-    probe.remove();
+    const measure = () => {
+      const probe = this.createSongElement(songs[0], art);
+      probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;';
+      container.appendChild(probe);
+      const height = probe.getBoundingClientRect().height || 44;
+      probe.remove();
+      return height;
+    };
+    let ITEM_H = measure();
     this._destroyVirtualScroll();
     container.innerHTML = '';
     container.style.overflowY = 'auto';
     container.style.position = 'relative';
-    container.style.height = '100vh';
     this._vsContainer = container;
     const spacer = document.createElement('div');
     spacer.style.cssText = `height:${songs.length * ITEM_H}px;width:100%;pointer-events:none;`;
@@ -4551,6 +4610,11 @@ class AdvancedMusicPlayer {
       passive: true
     });
     const resizeObserver = new ResizeObserver(() => {
+      const height = measure();
+      if (height !== ITEM_H) {
+        ITEM_H = height;
+        spacer.style.height = `${songs.length * ITEM_H}px`;
+      }
       lastStart = -1;
       render();
     });
@@ -9058,7 +9122,7 @@ class AdvancedMusicPlayer {
   }
   watchToolbarWidths() {
     const observer = new ResizeObserver(entries => entries.forEach(entry => {
-      entry.target.classList.toggle('is-compact', entry.contentRect.width > 0 && entry.contentRect.width < 540);
+      entry.target.classList.toggle('is-compact', entry.contentRect.width > 0 && entry.contentRect.width < 33.75 * this._rootFontSize());
     }));
     document.querySelectorAll('.search-section').forEach(section => observer.observe(section));
   }
@@ -9427,8 +9491,6 @@ class AdvancedMusicPlayer {
       box.style.height = '';
       return;
     }
-    const bar = document.querySelector('.now-playing.controls-center');
-    box.style.height = `${Math.max(240, Math.round(innerHeight - box.getBoundingClientRect().top - scrollY - (bar?.offsetHeight || 0) - 24))}px`;
     let over = box.scrollHeight - box.clientHeight;
     if (over <= 0) {
       return;
@@ -9487,10 +9549,12 @@ class AdvancedMusicPlayer {
     const box = this.elements.additionalDetails;
     if (box && 'ResizeObserver' in window) {
       let shown = null;
+      let height = -1;
       new ResizeObserver(() => {
         const now = box.getClientRects().length > 0;
-        if (now !== shown) {
+        if (now !== shown || now && box.clientHeight !== height) {
           shown = now;
+          height = box.clientHeight;
           this._scheduleExplorerFit();
         }
       }).observe(box);
@@ -10101,13 +10165,6 @@ class AdvancedMusicPlayer {
     }
     const lyricsDisplay = document.createElement('div');
     lyricsDisplay.classList.add('lyrics-display');
-    lyricsDisplay.style.margin = '20px 0';
-    lyricsDisplay.style.padding = '15px';
-    lyricsDisplay.style.border = '1px solid var(--border-color)';
-    lyricsDisplay.style.borderRadius = '5px';
-    lyricsDisplay.style.backgroundColor = 'var(--bg-primary)';
-    lyricsDisplay.style.height = '400px';
-    lyricsDisplay.style.overflowY = 'auto';
     for (let i = 0; i < lyricsArray.length; i++) {
       const lineElement = document.createElement('div');
       lineElement.classList.add('lyric-line');
