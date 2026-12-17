@@ -16192,13 +16192,33 @@ class AdvancedMusicPlayer {
   _watchOverlays() {
     const glass = this.isGlassSurface();
     if (glass && !this._overlayObserver) {
-      this._overlayObserver = new MutationObserver(() => this._scheduleOverlayState());
-      this._overlayObserver.observe(document.body, {
-        childList: true,
-        subtree: true,
+      const overlays = '.ui-overlay, .qv2-backdrop';
+      const watch = el => this._overlayObserver.observe(el, {
         attributes: true,
         attributeFilter: [ 'class', 'style', 'hidden' ]
       });
+      this._overlayObserver = new MutationObserver(records => {
+        let changed = this._overlayTop?.isConnected === false;
+        records.forEach(record => {
+          changed ||= record.type === 'attributes';
+          record.addedNodes.forEach(node => {
+            if (node.nodeType === 1 && node.matches(overlays)) {
+              watch(node);
+              changed = true;
+            }
+          });
+          record.removedNodes.forEach(node => {
+            changed ||= node.nodeType === 1 && node.matches(overlays);
+          });
+        });
+        if (changed) {
+          this._scheduleOverlayState();
+        }
+      });
+      this._overlayObserver.observe(document.body, {
+        childList: true
+      });
+      document.querySelectorAll(overlays).forEach(watch);
       this._scheduleOverlayState();
     } else if (!glass && this._overlayObserver) {
       this._overlayObserver.disconnect();
