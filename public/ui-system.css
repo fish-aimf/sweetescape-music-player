@@ -2361,6 +2361,12 @@ button.theme-gallery-cta {
   background: none;
 }
 
+[data-visualizer] .app-container,
+[data-app-bg="on"] .app-container {
+  background-color: transparent;
+  box-shadow: none;
+}
+
 [data-surface="glass"] {
   --bg-secondary: color-mix(in srgb, var(--bg-secondary-base) max(calc(var(--glass-tint) * 1%), var(--glass-legible-floor)), transparent);
   --bg-primary: color-mix(in srgb, var(--bg-secondary-base) max(calc(var(--glass-tint) * 1%), var(--glass-control-floor), var(--glass-legible-floor)), transparent);

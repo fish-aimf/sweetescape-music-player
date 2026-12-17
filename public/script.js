@@ -16138,6 +16138,7 @@ class AdvancedMusicPlayer {
     if (host) {
       host.style.display = shown ? 'block' : 'none';
     }
+    document.documentElement.toggleAttribute('data-visualizer', shown);
     v.isActive = shown;
     if (!v.isActive) {
       this.stopVisualizerFrame();
