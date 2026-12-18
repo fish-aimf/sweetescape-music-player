@@ -7911,21 +7911,18 @@ class AdvancedMusicPlayer {
     this._discordScheduleSend();
   }
   _syncTransportDisplays(currentTime, duration) {
-    const pct = duration > 0 ? currentTime / duration * 100 : 0;
+    const pct = (duration > 0 ? Math.round(currentTime / duration * 1000) / 10 : 0).toString();
     const timeText = `${this.formatTime(currentTime)}/${this.formatTime(duration)}`;
-    if (this.elements.progressBar) {
-      this.elements.progressBar.value = pct;
+    this._npTransport ||= [ document.getElementById('npProgressBar'), document.getElementById('npTimeDisplay') ];
+    for (const bar of [ this.elements.progressBar, this._npTransport[0] ]) {
+      if (bar && bar.value !== pct) {
+        bar.value = pct;
+      }
     }
-    if (this.elements.timeDisplay) {
-      this.elements.timeDisplay.textContent = timeText;
-    }
-    const npBar = document.getElementById('npProgressBar');
-    const npTime = document.getElementById('npTimeDisplay');
-    if (npBar) {
-      npBar.value = pct;
-    }
-    if (npTime) {
-      npTime.textContent = timeText;
+    for (const clock of [ this.elements.timeDisplay, this._npTransport[1] ]) {
+      if (clock && clock.textContent !== timeText) {
+        clock.textContent = timeText;
+      }
     }
   }
   _queueSongPlaying() {
@@ -8479,21 +8476,7 @@ class AdvancedMusicPlayer {
         if (duration > 0 && !this.isTabVisible) {
           this._trackPlayStat(current, duration);
         } else if (duration > 0) {
-          const pct = current / duration * 100;
-          if (this.elements.progressBar) {
-            this.elements.progressBar.value = pct;
-          }
-          const npBar = document.getElementById('npProgressBar');
-          const npTime = document.getElementById('npTimeDisplay');
-          if (npBar) {
-            npBar.value = pct;
-          }
-          if (npTime) {
-            npTime.textContent = `${this.formatTime(current)}/${this.formatTime(duration)}`;
-          }
-          if (this.elements.timeDisplay) {
-            this.elements.timeDisplay.textContent = `${this.formatTime(current)}/${this.formatTime(duration)}`;
-          }
+          this._syncTransportDisplays(current, duration);
           this.updateHighlightedLyric(current, this.currentLyrics ?? [], this.currentTimings ?? []);
           this._trackPlayStat(current, duration);
         }
@@ -8599,19 +8582,7 @@ class AdvancedMusicPlayer {
         const currentTime = this.ytPlayer.getCurrentTime() || 0;
         const duration = this.ytPlayer.getDuration() || 0;
         if (duration > 0) {
-          const progressPercent = currentTime / duration * 100;
-          this.elements.progressBar.value = progressPercent;
-          const npBar = document.getElementById('npProgressBar');
-          const npTime = document.getElementById('npTimeDisplay');
-          if (npBar) {
-            npBar.value = progressPercent;
-          }
-          if (npTime) {
-            npTime.textContent = `${this.formatTime(currentTime)}/${this.formatTime(duration)}`;
-          }
-          if (this.elements.timeDisplay) {
-            this.elements.timeDisplay.textContent = `${this.formatTime(currentTime)}/${this.formatTime(duration)}`;
-          }
+          this._syncTransportDisplays(currentTime, duration);
           this.updateHighlightedLyric(currentTime, this.currentLyrics ?? [], this.currentTimings ?? []);
         }
       } catch (error) {
