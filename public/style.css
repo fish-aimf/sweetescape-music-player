@@ -293,9 +293,10 @@ body {
   min-height: 12rem;
   padding: 0.9375rem;
   border: 1px solid var(--border-color);
-  border-radius: 0.3125rem;
+  border-radius: var(--ui-radius-md);
   background-color: var(--bg-primary);
   overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 .import-export-section,
 .tab-pane,
@@ -5387,8 +5388,8 @@ body.video-fullscreen {
 .lyric-line {
   padding: 0.5rem 0.625rem;
   margin: 0.3125rem 0;
-  border-radius: 0.1875rem;
-  transition: 0.3s;
+  border-radius: var(--ui-radius-sm);
+  transition: background-color var(--ui-motion-enter), color var(--ui-motion-enter), transform var(--ui-motion-enter);
   font-weight: 400;
   font-size: 1em;
   transform: scale(1);
