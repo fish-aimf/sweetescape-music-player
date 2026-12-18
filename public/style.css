@@ -9049,7 +9049,7 @@ button.transport-preview-item:hover {
   height: 6rem;
   border: 1px solid var(--border-color);
   border-radius: var(--ui-radius-md);
-  background-color: var(--bg-primary);
+  background-color: var(--bg-primary-base);
   background-size: cover;
   background-position: center;
   display: flex;

@@ -15356,6 +15356,11 @@ class AdvancedMusicPlayer {
         }
       }
       await this.updateAppearance(appearance);
+    } else {
+      await this.updateAppearance({
+        backgroundKind: 'none',
+        backgroundGradient: ''
+      });
     }
     this.showNotification(`Applied "${theme.name}"`, 'success');
   }
