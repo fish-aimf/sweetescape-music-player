@@ -8941,7 +8941,7 @@ class AdvancedMusicPlayer {
       }
       this.startListeningTimeTracking();
       if (document.getElementById('lyrics') && document.getElementById('lyrics').classList.contains('active')) {
-        if (!this.currentLyrics?.length || this._lyricsPaneVideoId !== this.currentSong?.videoId) {
+        if (this._lyricsPaneVideoId !== this.currentSong?.videoId) {
           this.renderLyricsTab();
         } else {
           const currentTime = this.ytPlayer.getCurrentTime();
@@ -10446,10 +10446,11 @@ class AdvancedMusicPlayer {
     const node = nodes[index];
     if (node) {
       node.classList.add('active');
-      if (this.autoCenterLyrics !== false && node.isConnected) {
-        node.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center'
+      const box = node.parentElement;
+      if (this.autoCenterLyrics !== false && node.isConnected && box) {
+        box.scrollTo({
+          top: box.scrollTop + node.getBoundingClientRect().top - box.getBoundingClientRect().top - (box.clientHeight - node.offsetHeight) / 2,
+          behavior: 'smooth'
         });
       }
     }
