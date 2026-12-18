@@ -251,8 +251,8 @@ literals ending in `-`, so `'discord-badge state-' + state` keeps `.state-connec
 alive. `@keyframes` are checked against `animation-name` separately. Verify every hit by
 hand before deleting.
 
-## Known pre-existing issues (not yours to fix unless asked)
+## Markup balance
 
-- `public/index.html` has 7 stray `</div>` tags near the settings modal and no opening
-  `<body>` tag. Browsers cope. A tag-balance check should report 8 mismatches — that is
-  the baseline, not a regression you introduced.
+`public/index.html` is tag-balanced: every element is opened and closed, `<body>` included.
+A tag-balance check should report 0 mismatches. When you restructure markup, compare the parsed
+DOM before and after (`DOMParser` in Playwright) rather than trusting indentation.

@@ -13,7 +13,7 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 | Source | sha256 (first 12) | Lines |
 |---|---|---|
 | `public/script.js` | `b2ca2843da86` | 24998 |
-| `public/index.html` | `8e3aa8a8d5ee` | 1588 |
+| `public/index.html` | `4801d55617ae` | 1582 |
 | `public/lite.js` | `b2904471eea5` | 458 |
 | `public/karaoke-player.js` | `4b518f845ba5` | 678 |
 | `public/karaoke-encoder.js` | `d277db62d9e9` | 147 |
@@ -114,18 +114,18 @@ The rest match their id exactly.
 
 | id | line | classes |
 |---|---|---|
-| `discordRpcModal` | 315 | `modal discord-rpc-modal-overlay ui-overlay` |
-| `libraryModificationModal` | 452 | `modal ui-overlay` |
-| `importModal` | 490 | `modal ui-overlay` |
-| `timerModal` | 536 | `modal ui-overlay` |
-| `changelogModal` | 666 | `changelog-modal ui-overlay` |
-| `subtitlesImportModal` | 675 | `subtitles-import-modal-overlay ui-overlay` |
-| `settingsModal` | 744 | `settings-modal ui-overlay` |
-| `recentlyPlayedModal` | 1254 | `recently-played-modal-bg ui-overlay` |
-| `lyricsModal` | 1269 | `lyrics-maker-modal hidden ui-overlay` |
-| `downloadModal` | 1420 | `dl-overlay ui-overlay` |
-| `shazamModal` | 1512 | `sz-overlay ui-overlay` |
-| `statsModal` | 1563 | `ls-overlay ui-overlay` |
+| `discordRpcModal` | 316 | `modal discord-rpc-modal-overlay ui-overlay` |
+| `libraryModificationModal` | 453 | `modal ui-overlay` |
+| `importModal` | 491 | `modal ui-overlay` |
+| `timerModal` | 537 | `modal ui-overlay` |
+| `changelogModal` | 667 | `changelog-modal ui-overlay` |
+| `subtitlesImportModal` | 676 | `subtitles-import-modal-overlay ui-overlay` |
+| `settingsModal` | 745 | `settings-modal ui-overlay` |
+| `recentlyPlayedModal` | 1248 | `recently-played-modal-bg ui-overlay` |
+| `lyricsModal` | 1263 | `lyrics-maker-modal hidden ui-overlay` |
+| `downloadModal` | 1414 | `dl-overlay ui-overlay` |
+| `shazamModal` | 1506 | `sz-overlay ui-overlay` |
+| `statsModal` | 1557 | `ls-overlay ui-overlay` |
 
 ---
 
