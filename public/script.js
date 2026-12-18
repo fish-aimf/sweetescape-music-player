@@ -1326,7 +1326,6 @@ class AdvancedMusicPlayer {
       shadowOpacity: document.getElementById('shadowOpacity'),
       errorColorPicker: document.getElementById('errorColorPicker'),
       errorHoverColorPicker: document.getElementById('errorHoverColorPicker'),
-      youtubeRedColorPicker: document.getElementById('youtubeRedColorPicker'),
       recentlyPlayedStorageLimit: document.getElementById('recentlyPlayedStorageLimit'),
       saveDiscoverMoreSettings: document.getElementById('saveDiscoverMoreSettings'),
       discordButton: document.getElementById('discordButton'),
@@ -14800,8 +14799,7 @@ class AdvancedMusicPlayer {
       buttonText: this.elements.buttonTextColorPicker?.value || '#ffffff',
       shadow: shadowRgba,
       error: this.elements.errorColorPicker?.value || '#dc3545',
-      errorHover: this.elements.errorHoverColorPicker?.value || '#c82333',
-      youtubeRed: this.elements.youtubeRedColorPicker?.value || '#FF0000'
+      errorHover: this.elements.errorHoverColorPicker?.value || '#c82333'
     };
   }
   handleSaveCustomTheme(quiet = false) {
@@ -14813,7 +14811,7 @@ class AdvancedMusicPlayer {
       this.elements.themeMode.value = 'custom';
       this.elements.customThemeSection.style.display = 'block';
     }
-    const savePromises = [ this.saveSetting('customPrimary', customColors.primary), this.saveSetting('customBackground', customColors.background), this.saveSetting('customSecondary', customColors.secondary), this.saveSetting('customTextPrimary', customColors.textPrimary), this.saveSetting('customTextSecondary', customColors.textSecondary), this.saveSetting('customHover', customColors.hover), this.saveSetting('customBorder', customColors.border), this.saveSetting('customAccent', customColors.accent), this.saveSetting('customButtonText', customColors.buttonText), this.saveSetting('customShadow', customColors.shadow), this.saveSetting('customError', customColors.error), this.saveSetting('customErrorHover', customColors.errorHover), this.saveSetting('customYoutubeRed', customColors.youtubeRed), this.saveSetting('themeMode', 'custom') ];
+    const savePromises = [ this.saveSetting('customPrimary', customColors.primary), this.saveSetting('customBackground', customColors.background), this.saveSetting('customSecondary', customColors.secondary), this.saveSetting('customTextPrimary', customColors.textPrimary), this.saveSetting('customTextSecondary', customColors.textSecondary), this.saveSetting('customHover', customColors.hover), this.saveSetting('customBorder', customColors.border), this.saveSetting('customAccent', customColors.accent), this.saveSetting('customButtonText', customColors.buttonText), this.saveSetting('customShadow', customColors.shadow), this.saveSetting('customError', customColors.error), this.saveSetting('customErrorHover', customColors.errorHover), this.saveSetting('themeMode', 'custom') ];
     Promise.all(savePromises).then(() => {
       if (!quiet) {
         this.showNotification('Custom theme saved!', 'success');
@@ -14836,7 +14834,6 @@ class AdvancedMusicPlayer {
     document.documentElement.style.setProperty('--custom-shadow', colors.shadow);
     document.documentElement.style.setProperty('--custom-error', colors.error);
     document.documentElement.style.setProperty('--custom-error-hover', colors.errorHover);
-    document.documentElement.style.setProperty('--custom-youtube-red', colors.youtubeRed);
     if (!favicon) {
       return;
     }
@@ -14847,7 +14844,7 @@ class AdvancedMusicPlayer {
   loadCustomTheme() {
     const transaction = this.db.transaction([ 'settings' ], 'readonly');
     const store = transaction.objectStore('settings');
-    const colorKeys = [ 'customPrimary', 'customBackground', 'customSecondary', 'customTextPrimary', 'customTextSecondary', 'customHover', 'customBorder', 'customAccent', 'customButtonText', 'customShadow', 'customError', 'customErrorHover', 'customYoutubeRed' ];
+    const colorKeys = [ 'customPrimary', 'customBackground', 'customSecondary', 'customTextPrimary', 'customTextSecondary', 'customHover', 'customBorder', 'customAccent', 'customButtonText', 'customShadow', 'customError', 'customErrorHover' ];
     const requests = colorKeys.map(key => {
       const request = store.get(key);
       return new Promise(resolve => {
@@ -14871,8 +14868,7 @@ class AdvancedMusicPlayer {
         customButtonText: '#ffffff',
         customShadow: 'rgba(0, 0, 0, 0.1)',
         customError: '#dc3545',
-        customErrorHover: '#c82333',
-        customYoutubeRed: '#FF0000'
+        customErrorHover: '#c82333'
       };
       results.forEach(result => {
         colors[result.key] = result.value || defaults[result.key];
@@ -14889,8 +14885,7 @@ class AdvancedMusicPlayer {
         buttonText: colors.customButtonText,
         shadow: colors.customShadow,
         error: colors.customError,
-        errorHover: colors.customErrorHover,
-        youtubeRed: colors.customYoutubeRed
+        errorHover: colors.customErrorHover
       });
       this.updateColorPickerValues(colors);
       document.documentElement.setAttribute('data-theme', 'custom');
@@ -14903,7 +14898,7 @@ class AdvancedMusicPlayer {
     }
     const transaction = this.db.transaction([ 'settings' ], 'readonly');
     const store = transaction.objectStore('settings');
-    const colorKeys = [ 'customPrimary', 'customBackground', 'customSecondary', 'customTextPrimary', 'customTextSecondary', 'customHover', 'customBorder', 'customAccent', 'customButtonText', 'customShadow', 'customError', 'customErrorHover', 'customYoutubeRed' ];
+    const colorKeys = [ 'customPrimary', 'customBackground', 'customSecondary', 'customTextPrimary', 'customTextSecondary', 'customHover', 'customBorder', 'customAccent', 'customButtonText', 'customShadow', 'customError', 'customErrorHover' ];
     colorKeys.forEach(key => {
       const request = store.get(key);
       request.onsuccess = () => {
@@ -14925,8 +14920,7 @@ class AdvancedMusicPlayer {
       customAccent: 'accentColorPicker',
       customButtonText: 'buttonTextColorPicker',
       customError: 'errorColorPicker',
-      customErrorHover: 'errorHoverColorPicker',
-      customYoutubeRed: 'youtubeRedColorPicker'
+      customErrorHover: 'errorHoverColorPicker'
     };
     const shadow = key === 'customShadow' && /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(value);
     if (shadow) {
@@ -15096,8 +15090,7 @@ class AdvancedMusicPlayer {
         shadow: this.elements.shadowColorPicker?.value || '#000000',
         shadowOpacity: this.elements.shadowOpacity?.value || '0.1',
         error: this.elements.errorColorPicker?.value || '#f44336',
-        errorHover: this.elements.errorHoverColorPicker?.value || '#d32f2f',
-        youtubeRed: this.elements.youtubeRedColorPicker?.value || '#ff0000'
+        errorHover: this.elements.errorHoverColorPicker?.value || '#d32f2f'
       };
       const themeString = JSON.stringify(themeData, null, 2);
       const copied = navigator.clipboard ? navigator.clipboard.writeText(themeString) : Promise.reject(new Error('Clipboard unavailable'));
@@ -15176,9 +15169,6 @@ class AdvancedMusicPlayer {
       if (themeData.errorHover && isValidHex(themeData.errorHover)) {
         this.elements.errorHoverColorPicker.value = themeData.errorHover;
       }
-      if (themeData.youtubeRed && isValidHex(themeData.youtubeRed)) {
-        this.elements.youtubeRedColorPicker.value = themeData.youtubeRed;
-      }
       if (typeof this.handleSaveCustomTheme === 'function') {
         this.handleSaveCustomTheme();
       }
@@ -15245,8 +15235,7 @@ class AdvancedMusicPlayer {
       shadowHex: this.elements.shadowColorPicker?.value || '#000000',
       shadowOpacity: this.elements.shadowOpacity?.value || '0.1',
       error: this.elements.errorColorPicker?.value || '#dc3545',
-      errorHover: this.elements.errorHoverColorPicker?.value || '#c82333',
-      youtubeRed: this.elements.youtubeRedColorPicker?.value || '#FF0000'
+      errorHover: this.elements.errorHoverColorPicker?.value || '#c82333'
     };
     try {
       await this.addSavedTheme(name, themeData);
@@ -15347,7 +15336,6 @@ class AdvancedMusicPlayer {
     set('buttonTextColorPicker', d.buttonText);
     set('errorColorPicker', d.error);
     set('errorHoverColorPicker', d.errorHover);
-    set('youtubeRedColorPicker', d.youtubeRed);
     if (this.elements.shadowColorPicker) {
       this.elements.shadowColorPicker.value = d.shadowHex || '#000000';
     }

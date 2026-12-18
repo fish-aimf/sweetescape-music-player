@@ -139,7 +139,7 @@ class KaraokePlayer {
       'customPrimary', 'customBackground', 'customSecondary',
       'customTextPrimary', 'customTextSecondary', 'customHover',
       'customBorder', 'customAccent', 'customButtonText',
-      'customShadow', 'customError', 'customErrorHover', 'customYoutubeRed'
+      'customShadow', 'customError', 'customErrorHover'
     ];
 
     const requests = colorKeys.map(key => {
@@ -170,8 +170,7 @@ class KaraokePlayer {
         customButtonText: '#ffffff',
         customShadow: 'rgba(0,0,0,0.4)',
         customError: '#dc3545',
-        customErrorHover: '#c82333',
-        customYoutubeRed: '#FF0000'
+        customErrorHover: '#c82333'
       };
 
       results.forEach(result => {
@@ -190,8 +189,7 @@ class KaraokePlayer {
         buttonText: colors.customButtonText,
         shadow: colors.customShadow,
         error: colors.customError,
-        errorHover: colors.customErrorHover,
-        youtubeRed: colors.customYoutubeRed
+        errorHover: colors.customErrorHover
       });
 
       document.documentElement.setAttribute("data-theme", "custom");
@@ -216,7 +214,6 @@ class KaraokePlayer {
     root.style.setProperty('--custom-shadow', colors.shadow);
     root.style.setProperty('--custom-error', colors.error);
     root.style.setProperty('--custom-error-hover', colors.errorHover);
-    root.style.setProperty('--custom-youtube-red', colors.youtubeRed);
   }
 
   hexToRgba(hex, opacity) {

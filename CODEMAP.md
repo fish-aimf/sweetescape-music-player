@@ -12,10 +12,10 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 | Source | sha256 (first 12) | Lines |
 |---|---|---|
-| `public/script.js` | `d5f671cd0d86` | 25005 |
-| `public/index.html` | `167058fac323` | 1592 |
-| `public/lite.js` | `ab24617b0e5c` | 459 |
-| `public/karaoke-player.js` | `76c2cda646d7` | 681 |
+| `public/script.js` | `329e3fffbaf5` | 24993 |
+| `public/index.html` | `2ae18e1583e2` | 1588 |
+| `public/lite.js` | `b2904471eea5` | 458 |
+| `public/karaoke-player.js` | `4b518f845ba5` | 678 |
 | `public/karaoke-encoder.js` | `d277db62d9e9` | 147 |
 | `public/sw.js` | `c886f1d2ca5d` | 434 |
 
@@ -121,11 +121,11 @@ The rest match their id exactly.
 | `changelogModal` | 666 | `changelog-modal ui-overlay` |
 | `subtitlesImportModal` | 675 | `subtitles-import-modal-overlay ui-overlay` |
 | `settingsModal` | 744 | `settings-modal ui-overlay` |
-| `recentlyPlayedModal` | 1258 | `recently-played-modal-bg ui-overlay` |
-| `lyricsModal` | 1273 | `lyrics-maker-modal hidden ui-overlay` |
-| `downloadModal` | 1424 | `dl-overlay ui-overlay` |
-| `shazamModal` | 1516 | `sz-overlay ui-overlay` |
-| `statsModal` | 1567 | `ls-overlay ui-overlay` |
+| `recentlyPlayedModal` | 1254 | `recently-played-modal-bg ui-overlay` |
+| `lyricsModal` | 1269 | `lyrics-maker-modal hidden ui-overlay` |
+| `downloadModal` | 1420 | `dl-overlay ui-overlay` |
+| `shazamModal` | 1512 | `sz-overlay ui-overlay` |
+| `statsModal` | 1563 | `ls-overlay ui-overlay` |
 
 ---
 
@@ -133,11 +133,11 @@ The rest match their id exactly.
 
 ### `public/lite.js` (29 members)
 
-`start` 35 · `openDatabase` 52 · `readAll` 64 · `readSetting` 74 · `applyTheme` 84 · `collectPlaylists` 99 · `bind` 117 · `showTab` 187 · `normalize` 196 · `renderLibrary` 199 · `songRow` 210 · `renderPlaylists` 231 · `playPlaylist` 254 · `playAt` 261 · `readFile` 296 · `togglePlay` 307 · `step` 319 · `previous` 325 · `renderNowPlaying` 332 · `setStatus` 350 · `markCurrent` 353 · `syncPlaying` 356 · `syncTime` 365 · `formatTime` 375 · `renderLyrics` 379 · `highlightLyric` 413 · `emptyMessage` 432 · `el` 435 · `icon` 445
+`start` 34 · `openDatabase` 51 · `readAll` 63 · `readSetting` 73 · `applyTheme` 83 · `collectPlaylists` 98 · `bind` 116 · `showTab` 186 · `normalize` 195 · `renderLibrary` 198 · `songRow` 209 · `renderPlaylists` 230 · `playPlaylist` 253 · `playAt` 260 · `readFile` 295 · `togglePlay` 306 · `step` 318 · `previous` 324 · `renderNowPlaying` 331 · `setStatus` 349 · `markCurrent` 352 · `syncPlaying` 355 · `syncTime` 364 · `formatTime` 374 · `renderLyrics` 378 · `highlightLyric` 412 · `emptyMessage` 431 · `el` 434 · `icon` 444
 
 ### `public/karaoke-player.js` (40 members)
 
-`initElements` 21 · `setupEventListeners` 47 · `initializeDatabase` 75 · `openDatabase` 85 · `initializeTheme` 110 · `loadCustomTheme` 135 · `applyCustomColors` 204 · `hexToRgba` 222 · `loadKaraokeData` 235 · `showError` 254 · `initYouTubePlayer` 258 · `createPlayer` 268 · `onPlayerReady` 286 · `onPlayerStateChange` 292 · `togglePlayPause` 320 · `updatePlayPauseButton` 330 · `restart` 339 · `toggleLoop` 345 · `toggleCentering` 349 · `changeSpeed` 360 · `seek` 369 · `startProgressTracking` 377 · `stopProgressTracking` 401 · `formatTime` 408 · `renderLyrics` 414 · `startLyricsTracking` 436 · `stopLyricsTracking` 455 · `updateHighlightedLyric` 462 · `enterFullscreen` 494 · `exitFullscreen` 500 · `toggleFullscreen` 505 · `renderFullscreenLyrics` 513 · `updateFullscreenLyric` 528 · `copyURL` 557 · `updateTitle` 571 · `saveToLibrary` 577 · `findSongByVideoId` 604 · `updateSongLyrics` 620 · `addNewSong` 639 · `showToast` 662
+`initElements` 21 · `setupEventListeners` 47 · `initializeDatabase` 75 · `openDatabase` 85 · `initializeTheme` 110 · `loadCustomTheme` 135 · `applyCustomColors` 202 · `hexToRgba` 219 · `loadKaraokeData` 232 · `showError` 251 · `initYouTubePlayer` 255 · `createPlayer` 265 · `onPlayerReady` 283 · `onPlayerStateChange` 289 · `togglePlayPause` 317 · `updatePlayPauseButton` 327 · `restart` 336 · `toggleLoop` 342 · `toggleCentering` 346 · `changeSpeed` 357 · `seek` 366 · `startProgressTracking` 374 · `stopProgressTracking` 398 · `formatTime` 405 · `renderLyrics` 411 · `startLyricsTracking` 433 · `stopLyricsTracking` 452 · `updateHighlightedLyric` 459 · `enterFullscreen` 491 · `exitFullscreen` 497 · `toggleFullscreen` 502 · `renderFullscreenLyrics` 510 · `updateFullscreenLyric` 525 · `copyURL` 554 · `updateTitle` 568 · `saveToLibrary` 574 · `findSongByVideoId` 601 · `updateSongLyrics` 617 · `addNewSong` 636 · `showToast` 659
 
 ### `public/karaoke-encoder.js` (11 members)
 

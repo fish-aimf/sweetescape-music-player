@@ -1000,17 +1000,6 @@ a.ui-btn--block {
   color: var(--button-text-color);
 }
 
-.ui-modal .subtitles-import-youtube-btn {
-  background: var(--youtube-red);
-  border-color: var(--youtube-red);
-  color: #fff;
-}
-
-.ui-modal .subtitles-import-youtube-btn:hover {
-  background: #c00;
-  border-color: #c00;
-}
-
 .subtitles-import-cancel-btn,
 .welcome-skip-btn {
   background: var(--ui-surface-sunken);

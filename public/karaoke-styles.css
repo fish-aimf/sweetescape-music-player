@@ -10,7 +10,6 @@
     --shadow-color: rgba(0,0,0,0.1);
     --error-color: #dc3545;
     --error-hover: #c82333;
-    --youtube-red: #FF0000;
 
     --space-xs: 2px;
     --space-sm: 4px;
@@ -52,7 +51,6 @@
     --shadow-color: var(--custom-shadow, rgba(0,0,0,0.4));
     --error-color: var(--custom-error, #dc3545);
     --error-hover: var(--custom-error-hover, #c82333);
-    --youtube-red: var(--custom-youtube-red, #ff0000);
 }
 
 * {

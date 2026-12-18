@@ -7,7 +7,7 @@ const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const hash = text => createHash('sha256').update(text).digest('hex');
 const ADMIN_CODES = new Set(String(process.env.THEME_ADMIN_CODES || '').split(',').map(code => code.trim()).filter(code => code.length >= 24).map(hash));
 const HEX = /^#[0-9a-f]{6}$/i;
-const COLOR_KEYS = [ 'primary', 'background', 'secondary', 'textPrimary', 'textSecondary', 'hover', 'border', 'accent', 'buttonText', 'shadowHex', 'error', 'errorHover', 'youtubeRed' ];
+const COLOR_KEYS = [ 'primary', 'background', 'secondary', 'textPrimary', 'textSecondary', 'hover', 'border', 'accent', 'buttonText', 'shadowHex', 'error', 'errorHover' ];
 const RANGES = {
   glassTint: [ 0, 100 ],
   glassBlur: [ 0, 40 ],

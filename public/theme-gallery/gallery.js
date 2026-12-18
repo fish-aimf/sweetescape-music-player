@@ -29,8 +29,7 @@ const COLORS = {
   buttonText: [ 'buttonTextColorPicker', '#ffffff' ],
   shadowHex: [ 'shadowColorPicker', '#000000' ],
   error: [ 'errorColorPicker', '#dc3545' ],
-  errorHover: [ 'errorHoverColorPicker', '#c82333' ],
-  youtubeRed: [ 'youtubeRedColorPicker', '#ff0000' ]
+  errorHover: [ 'errorHoverColorPicker', '#c82333' ]
 };
 
 const BACKGROUND_STEPS = [ [ 2560, 0.86 ], [ 1920, 0.82 ], [ 1600, 0.76 ] ];
@@ -133,8 +132,7 @@ function liveColors(player, colors) {
     buttonText: colors.buttonText,
     shadow: player.hexToRgba(colors.shadowHex, colors.shadowOpacity),
     error: colors.error,
-    errorHover: colors.errorHover,
-    youtubeRed: colors.youtubeRed
+    errorHover: colors.errorHover
   };
 }
 

@@ -49,7 +49,6 @@
   --shadow-color: rgba(0, 0, 0, 0.1);
   --error-color: #dc3545;
   --error-hover: #c82333;
-  --youtube-red: #ff0000;
   --glass-sheen: rgba(255, 255, 255, 0.55);
   --glass-edge: rgba(255, 255, 255, 0.8);
   --glass-shade: rgba(15, 23, 42, 0.16);
@@ -78,7 +77,6 @@
   --shadow-color: var(--custom-shadow, rgba(0, 0, 0, 0.4));
   --error-color: var(--custom-error, #dc3545);
   --error-hover: var(--custom-error-hover, #c82333);
-  --youtube-red: var(--custom-youtube-red, #ff0000);
   --glass-sheen: rgba(255, 255, 255, 0.14);
   --glass-edge: rgba(255, 255, 255, 0.2);
   --glass-shade: rgba(0, 0, 0, 0.45);
@@ -866,7 +864,7 @@ body[data-playlist-panel="left"] .watermark {
   flex-wrap: wrap;
 }
 .search-suggestion-content i.fab.fa-youtube {
-  color: var(--youtube-red);
+  color: var(--text-secondary);
   font-size: 1.5em;
 }
 .search-query {
@@ -3092,13 +3090,6 @@ body.video-fullscreen {
   cursor: not-allowed;
   transform: none;
 }
-.subtitles-import-youtube-btn {
-  background-color: var(--youtube-red);
-  color: #fff;
-}
-.subtitles-import-youtube-btn:hover {
-  background-color: #c00;
-}
 .subtitles-import-input-label,
 .subtitles-import-preview-label {
   display: block;
@@ -3342,7 +3333,7 @@ body.video-fullscreen {
   color: var(--accent-color);
 }
 .billboard-play-btn:hover {
-  background: #c00;
+  background: var(--hover-color);
 }
 .playlist-name {
   font-size: 1rem;
@@ -4640,7 +4631,7 @@ body.video-fullscreen {
   border-image: initial;
 }
 .billboard-play-btn {
-  background: var(--youtube-red);
+  background: var(--accent-color);
   border: currentcolor;
   border-radius: 0.375rem;
   font-size: 1rem;
@@ -8701,8 +8692,8 @@ body.video-fullscreen {
 }
 
 .listen-temp-song-btn {
-  background: var(--youtube-red);
-  color: #fff;
+  background: var(--accent-color);
+  color: var(--button-text-color);
   border: none;
   border-radius: 0.25rem;
   padding: 0.5rem 0.875rem;
@@ -8711,7 +8702,7 @@ body.video-fullscreen {
 }
 
 .listen-temp-song-btn:hover {
-  filter: brightness(0.9);
+  background: var(--hover-color);
 }
 
 @media (max-width: 768px) {

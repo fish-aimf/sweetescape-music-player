@@ -11,8 +11,7 @@ class LitePlayer {
     customButtonText: '',
     customShadow: '',
     customError: '',
-    customErrorHover: '',
-    customYoutubeRed: ''
+    customErrorHover: ''
   };
   constructor() {
     this.db = null;

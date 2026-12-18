@@ -16,7 +16,7 @@ const HEX = /^#[0-9a-f]{3,8}$/i;
 
 const COLOR = /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]{1,60}\))$/i;
 
-const THEME_COLORS = [ 'primary', 'background', 'secondary', 'textPrimary', 'textSecondary', 'hover', 'border', 'accent', 'buttonText', 'shadowHex', 'error', 'errorHover', 'youtubeRed' ];
+const THEME_COLORS = [ 'primary', 'background', 'secondary', 'textPrimary', 'textSecondary', 'hover', 'border', 'accent', 'buttonText', 'shadowHex', 'error', 'errorHover' ];
 
 const CUSTOM_DEFAULTS = {
   primary: [ 'customPrimary', '#3b82f6' ],
@@ -30,8 +30,7 @@ const CUSTOM_DEFAULTS = {
   buttonText: [ 'customButtonText', '#ffffff' ],
   shadow: [ 'customShadow', 'rgba(0, 0, 0, 0.1)' ],
   error: [ 'customError', '#dc3545' ],
-  errorHover: [ 'customErrorHover', '#c82333' ],
-  youtubeRed: [ 'customYoutubeRed', '#FF0000' ]
+  errorHover: [ 'customErrorHover', '#c82333' ]
 };
 
 const KIND = Object.fromEntries([ [ 'boolean', 'allowDuplicates autoplay confirmLeave explorerFit isLooping isPlaylistLooping libraryReverseOrder librarySortAlphabetically listeningStatsEnabled visualizerEnabled backgroundAlbumArt' ], [ 'number', 'volume playbackSpeed recentlyPlayedLimit visualizerGain glassTint glassBlur glassSat backgroundDim backgroundBlur albumArtBlur albumArtSat' ], [ 'object', 'batterySaver dataSaver toolbarLayout searchHistory' ], [ 'array', 'sectionOrder' ] ].flatMap(([kind, keys]) => keys.split(' ').map(key => [ key, kind ])));
