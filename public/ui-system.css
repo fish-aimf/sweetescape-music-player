@@ -2643,8 +2643,8 @@ button.theme-gallery-cta {
   -webkit-backdrop-filter: none;
 }
 
-[data-surface="glass"] .ui-btn:hover,
-[data-surface="glass"] button.ui-btn:hover,
+[data-surface="glass"] .ui-btn:not(.ui-btn--primary, .ui-btn--danger):hover,
+[data-surface="glass"] button.ui-btn:not(.ui-btn--primary, .ui-btn--danger):hover,
 [data-surface="glass"] .modal button:where(:not(.ui-modal__close)):where(:not(.ui-btn)):where(:not(.ui-tab)):hover {
   border-color: color-mix(in srgb, var(--accent-color) 75%, transparent);
   box-shadow: 0 4px 14px var(--glass-shade);
