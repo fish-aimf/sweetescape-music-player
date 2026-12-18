@@ -14073,18 +14073,63 @@ class AdvancedMusicPlayer {
     root.style.setProperty('--glass-blur', state.glassBlur + 'px');
     root.style.setProperty('--glass-sat', state.glassSat + '%');
     root.style.setProperty('--app-bg-dim', String(state.backgroundDim / 100));
-    root.style.setProperty('--app-bg-blur', state.backgroundBlur + 'px');
     root.style.setProperty('--app-bg-size', state.backgroundFit === 'tile' ? 'auto' : state.backgroundFit);
     root.style.setProperty('--app-bg-repeat', state.backgroundFit === 'tile' ? 'repeat' : 'no-repeat');
     root.style.setProperty('--art-blur', state.albumArtBlur + 'px');
     root.style.setProperty('--art-sat', state.albumArtSat + '%');
     root.style.setProperty('--art-drift-steps', String(state.albumArtBlur >= 24 ? 25 : 75));
-    const image = this.getAppearanceBackgroundValue();
-    root.style.setProperty('--app-bg-image', image || 'none');
+    this.syncBackdropImage();
     this.syncAlbumArtBackdrop();
     this.scheduleGlassLegibility();
-    this._watchOverlays();
     this.renderBatterySaverControls();
+  }
+  syncBackdropImage() {
+    document.documentElement.style.setProperty('--app-bg-image', this.backdropImageValue() || 'none');
+  }
+  backdropImageValue() {
+    const state = this.appearance || this.getAppearanceDefaults();
+    const image = this.getAppearanceBackgroundValue();
+    const source = this.backgroundImage;
+    if (!state.backgroundBlur || state.backgroundKind !== 'image' || !source || source.src !== this.backgroundObjectUrl) {
+      return image;
+    }
+    const look = [ source.src, state.backgroundBlur, state.backgroundFit, innerWidth, innerHeight ].join('|');
+    if (look !== this.backgroundBlurLook) {
+      this.backgroundBlurLook = look;
+      clearTimeout(this.backgroundBlurTimer);
+      this.backgroundBlurTimer = setTimeout(() => this.renderBlurredBackground(source, look), this.backgroundBlurUrl ? 90 : 0);
+    }
+    return this.backgroundBlurUrl && this.backgroundBlurSource === source.src ? 'url("' + this.backgroundBlurUrl + '")' : image;
+  }
+  renderBlurredBackground(source, look) {
+    const state = this.appearance;
+    const width = source.naturalWidth;
+    const height = source.naturalHeight;
+    const scale = state.backgroundFit === 'tile' ? 1 : Math[state.backgroundFit === 'contain' ? 'min' : 'max'](innerWidth / width, innerHeight / height);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * Math.min(1, scale)));
+    canvas.height = Math.max(1, Math.round(height * Math.min(1, scale)));
+    const ctx = canvas.getContext('2d');
+    if (!ctx || typeof ctx.filter !== 'string' || !width) {
+      return;
+    }
+    const radius = state.backgroundBlur * canvas.width / (width * scale);
+    const pad = radius * 3;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.filter = 'blur(' + radius.toFixed(2) + 'px)';
+    ctx.drawImage(source, -pad, -pad, canvas.width + pad * 2, canvas.height + pad * 2);
+    canvas.toBlob(blob => {
+      if (!blob || look !== this.backgroundBlurLook) {
+        return;
+      }
+      const previous = this.backgroundBlurUrl;
+      this.backgroundBlurUrl = URL.createObjectURL(blob);
+      this.backgroundBlurSource = source.src;
+      this.syncBackdropImage();
+      if (previous) {
+        URL.revokeObjectURL(previous);
+      }
+    }, 'image/webp', 0.92);
   }
   getAppearanceBackgroundValue() {
     const state = this.appearance || this.getAppearanceDefaults();
@@ -14114,6 +14159,7 @@ class AdvancedMusicPlayer {
   sampleAppearanceBackground() {
     const url = this.backgroundObjectUrl;
     this.backgroundSamples = null;
+    this.backgroundImage = null;
     if (!url) {
       return;
     }
@@ -14122,7 +14168,9 @@ class AdvancedMusicPlayer {
       if (url !== this.backgroundObjectUrl) {
         return;
       }
+      this.backgroundImage = image;
       this.backgroundSamples = this.sampleImageColors(image);
+      this.syncBackdropImage();
       this.scheduleGlassLegibility();
     };
     image.src = url;
@@ -14183,6 +14231,7 @@ class AdvancedMusicPlayer {
     this.albumArtImage = null;
     this.scheduleGlassLegibility();
     if (!key) {
+      root.style.setProperty('--app-art-image', 'none');
       return;
     }
     const sources = custom ? [ [ custom, true ], [ custom, false ] ] : [ [ `https://i.ytimg.com/vi/${key}/maxresdefault.jpg`, true ], [ `https://i.ytimg.com/vi/${key}/hqdefault.jpg`, true ], [ `https://i.ytimg.com/vi/${key}/hqdefault.jpg`, false ] ];
@@ -14213,6 +14262,7 @@ class AdvancedMusicPlayer {
       this.albumArtSamples = cors && this.sampleImageColors(image) || false;
       this.albumArtImage = this.albumArtSamples ? image : null;
       this.albumArtSource = src;
+      document.documentElement.style.setProperty('--app-art-aspect', String(image.naturalWidth / image.naturalHeight));
       this.paintAlbumArt(true);
       this.scheduleGlassLegibility();
     };
@@ -14292,6 +14342,7 @@ class AdvancedMusicPlayer {
     const previous = this.albumArtUrls[index];
     this.albumArtUrls[index] = src;
     incoming.style.backgroundImage = 'url("' + src.replace(/"/g, '%22') + '")';
+    document.documentElement.style.setProperty('--app-art-image', incoming.style.backgroundImage);
     incoming.classList.toggle('app-backdrop__art--raw', raw);
     incoming.classList.add('is-visible');
     layers[1 - index].classList.remove('is-visible');
@@ -14353,7 +14404,7 @@ class AdvancedMusicPlayer {
     if (signature === this.legibilitySignature) {
       return;
     }
-    const overrides = [ '--text-primary', '--text-secondary', '--glass-legible-floor', '--glass-float-floor' ];
+    const overrides = [ '--text-primary', '--text-secondary', '--glass-legible-floor' ];
     overrides.forEach(name => inline.removeProperty(name));
     if (!glass) {
       this.legibilitySignature = signature;
@@ -14402,13 +14453,8 @@ class AdvancedMusicPlayer {
       return color;
     });
     const panelFloor = lowest(tint, 1, amount => readable(texts, amount, backdrops, target));
-    const floatTint = Math.min(tint * 2, 0.85);
-    const floatFloor = lowest(floatTint, 1, amount => readable(texts, amount, backdrops, target) && readable(texts, amount, [ [ 255, 255, 255 ], [ 0, 0, 0 ] ], 3));
     if (panelFloor > tint) {
       inline.setProperty('--glass-legible-floor', (panelFloor * 100).toFixed(1) + '%');
-    }
-    if (floatFloor > floatTint) {
-      inline.setProperty('--glass-float-floor', (floatFloor * 100).toFixed(1) + '%');
     }
   }
   renderAppearanceControls() {
@@ -14642,6 +14688,7 @@ class AdvancedMusicPlayer {
       }
     });
     document.getElementById('themeEditBtn')?.addEventListener('click', () => this.openThemeEditor());
+    window.addEventListener('resize', this.debounce(() => this.syncBackdropImage(), 250));
     els.customThemeSection?.addEventListener('input', e => {
       if (e.target.matches('.color-picker-grid input')) {
         this.previewCustomTheme();
@@ -15912,7 +15959,7 @@ class AdvancedMusicPlayer {
   drawVisualizerFrame() {
     const v = this.visualizer;
     const ctx = v.ctx;
-    if (!ctx || !v.levels || this._overlayTop) {
+    if (!ctx || !v.levels) {
       return;
     }
     if (!v.gradient || v.paletteDirty) {
@@ -16270,59 +16317,6 @@ class AdvancedMusicPlayer {
   }
   batteryActive(key) {
     return this.batterySaver.on && this.batterySaver.features[key] === true;
-  }
-  _watchOverlays() {
-    const glass = this.isGlassSurface();
-    if (glass && !this._overlayObserver) {
-      const overlays = '.ui-overlay, .qv2-backdrop';
-      const watch = el => this._overlayObserver.observe(el, {
-        attributes: true,
-        attributeFilter: [ 'class', 'style', 'hidden' ]
-      });
-      this._overlayObserver = new MutationObserver(records => {
-        let changed = this._overlayTop?.isConnected === false;
-        records.forEach(record => {
-          changed ||= record.type === 'attributes';
-          record.addedNodes.forEach(node => {
-            if (node.nodeType === 1 && node.matches(overlays)) {
-              watch(node);
-              changed = true;
-            }
-          });
-          record.removedNodes.forEach(node => {
-            changed ||= node.nodeType === 1 && node.matches(overlays);
-          });
-        });
-        if (changed) {
-          this._scheduleOverlayState();
-        }
-      });
-      this._overlayObserver.observe(document.body, {
-        childList: true
-      });
-      document.querySelectorAll(overlays).forEach(watch);
-      this._scheduleOverlayState();
-    } else if (!glass && this._overlayObserver) {
-      this._overlayObserver.disconnect();
-      this._overlayObserver = null;
-      this._setOverlayTop(null);
-    }
-  }
-  _scheduleOverlayState() {
-    this._overlayFrame ||= requestAnimationFrame(() => {
-      this._overlayFrame = 0;
-      const shown = [ ...document.querySelectorAll('.ui-overlay, .qv2-backdrop') ].filter(el => el.getClientRects().length > 0);
-      this._setOverlayTop(shown.reduce((top, el) => !top || this._layerAbove(el, top) ? el : top, null));
-    });
-  }
-  _setOverlayTop(top) {
-    if (top === this._overlayTop) {
-      return;
-    }
-    this._overlayTop?.removeAttribute('data-overlay-top');
-    this._overlayTop = top;
-    top?.setAttribute('data-overlay-top', '');
-    document.documentElement.toggleAttribute('data-overlay-open', Boolean(top));
   }
   isGlassSurface() {
     return (this.appearance || this.getAppearanceDefaults()).surfaceStyle === 'glass' && !this.batteryActive('glass');

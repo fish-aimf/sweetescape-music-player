@@ -2209,16 +2209,14 @@ button.theme-gallery-cta {
   --glass-blur: 18px;
   --glass-sat: 160%;
   --glass-control-floor: 24%;
-  --glass-float-ratio: 2;
-  --glass-float-cap: 85%;
   --glass-legible-floor: 0%;
-  --glass-float-floor: 0%;
   --glass-radius: var(--ui-radius-md);
   --app-bg-image: none;
   --app-bg-size: cover;
   --app-bg-repeat: no-repeat;
   --app-bg-dim: 0.4;
-  --app-bg-blur: 0px;
+  --app-art-image: none;
+  --app-art-aspect: 1.7778;
   --art-blur: 56px;
   --art-sat: 150%;
   --art-drift-steps: 25;
@@ -2236,13 +2234,11 @@ button.theme-gallery-cta {
 
 .app-backdrop__image {
   position: absolute;
-  inset: calc(var(--app-bg-blur) * -3);
+  inset: 0;
   background-image: var(--app-bg-image);
   background-size: var(--app-bg-size);
   background-position: center center;
   background-repeat: var(--app-bg-repeat);
-  filter: blur(var(--app-bg-blur));
-  transform: scale(1.02);
 }
 
 .app-backdrop__scrim {
@@ -2374,9 +2370,32 @@ button.theme-gallery-cta {
   --ui-surface: var(--bg-secondary);
   --ui-surface-sunken: var(--bg-primary);
   --ui-shadow-lg: 0 24px 64px var(--glass-shade);
-  --ui-overlay-bg: color-mix(in srgb, var(--bg-primary-base) 35%, transparent);
-  --ui-overlay-blur: 4px;
+  --window-picture: none;
+  --window-picture-size: auto;
+  --window-picture-repeat: no-repeat;
+  --window-scrim: none;
+  --window-vignette: none;
   background-color: var(--bg-primary-base);
+}
+
+[data-surface="glass"][data-app-bg="on"] {
+  --window-picture: var(--app-bg-image);
+  --window-picture-size: var(--app-bg-size);
+  --window-picture-repeat: var(--app-bg-repeat);
+  --window-scrim: linear-gradient(color-mix(in srgb, var(--bg-primary-base) calc(var(--app-bg-dim) * 100%), transparent) 0 0);
+}
+
+[data-surface="glass"][data-app-art="on"] {
+  --window-picture: var(--app-art-image);
+  --window-picture-size: max(138.88vw, calc(138.88vh * var(--app-art-aspect))) auto;
+  --window-picture-repeat: no-repeat;
+  --window-vignette: radial-gradient(ellipse at 50% 40%, transparent 35%, color-mix(in srgb, var(--bg-primary-base) 55%, transparent) 100%);
+}
+
+[data-surface="glass"] :is(.ui-overlay, .modal, .changelog-modal, .settings-modal, .subtitles-import-modal-overlay, .discord-rpc-modal-overlay, .billboard-hot-100-modal, .temp-song-modal, .lyrics-maker-modal, .lyrics-library-modal, .dl-overlay, .sz-overlay, .ls-overlay, .qv2-backdrop) {
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 [data-surface="glass"] body,
@@ -2391,22 +2410,6 @@ button.theme-gallery-cta {
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-}
-
-[data-surface="glass"][data-overlay-open] :is(.app-container, .music-visualizer, .watermark, .version-display, .bar-tab),
-[data-surface="glass"][data-overlay-open] :is(.ui-overlay, .qv2-backdrop):not([data-overlay-top]) {
-  visibility: hidden;
-}
-
-[data-surface="glass"][data-overlay-open] [data-overlay-top] {
-  visibility: visible;
-}
-
-[data-surface="glass"] #appBackdrop {
-  background-image:
-    radial-gradient(75rem 51.25rem at 10% -12%, color-mix(in srgb, var(--accent-color) 48%, transparent), transparent 62%),
-    radial-gradient(62.5rem 45rem at 102% 2%, color-mix(in srgb, var(--hover-color) 34%, transparent), transparent 58%),
-    radial-gradient(56.25rem 56.25rem at 48% 118%, color-mix(in srgb, var(--accent-color) 24%, transparent), transparent 60%);
 }
 
 [data-surface="glass"] .song-item,
@@ -2491,15 +2494,42 @@ button.theme-gallery-cta {
 [data-surface="glass"] .paste-card,
 [data-surface="glass"] .search-history,
 [data-surface="glass"] .float-panel,
-[data-surface="glass"] .export-dropdown {
-  background-color: color-mix(in srgb, var(--bg-secondary-base) max(min(calc(var(--glass-tint) * var(--glass-float-ratio) * 1%), var(--glass-float-cap)), var(--glass-float-floor)), transparent);
-  backdrop-filter: blur(calc(var(--glass-blur) * 1.4)) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.4)) saturate(var(--glass-sat));
-  background-image: linear-gradient(to bottom, var(--glass-sheen), transparent 42%);
+[data-surface="glass"] .export-dropdown,
+[data-surface="glass"] .update-toast {
+  --glass-blur: 0px;
+  --glass-sat: 100%;
+  background-color: var(--bg-primary-base);
+  background-image: linear-gradient(var(--bg-secondary) 0 0), var(--window-vignette), var(--window-scrim), var(--window-picture);
+  background-size: auto, auto, auto, var(--window-picture-size);
+  background-repeat: no-repeat, no-repeat, no-repeat, var(--window-picture-repeat);
+  background-position: center center;
+  background-attachment: fixed;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border: 1px solid var(--glass-edge);
-  box-shadow:
-    inset 0 1px 0 var(--glass-sheen),
-    0 24px 64px var(--glass-shade);
+  box-shadow: inset 0 1px 0 var(--glass-sheen);
+  transform: none;
+}
+
+[data-surface="glass"] :is(.ui-modal, .modal-content, .settings-modal-content, .changelog-modal-content, .discord-rpc-modal, .ls-modal-content, .atp-menu, .update-toast) {
+  animation-name: uiOverlayIn;
+}
+
+[data-surface="glass"] .speed-options {
+  left: -100vw;
+  right: -100vw;
+  width: max-content;
+  margin-inline: auto;
+}
+
+[data-surface="glass"] :is(.undo-toast, .paste-card) {
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+}
+
+[data-surface="glass"] .undo-toast {
+  width: fit-content;
 }
 
 [data-surface="glass"] .ui-btn,
@@ -2512,8 +2542,8 @@ button.theme-gallery-cta {
 [data-surface="glass"] .tab,
 [data-surface="glass"] .setting-group select,
 [data-surface="glass"] .modal button:where(:not(.ui-modal__close)):where(:not(.ui-btn)):where(:not(.ui-tab)) {
-  backdrop-filter: blur(10px) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(10px) saturate(var(--glass-sat));
+  backdrop-filter: blur(min(10px, var(--glass-blur))) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(min(10px, var(--glass-blur))) saturate(var(--glass-sat));
   border-color: var(--glass-edge);
   box-shadow: inset 0 1px 0 var(--glass-sheen);
 }
@@ -2555,8 +2585,8 @@ button.theme-gallery-cta {
 [data-surface="glass"] .ls-search-input,
 [data-surface="glass"] .global-library-artist-grid-load-more-btn,
 [data-surface="glass"] .temp-song-url-input {
-  backdrop-filter: blur(10px) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(10px) saturate(var(--glass-sat));
+  backdrop-filter: blur(min(10px, var(--glass-blur))) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(min(10px, var(--glass-blur))) saturate(var(--glass-sat));
   border-color: var(--glass-edge);
 }
 
@@ -2565,8 +2595,8 @@ button.theme-gallery-cta {
 }
 
 [data-surface="glass"] .mix-lab-seed {
-  backdrop-filter: blur(10px) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(10px) saturate(var(--glass-sat));
+  backdrop-filter: blur(min(10px, var(--glass-blur))) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(min(10px, var(--glass-blur))) saturate(var(--glass-sat));
 }
 
 [data-surface="glass"] .library-search-wrap {
@@ -2584,8 +2614,8 @@ button.theme-gallery-cta {
   border-color: inherit;
   border-radius: inherit;
   background: var(--bg-primary);
-  backdrop-filter: blur(10px) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(10px) saturate(var(--glass-sat));
+  backdrop-filter: blur(min(10px, var(--glass-blur))) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(min(10px, var(--glass-blur))) saturate(var(--glass-sat));
   pointer-events: none;
 }
 
@@ -2647,7 +2677,6 @@ button.theme-gallery-cta {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   [data-surface="glass"] {
     --glass-tint: 94;
-    --glass-float-ratio: 1;
   }
 }
 
@@ -2655,6 +2684,5 @@ button.theme-gallery-cta {
   [data-surface="glass"] {
     --glass-tint: 97;
     --glass-blur: 0px;
-    --glass-float-ratio: 1;
   }
 }

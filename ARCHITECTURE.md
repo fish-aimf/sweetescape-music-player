@@ -82,10 +82,11 @@ The file has four layers, in order:
   `.main-container`, `.player-area`, `.tab-content`, the panes and the managers are flex, so `#songLibrary` and
   `#playlistContainer` fill down to the bar. Never size a region with `100vh - N`. The Lyrics pane scrolls itself;
   `.lyrics-display` fills it.
-- In glass mode an open dialog shows only the background picture behind it. `_watchOverlays` (started and stopped by
-  `applyAppearance`, so it only runs in glass mode) uses one MutationObserver on `<body>`'s children and each dialog's
-  own attributes, so playback and page updates never wake it, and at most once a frame marks the topmost shown `.ui-overlay` (or the queue's `.qv2-backdrop`) with `data-overlay-top` and sets `data-overlay-open` on `<html>`;
-  `ui-system.css` then hides the app, other dialogs and the visualizer, which also stops drawing.
+- In glass mode every float (modals, menus, the speed options, toasts, the queue) is a **window** onto the background: it
+  paints the backdrop itself with `background-attachment: fixed`, so the app under it vanishes and only the picture shows,
+  while everything outside it is untouched. Overlays behind dialogs are transparent and nothing blurs. No observer runs.
+  A fixed background breaks on a transformed element, so glass floats get `transform: none` and fade in with
+  `uiOverlayIn`; centre one with insets and `margin-inline: auto`, never `translate(-50%)`.
 - `#nowplaying` is a size container (`np`): the cover is `min(70cqh, 44cqw, 34rem)` beside the controls, or sits above them
   when the pane is portrait or under 34rem wide. Its buttons are `ui-btn` ghosts with a primary play button; loop and
   autoplay show a dot when on. The cover and the bar's cover use `_customArt` (the song's own art) before YouTube's.
@@ -195,7 +196,7 @@ fifth or hand-tune a single component — that is what made it look incoherent b
 | Region | `body`, `.app-container`, `.tab-content`, `.np-view` | fully transparent: no background, border, ring or blur |
 | Card | song items, `#additionalDetails`, `.playlist-sidebar`, `.np-left`, `.now-playing`, shelves, `.setting-group` | **the** material: `--bg-secondary` + `--glass-blur` + 1px `--glass-edge` + radius |
 | Control | `.ui-btn`, `.ui-input`, `.tab`, transport buttons | `--bg-primary` chip + 10px blur + edge |
-| Float | modals, dropdowns, popovers | `--glass-float-ratio` denser tint, 1.4x blur, sheen, deep shadow |
+| Float | modals, dropdowns, popovers | a window: the backdrop painted fixed, the card tint over it, edge, no blur and no outer shadow |
 
 Regions are transparent so **cards are the thing you see**. A card never sits on another
 card's material.
@@ -214,11 +215,12 @@ Two hard rules keep this from degrading:
 
 `--glass-tint` is the card opacity directly: the slider value is what a card renders at,
 with no per-tier multiplier. Controls share it and only clamp up to
-`--glass-control-floor` (24%); floats scale up by `--glass-float-ratio` and cap at
-`--glass-float-cap` so modals stay readable over arbitrary content. Thumbnail frames
+`--glass-control-floor` (24%). Floats sit on the bare backdrop like cards do, so they use the
+card tint and its legibility floor. Thumbnail frames
 inside a card de-escalate like nested cards do, so an image well never doubles the tint.
 
-A control that paints a surface must also carry the control blur. Without
+A control that paints a surface must also carry the control blur (`min(10px, --glass-blur)`, so
+a Blur of 0 means none; floats set `--glass-blur: 0px` and `--glass-sat: 100%` for what is inside them). Without
 `backdrop-filter` it loses the `saturate()` too, so it reads as a different colour
 beside its neighbours even at an identical tint - that is what set the library
 toolbar apart from the tab bar. Controls that paint *nothing* must not get the blur:
@@ -240,10 +242,11 @@ solid ground colour, so text never sits on nothing. Edges use
 shifts layout.
 
 The backdrop is `#appBackdrop` (z-index `-3`, below the visualizer at `-1`) with an
-`.app-backdrop__image` layer (user image or built-in gradient, inset by the blur radius
-so blurred edges don't bleed) and an `.app-backdrop__scrim` layer (theme colour at
-`--app-bg-dim`). With no user background, glass mode paints an accent-derived radial
-mesh on `#appBackdrop`.
+`.app-backdrop__image` layer (user image or built-in gradient) and an `.app-backdrop__scrim` layer
+(theme colour at `--app-bg-dim`). With no picture it is the plain Background colour. Background blur is
+baked into a canvas copy (`renderBlurredBackground`), not a CSS `filter`, so the floats' fixed copy of
+`--app-bg-image` matches pixel for pixel. Album art is exposed the same way as `--app-art-image` and
+`--app-art-aspect`; the floats match it at the drift's starting position.
 
 State lives in `this.appearance` and one IndexedDB `settings` row per key
 (`surfaceStyle`, `glassTint`, `glassBlur`, `glassSat`, `backgroundKind`,

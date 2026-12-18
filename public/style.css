@@ -3016,9 +3016,6 @@ body.video-fullscreen {
   opacity: 0;
   transition: opacity 0.3s;
 }
-.subtitles-import-modal-overlay.subtitles-import-modal-show .subtitles-import-modal-content {
-  transform: scale(1);
-}
 .subtitles-import-modal-content {
   background-color: var(--bg-secondary);
   color: var(--text-primary);
@@ -3030,8 +3027,6 @@ body.video-fullscreen {
   overflow-y: auto;
   box-shadow: 0 4px 20px var(--shadow-color);
   position: relative;
-  transform: scale(0.9);
-  transition: transform 0.3s;
 }
 .subtitles-import-modal-header {
   position: sticky;

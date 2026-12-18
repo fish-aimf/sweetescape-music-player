@@ -280,8 +280,18 @@
 
 .tg-preview .tg-preview__card {
   width: 100%;
+}
+
+[data-surface="solid"] .tg-preview .tg-preview__card {
   background: color-mix(in srgb, var(--bg-secondary-base) 94%, transparent);
   box-shadow: var(--ui-shadow-lg);
+}
+
+[data-surface="glass"] .tg-preview {
+  right: 0;
+  left: 0;
+  margin-inline: auto;
+  translate: none;
 }
 
 .tg-check {
