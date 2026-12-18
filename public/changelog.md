@@ -990,3 +990,4 @@ Lyrics, rebuilt. Lyrics finder: Find lyrics now asks LRCLIB, Musixmatch, Genius 
 Lyrics fixes: lyrics without timings no longer jump back to the top each time you pause and resume a song, and following the playing line now scrolls only the lyrics box, so the rest of the page stays where you left it. v88.1.0
 Lighter playback clock: the progress bars and time readouts are updated from one place and only when something actually changes, so a playing song makes far fewer page updates and uses less battery. v88.2.0
 Smoother lyrics: the playing line now glides between lines without the page re-measuring every frame, the lyrics box and its lines use the app's rounded corners, and the lines no longer shift sideways when the box starts to scroll. v88.3.0
+Glass dialogs stand out: when a dialog or the queue opens in glass mode, everything around it gets a slight blur and dim, while the dialog itself still shows your background picture clearly. v88.4.0
