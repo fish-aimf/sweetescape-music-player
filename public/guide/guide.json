@@ -369,7 +369,7 @@
       "target": "#lyrics",
       "prepare": { "tab": "lyrics" },
       "title": "Lyrics",
-      "body": "Lines light up as they're sung. The round buttons keep the current line centred, copy a karaoke link with the lyrics inside it, and open fullscreen lyrics in five styles. No lyrics yet? Transcribe lyrics lets you time them by tapping along, and Import subtitles pulls them from the video's captions.",
+      "body": "Lines light up as they're sung. The buttons keep the current line centred, copy a karaoke link with the lyrics inside it, and open fullscreen lyrics in five styles. The pencil opens the lyrics editor. No lyrics yet? Find lyrics looks them up for you, and Add lyrics lets you type or paste them, then save them as they are or time them by tapping along.",
       "tips": ["Right-click the Lyrics tab to see every song that has lyrics."]
     },
     {

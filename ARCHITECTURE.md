@@ -36,7 +36,7 @@ This document explains the structure and main components of **SweetEscape Music 
   `update-billboard.js` is run by a GitHub Action to refresh the Supabase Hot 100 table.
 
 - **api/**  
-  Vercel serverless functions: `youtube`, `deezer`, `musixmatch`, `shazam`, `download`,
+  Vercel serverless functions: `youtube`, `deezer`, `lyrics`, `shazam`, `download`,
   `count` and `song/[videoId]` (which renders the Open Graph share page).
 
 ---
@@ -56,10 +56,10 @@ The file has four layers, in order:
    - `.ui-modal__header` > `.ui-modal__title` (+ `.ui-modal__subtitle`, `.ui-modal__header-actions`) + `.ui-modal__close`
    - `.ui-modal__body` (`--stack` for a vertical gap), `.ui-modal__footer`
    - `.ui-btn` (`--primary` / `--ghost` / `--danger` / `--sm` / `--block`), `.ui-icon-btn`
-   - `.ui-input`, `.ui-select`, `.ui-textarea`, `.ui-field`, `.ui-label`
+   - `.ui-input`, `.ui-select`, `.ui-textarea`
    - `.ui-card`, `.ui-chip`, `.ui-tabs` / `.ui-tab`, `.ui-section-label`, `.ui-empty`, `.ui-scroll`
 3. **Adoption map** — maps the older per-feature class names (`.settings-modal-*`,
-   `.dl-*`, `.sz-*`, `.ls-*`, `.discord-modal-*`, `.subtitles-import-*`, …) onto the
+   `.dl-*`, `.sz-*`, `.ls-*`, `.discord-modal-*`, …) onto the
    same declarations, so legacy markup looks identical without being rewritten. To
    retire a legacy prefix, add the primitive classes to its markup and delete its
    entry here.
@@ -103,8 +103,8 @@ The file has four layers, in order:
 
 ### Conventions
 
-- Overlays are shown with `display: flex` (inline style, or an existing `.active` /
-  `.subtitles-import-modal-show` class). Never `display: block` — the overlay centres
+- Overlays are shown with `display: flex` (inline style or an existing `.active` class).
+  Never `display: block` — the overlay centres
   its modal with flex.
 - Icons are Font Awesome 6 with an explicit style prefix (`fas` / `far` / `fab`).
   Close buttons are `<i class="fas fa-times">`; titles take one accent-coloured icon.

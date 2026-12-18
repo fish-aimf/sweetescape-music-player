@@ -467,23 +467,21 @@ const scenes = {
   },
   async lyricsmaker(ctx) {
     const page = await boot(ctx);
-    await page.evaluate(name => musicPlayer.openLyricsMakerModal(musicPlayer.songLibrary.find(s => s.name === name).id), HYMN);
-    await sleep(1500);
-    await save(page, 'lyrics-maker', '#lyricsModal .ui-modal', 0);
-    await page.fill('#lyricsInput', LYRICS.split('\n').map(line => line.replace(/\s*\[[^\]]*\]$/, '')).join('\n'));
-    await page.click('#prepareLyricsBtn');
-    await sleep(3000);
-    await page.click('#startRecording');
-    for (let i = 0; i < 6; i++) {
-      await sleep(i === 0 ? 3000 : 2200);
-      await page.click('#markLine');
-    }
-    await sleep(800);
-    await save(page, 'lyrics-maker-record', '#lyricsModal .ui-modal', 0);
-    await page.evaluate(() => { document.getElementById('lyricsModal').classList.add('hidden'); document.getElementById('lyricsModal').style.display = 'none'; });
-    await page.evaluate(() => musicPlayer.openImportSubtitlesModal(musicPlayer.songLibrary.find(s => s.name === 'Hello').id));
+    const id = await page.evaluate(name => musicPlayer.songLibrary.find(s => s.name === name).id, HYMN);
+    await page.evaluate(songId => musicPlayer.openLyricsEditor(songId, { text: '' }), id);
+    await page.waitForSelector('.lyr-overlay .lyr-text');
+    await page.fill('.lyr-overlay .lyr-text', LYRICS.split('\n').map(line => line.replace(/\s*\[[^\]]*\]$/, '')).join('\n'));
+    await page.evaluate(() => { const box = document.querySelector('.lyr-overlay .lyr-text'); box.setSelectionRange(0, 0); box.scrollTop = 0; box.blur(); });
+    await sleep(600);
+    await save(page, 'lyrics-editor', '.lyr-overlay .ui-modal', 0);
+    await page.evaluate(() => document.querySelector('.lyr-overlay .ui-modal__close').click());
+    await page.evaluate(() => document.querySelector('.lyr-overlay .ui-modal__close')?.click());
+    await page.evaluate(songId => musicPlayer.openLyricsEditor(songId, { step: 'timing' }), id);
+    await page.waitForSelector('.lyr-overlay .lyr-timing:not([hidden])');
+    await sleep(5000);
+    await page.evaluate(() => document.querySelectorAll('.lyr-overlay .lyr-row')[3]?.click());
     await sleep(1200);
-    await save(page, 'import-subtitles', '#subtitlesImportModal .ui-modal', 0);
+    await save(page, 'lyrics-editor-timing', '.lyr-overlay .ui-modal', 0);
   },
   async songedit(ctx) {
     const page = await boot(ctx);

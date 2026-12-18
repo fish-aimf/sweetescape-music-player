@@ -250,12 +250,12 @@
                 const lines = lyricsText.split('\n').filter(line => line.trim() !== '');
                 
                 for (const line of lines) {
-                    const match = line.match(/(.*)\s*\[(\d+):(\d+)\]/);
+                    const match = line.match(/^(.*?)\s*\[(\d+):(\d{1,2}(?:\.\d+)?)\]\s*$/);
                     
                     if (match) {
                         const lyric = match[1].trim();
-                        const minutes = parseInt(match[2]);
-                        const seconds = parseInt(match[3]);
+                        const minutes = Number(match[2]);
+                        const seconds = Number(match[3]);
                         const timeInSeconds = minutes * 60 + seconds;
                         
                         this.lyrics.push(lyric);

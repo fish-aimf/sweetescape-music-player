@@ -399,18 +399,6 @@ a.ui-btn--block {
   background: var(--ui-surface-sunken);
 }
 
-.ui-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-1);
-}
-
-.ui-label {
-  font-size: var(--ui-font-sm);
-  font-weight: var(--ui-weight-semibold);
-  color: var(--text-primary);
-}
-
 .ui-input,
 .ui-select,
 .ui-textarea {
@@ -447,8 +435,7 @@ a.ui-btn--block {
 .ui-select,
 .modal select,
 .setting-group select,
-.appearance-row select,
-.subtitles-import-lang-select {
+.appearance-row select {
   appearance: none;
   -webkit-appearance: none;
   padding-right: 1.9rem;
@@ -467,8 +454,7 @@ a.ui-btn--block {
 
 .ui-select option,
 .modal select option,
-.setting-group select option,
-.subtitles-import-lang-select option {
+.setting-group select option {
   background: var(--bg-secondary-base);
   color: var(--text-primary);
 }
@@ -615,11 +601,9 @@ a.ui-btn--block {
 .modal,
 .changelog-modal,
 .settings-modal,
-.subtitles-import-modal-overlay,
 .discord-rpc-modal-overlay,
 .billboard-hot-100-modal,
 .temp-song-modal,
-.lyrics-maker-modal,
 .lyrics-library-modal,
 .dl-overlay,
 .sz-overlay,
@@ -644,10 +628,8 @@ a.ui-btn--block {
 .modal-content.modal-content,
 .changelog-modal-content.changelog-modal-content,
 .settings-modal-content.settings-modal-content,
-.subtitles-import-modal-content.subtitles-import-modal-content,
 .discord-rpc-modal.discord-rpc-modal,
 .temp-song-modal-content.temp-song-modal-content,
-.lyrics-maker-content.lyrics-maker-content,
 .dl-modal.dl-modal,
 .sz-modal.sz-modal,
 .ls-modal-content.ls-modal-content {
@@ -672,7 +654,6 @@ a.ui-btn--block {
   max-width: var(--ui-modal-w-sm);
 }
 
-.subtitles-import-modal-content.subtitles-import-modal-content,
 .discord-rpc-modal.discord-rpc-modal,
 .temp-song-modal-content.temp-song-modal-content,
 .dl-modal.dl-modal,
@@ -692,13 +673,7 @@ a.ui-btn--block {
   max-width: var(--ui-modal-w-2xl);
 }
 
-.subtitles-import-modal-content.subtitles-import-modal-content {
-  transform: none;
-  transition: none;
-}
-
-.billboard-modal-content.billboard-modal-content,
-.lyrics-maker-content.lyrics-maker-content {
+.billboard-modal-content.billboard-modal-content {
   max-width: none;
   width: 100%;
   height: 100%;
@@ -708,8 +683,7 @@ a.ui-btn--block {
   box-shadow: none;
 }
 
-.billboard-hot-100-modal,
-.lyrics-maker-modal {
+.billboard-hot-100-modal {
   padding: 0;
 }
 
@@ -720,12 +694,10 @@ a.ui-btn--block {
 .modal-content > h2:first-child,
 .modal-content > h2:first-of-type,
 .find-songs-header h2,
-.subtitles-import-modal-header h2,
 .changelog-modal-header h2,
 .settings-modal-header h2,
 .billboard-modal-header h2,
 .song-edit-modal-header h3,
-.lyrics-header h1,
 .temp-song-title,
 .dl-title,
 .sz-title,
@@ -747,7 +719,6 @@ a.ui-btn--block {
 }
 
 .find-songs-header h2 i,
-.subtitles-import-modal-header h2 i,
 .changelog-modal-header h2 i,
 .settings-modal-header h2 i,
 .song-edit-modal-header h3 i,
@@ -761,7 +732,6 @@ a.ui-btn--block {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23fff'/%3E%3Cpath d='M15 8 12.6 5.6a2.4 2.4 0 0 0-3.4 0L7.6 7.2a2.4 2.4 0 0 0 0 3.4l4 4M9 16l2.4 2.4a2.4 2.4 0 0 0 3.4 0l1.6-1.6a2.4 2.4 0 0 0 0-3.4l-4-4' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='24' height='24' fill='%23fff' mask='url(%23m)'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.lyrics-header h1 i,
 .temp-song-title i,
 .dl-title i,
 .sz-title i,
@@ -774,12 +744,10 @@ a.ui-btn--block {
 }
 
 .find-songs-header,
-.subtitles-import-modal-header,
 .changelog-modal-header,
 .settings-modal-header,
 .billboard-modal-header,
 .song-edit-modal-header,
-.lyrics-header,
 .discord-modal-header,
 .dl-header,
 .sz-header,
@@ -801,7 +769,6 @@ a.ui-btn--block {
 .ui-modal__header .close-btn,
 .ui-modal__header .settings-close-btn,
 .ui-modal__header .changelog-close,
-.ui-modal__header .subtitles-import-modal-close,
 .ui-modal__header .billboard-close-btn,
 .ui-modal__header .temp-song-close-btn,
 .ui-modal__header .discord-modal-close,
@@ -837,7 +804,6 @@ a.ui-btn--block {
 .ui-modal__header .close-btn:hover,
 .ui-modal__header .settings-close-btn:hover,
 .ui-modal__header .changelog-close:hover,
-.ui-modal__header .subtitles-import-modal-close:hover,
 .ui-modal__header .billboard-close-btn:hover,
 .ui-modal__header .temp-song-close-btn:hover,
 .ui-modal__header .discord-modal-close:hover,
@@ -892,10 +858,6 @@ a.ui-btn--block {
 }
 
 .modal button:where(:not(.ui-modal__close)):where(:not(.ui-btn)):where(:not(.ui-tab)),
-.subtitles-import-youtube-btn,
-.subtitles-import-convert-btn,
-.subtitles-import-cancel-btn,
-.subtitles-import-switch-lang-btn,
 .welcome-skip-btn,
 .discord-btn,
 .dl-download-all-btn,
@@ -932,9 +894,6 @@ a.ui-btn--block {
 }
 
 .modal button:where(:not(.ui-modal__close)):where(:not(.ui-btn)):where(:not(.ui-tab)) i,
-.subtitles-import-youtube-btn i,
-.subtitles-import-convert-btn i,
-.subtitles-import-cancel-btn i,
 .discord-btn i,
 .dl-download-all-btn i,
 .dl-add-url-btn i,
@@ -946,7 +905,6 @@ a.ui-btn--block {
 }
 
 .modal button:where(:not(.ui-modal__close)):where(:not(.ui-btn)):where(:not(.ui-tab)):hover,
-.subtitles-import-switch-lang-btn:hover,
 .welcome-skip-btn:hover,
 .sz-btn:hover:not(:disabled),
 .import-export-group button:hover,
@@ -956,8 +914,6 @@ a.ui-btn--block {
 }
 
 .modal button:where(:not(.ui-modal__close)):where(:not(.ui-btn)):where(:not(.ui-tab)):disabled,
-.subtitles-import-youtube-btn:disabled,
-.subtitles-import-convert-btn:disabled,
 .sz-btn:disabled,
 .dl-download-all-btn:disabled {
   opacity: 0.45;
@@ -968,8 +924,6 @@ a.ui-btn--block {
 
 .modal button.copy-btn,
 #autofillBtn:not(:disabled),
-.subtitles-import-convert-btn,
-.subtitles-import-auto-fetch-btn,
 .dl-download-all-btn,
 .dl-add-url-btn,
 .sz-btn-primary,
@@ -985,8 +939,6 @@ a.ui-btn--block {
 }
 
 .modal button.copy-btn:hover,
-.subtitles-import-convert-btn:hover,
-.subtitles-import-auto-fetch-btn:hover:not(:disabled),
 .dl-download-all-btn:hover,
 .dl-add-url-btn:hover,
 .sz-btn-primary:hover:not(:disabled),
@@ -1000,7 +952,6 @@ a.ui-btn--block {
   color: var(--button-text-color);
 }
 
-.subtitles-import-cancel-btn,
 .welcome-skip-btn {
   background: var(--ui-surface-sunken);
   border-color: var(--border-color);
@@ -1009,8 +960,6 @@ a.ui-btn--block {
 
 .modal textarea,
 .welcome-modal textarea,
-.subtitles-import-transcript-textarea,
-.subtitles-import-lyrics-textarea,
 .song-edit-lyrics-input {
   width: 100%;
   padding: 0.6rem 0.7rem;
@@ -1029,8 +978,6 @@ a.ui-btn--block {
 
 .modal textarea:focus,
 .welcome-modal textarea:focus,
-.subtitles-import-transcript-textarea:focus,
-.subtitles-import-lyrics-textarea:focus,
 .song-edit-lyrics-input:focus {
   outline: 0;
   border-color: var(--accent-color);
@@ -1040,7 +987,6 @@ a.ui-btn--block {
 .modal input[type="number"],
 .modal input[type="time"],
 .modal select,
-.subtitles-import-lang-select,
 .song-edit-form-input,
 .dl-search-input {
   min-height: var(--ui-control-h);
@@ -1065,30 +1011,18 @@ a.ui-btn--block {
 .modal input[type="number"]:focus,
 .modal input[type="time"]:focus,
 .modal select:focus,
-.subtitles-import-lang-select:focus,
 .song-edit-form-input:focus {
   outline: 0;
   border-color: var(--accent-color);
 }
 
 .modal p.instructions,
-.subtitles-import-instructions,
 .import-instructions {
   font-size: var(--ui-font-md);
   line-height: var(--ui-line);
   color: var(--text-secondary);
 }
 
-.subtitles-import-instructions {
-  padding: var(--ui-space-3);
-  border: var(--ui-border);
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-surface-sunken);
-}
-
-.subtitles-import-instructions-title,
-.subtitles-import-preview-label,
-.subtitles-import-input-label,
 .dl-queue-label {
   display: block;
   margin: 0 0 var(--ui-space-2);
@@ -1111,8 +1045,7 @@ a.ui-btn--block {
 
 .dl-mode-btn,
 .sz-source-btn,
-.library-modification-tab-btn,
-.lyrics-nav-item {
+.library-modification-tab-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1136,8 +1069,7 @@ a.ui-btn--block {
     background-color var(--ui-motion-fast);
 }
 
-.library-modification-tab-btn i,
-.lyrics-nav-item i {
+.library-modification-tab-btn i {
   font-size: 0.95em;
   opacity: 0.85;
 }
@@ -1169,15 +1101,13 @@ a.ui-btn--block {
 }
 
 .dl-mode-btn:hover:not(.active),
-.library-modification-tab-btn:hover:not(.active),
-.lyrics-nav-item:hover:not(.active) {
+.library-modification-tab-btn:hover:not(.active) {
   color: var(--text-primary);
   background: var(--ui-surface);
 }
 
 .dl-mode-btn.active,
-.library-modification-tab-btn.active,
-.lyrics-nav-item.active {
+.library-modification-tab-btn.active {
   background: var(--accent-color);
   border-color: var(--accent-color);
   color: var(--button-text-color);
@@ -1691,7 +1621,6 @@ button.theme-gallery-cta {
 }
 
 .library-modification-tab-navigation,
-.lyrics-navbar,
 .dl-modes {
   display: flex;
   align-items: stretch;
@@ -1709,7 +1638,6 @@ button.theme-gallery-cta {
 }
 
 .library-modification-tab-navigation::-webkit-scrollbar,
-.lyrics-navbar::-webkit-scrollbar,
 .dl-modes::-webkit-scrollbar {
   height: 0;
   width: 0;
@@ -1725,8 +1653,7 @@ button.theme-gallery-cta {
   border: 0;
 }
 
-.dl-modes,
-.lyrics-navbar {
+.dl-modes {
   margin: var(--ui-space-3) var(--ui-modal-pad-x);
 }
 
@@ -1894,7 +1821,6 @@ button.theme-gallery-cta {
 .modal i,
 .settings-modal i,
 .changelog-modal i,
-.subtitles-import-modal-content i,
 .discord-rpc-modal i,
 .dl-modal i,
 .sz-modal i,
@@ -1903,24 +1829,9 @@ button.theme-gallery-cta {
   vertical-align: middle;
 }
 
-.subtitles-import-loading i,
 .dl-spinner,
 .discord-step-spinner {
   color: var(--accent-color);
-}
-
-.subtitles-import-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--ui-space-2);
-  padding: var(--ui-space-4);
-  color: var(--text-secondary);
-  font-size: var(--ui-font-md);
-}
-
-.subtitles-import-loading i {
-  font-size: var(--ui-font-lg);
 }
 
 @media (max-width: 768px) {
@@ -1936,7 +1847,6 @@ button.theme-gallery-cta {
   .modal-content.modal-content,
   .changelog-modal-content.changelog-modal-content,
   .settings-modal-content.settings-modal-content,
-  .subtitles-import-modal-content.subtitles-import-modal-content,
   .discord-rpc-modal.discord-rpc-modal,
   .temp-song-modal-content.temp-song-modal-content,
   .dl-modal.dl-modal,
@@ -1948,7 +1858,6 @@ button.theme-gallery-cta {
   }
 
   .ui-modal__footer,
-  .subtitles-import-action-buttons,
   .dl-modes,
   .sz-source-row {
     flex-wrap: wrap;
@@ -1966,7 +1875,6 @@ button.theme-gallery-cta {
   .modal-content.modal-content,
   .changelog-modal-content.changelog-modal-content,
   .settings-modal-content.settings-modal-content,
-  .subtitles-import-modal-content.subtitles-import-modal-content,
   .discord-rpc-modal.discord-rpc-modal,
   .temp-song-modal-content.temp-song-modal-content,
   .dl-modal.dl-modal,
@@ -2381,7 +2289,7 @@ button.theme-gallery-cta {
   --window-vignette: radial-gradient(ellipse at 50% 40%, transparent 35%, color-mix(in srgb, var(--bg-primary-base) 55%, transparent) 100%);
 }
 
-[data-surface="glass"] :is(.ui-overlay, .modal, .changelog-modal, .settings-modal, .subtitles-import-modal-overlay, .discord-rpc-modal-overlay, .billboard-hot-100-modal, .temp-song-modal, .lyrics-maker-modal, .lyrics-library-modal, .dl-overlay, .sz-overlay, .ls-overlay, .qv2-backdrop) {
+[data-surface="glass"] :is(.ui-overlay, .modal, .changelog-modal, .settings-modal, .discord-rpc-modal-overlay, .billboard-hot-100-modal, .temp-song-modal, .lyrics-library-modal, .dl-overlay, .sz-overlay, .ls-overlay, .qv2-backdrop) {
   background: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -2421,8 +2329,6 @@ button.theme-gallery-cta {
 [data-surface="glass"] .playlist-sidebar,
 [data-surface="glass"] .now-playing,
 [data-surface="glass"] .recommendations-panel,
-[data-surface="glass"] .lyrics-navbar,
-[data-surface="glass"] .lyrics-header,
 [data-surface="glass"] .find-songs-content {
   background-color: var(--bg-secondary);
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
@@ -2443,14 +2349,14 @@ button.theme-gallery-cta {
   background-color: color-mix(in srgb, var(--bg-secondary-base) max(calc(var(--glass-tint) * 0.4 * 1%), var(--glass-legible-floor)), transparent);
 }
 
-[data-surface="glass"] :is(.song-item, .playlist-card, .details-item, .setting-group, .keybind-category, .playlists-shelf, .look-frame-cards .lib-sec, .discord-status-card, .dl-current-card, .ui-card, .np-left, .current-song-section, #additionalDetails, .playlist-sidebar, .now-playing, .recommendations-panel, .lyrics-navbar, .lyrics-header, .find-songs-content, .ui-modal, .modal-content, .settings-modal-content, .timer-modal-content, .changelog-modal-content, .subtitles-import-modal-content, .discord-rpc-modal, .billboard-modal-content, .qv2-panel, .dl-modal, .sz-modal, .ls-modal-content, .lyrics-maker-content, .temp-song-modal-content, .speed-options, .np-speed-options, .qv2-dropdown, .dl-search-results, .lib-filter-panel, .global-library-search-suggestions-dropdown, .mix-lab__suggest, .youtube-search-suggestion, .transport-preview-popup, .drag-link-toast) :is(.song-item, .playlist-card, .details-item, .setting-group, .keybind-category, .playlists-shelf, .look-frame-cards .lib-sec, .discord-status-card, .dl-current-card, .ui-card, .np-left, .current-song-section, #additionalDetails, .playlist-sidebar, .now-playing, .recommendations-panel, .lyrics-navbar, .lyrics-header, .find-songs-content, .settings-tile):not(:hover) {
+[data-surface="glass"] :is(.song-item, .playlist-card, .details-item, .setting-group, .keybind-category, .playlists-shelf, .look-frame-cards .lib-sec, .discord-status-card, .dl-current-card, .ui-card, .np-left, .current-song-section, #additionalDetails, .playlist-sidebar, .now-playing, .recommendations-panel, .find-songs-content, .ui-modal, .modal-content, .settings-modal-content, .timer-modal-content, .changelog-modal-content, .discord-rpc-modal, .billboard-modal-content, .qv2-panel, .dl-modal, .sz-modal, .ls-modal-content, .temp-song-modal-content, .speed-options, .np-speed-options, .qv2-dropdown, .dl-search-results, .lib-filter-panel, .global-library-search-suggestions-dropdown, .mix-lab__suggest, .youtube-search-suggestion, .transport-preview-popup, .drag-link-toast) :is(.song-item, .playlist-card, .details-item, .setting-group, .keybind-category, .playlists-shelf, .look-frame-cards .lib-sec, .discord-status-card, .dl-current-card, .ui-card, .np-left, .current-song-section, #additionalDetails, .playlist-sidebar, .now-playing, .recommendations-panel, .find-songs-content, .settings-tile):not(:hover) {
   background-color: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   box-shadow: inset 0 0 0 1px var(--glass-sheen);
 }
 
-[data-surface="glass"] :is(.song-item, .playlist-card, .details-item, .setting-group, .keybind-category, .playlists-shelf, .look-frame-cards .lib-sec, .discord-status-card, .dl-current-card, .ui-card, .np-left, .current-song-section, #additionalDetails, .playlist-sidebar, .now-playing, .recommendations-panel, .lyrics-navbar, .lyrics-header, .find-songs-content, .ui-modal, .modal-content, .settings-modal-content, .timer-modal-content, .changelog-modal-content, .subtitles-import-modal-content, .discord-rpc-modal, .billboard-modal-content, .qv2-panel, .dl-modal, .sz-modal, .ls-modal-content, .lyrics-maker-content, .temp-song-modal-content, .speed-options, .np-speed-options, .qv2-dropdown, .dl-search-results, .lib-filter-panel, .global-library-search-suggestions-dropdown, .mix-lab__suggest, .youtube-search-suggestion, .transport-preview-popup, .drag-link-toast) :is(.current-song-thumbnail, .details-item-thumbnail, .playlist-shelf-thumb, .global-library-suggestion-track-thumb, .global-library-suggestion-playlist-icon, .global-library-song-detail-thumb, .global-library-artist-grid-song-thumb, .discord-preview-thumb, .mix-lab-row__cover, .mix-lab-hero__art, .mix-lab__option-thumb) {
+[data-surface="glass"] :is(.song-item, .playlist-card, .details-item, .setting-group, .keybind-category, .playlists-shelf, .look-frame-cards .lib-sec, .discord-status-card, .dl-current-card, .ui-card, .np-left, .current-song-section, #additionalDetails, .playlist-sidebar, .now-playing, .recommendations-panel, .find-songs-content, .ui-modal, .modal-content, .settings-modal-content, .timer-modal-content, .changelog-modal-content, .discord-rpc-modal, .billboard-modal-content, .qv2-panel, .dl-modal, .sz-modal, .ls-modal-content, .temp-song-modal-content, .speed-options, .np-speed-options, .qv2-dropdown, .dl-search-results, .lib-filter-panel, .global-library-search-suggestions-dropdown, .mix-lab__suggest, .youtube-search-suggestion, .transport-preview-popup, .drag-link-toast) :is(.current-song-thumbnail, .details-item-thumbnail, .playlist-shelf-thumb, .global-library-suggestion-track-thumb, .global-library-suggestion-playlist-icon, .global-library-song-detail-thumb, .global-library-artist-grid-song-thumb, .discord-preview-thumb, .mix-lab-row__cover, .mix-lab-hero__art, .mix-lab__option-thumb) {
   background-color: transparent;
 }
 
@@ -2459,14 +2365,12 @@ button.theme-gallery-cta {
 [data-surface="glass"] .settings-modal-content,
 [data-surface="glass"] .timer-modal-content,
 [data-surface="glass"] .changelog-modal-content,
-[data-surface="glass"] .subtitles-import-modal-content,
 [data-surface="glass"] .discord-rpc-modal,
 [data-surface="glass"] .billboard-modal-content,
 [data-surface="glass"] .qv2-panel,
 [data-surface="glass"] .dl-modal,
 [data-surface="glass"] .sz-modal,
 [data-surface="glass"] .ls-modal-content,
-[data-surface="glass"] .lyrics-maker-content,
 [data-surface="glass"] .temp-song-modal-content,
 [data-surface="glass"] .speed-options,
 [data-surface="glass"] .np-speed-options,
@@ -2547,13 +2451,8 @@ button.theme-gallery-cta {
 [data-surface="glass"] .theme-input-group textarea,
 [data-surface="glass"] .number-input-group input,
 [data-surface="glass"] .number-input-group input[type="number"],
-[data-surface="glass"] .lyrics-section input,
-[data-surface="glass"] .lyrics-section textarea,
-[data-surface="glass"] .lyricmaker-progress-bar-wrapper,
 [data-surface="glass"] .find-songs-btn,
 [data-surface="glass"] .playlist-tool-btn,
-[data-surface="glass"] .subtitles-import-lyrics-textarea,
-[data-surface="glass"] .subtitles-import-transcript-textarea,
 [data-surface="glass"] #importSongsTextarea,
 [data-surface="glass"] .keybind-chip,
 [data-surface="glass"] .discord-retry-btn,
@@ -2562,7 +2461,6 @@ button.theme-gallery-cta {
 [data-surface="glass"] .library-modification-tab-btn,
 [data-surface="glass"] .import-export-group button,
 [data-surface="glass"] .save-theme-row input[type="text"],
-[data-surface="glass"] .subtitles-import-lang-select,
 [data-surface="glass"] .section-limit-input,
 [data-surface="glass"] .qv2-search-wrap,
 [data-surface="glass"] .dl-search-wrap,

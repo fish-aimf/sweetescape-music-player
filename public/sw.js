@@ -43,7 +43,7 @@ const NETWORK_ONLY_PREFIXES = [ "/api/", "/guide/", "/learn/", "/share/", "/them
 
 const APP_ROUTES = /^\/(playlist|settings|theme|mix|queue)(\/|$)|^\/(add|search)\/?$/;
 
-const STATIC_ASSETS = [ "/", "/index.html", "/style.css", "/ui-system.css", "/all.min.css", "/script.js", "/karaoke-encoder.js", "/favicon.svg", "/lite", "/lite.js", "/lite.css", "/register-sw.js", "/webfonts/fa-solid-900.woff2", "/manifest.webmanifest", "/icons/icon-192.png" ];
+const STATIC_ASSETS = [ "/", "/index.html", "/style.css", "/ui-system.css", "/all.min.css", "/script.js", "/karaoke-encoder.js", "/lyrics-editor/editor.js", "/lyrics-editor/editor.css", "/favicon.svg", "/lite", "/lite.js", "/lite.css", "/register-sw.js", "/webfonts/fa-solid-900.woff2", "/manifest.webmanifest", "/icons/icon-192.png" ];
 
 const EXTRA_ASSETS = [ "/webfonts/fa-regular-400.woff2", "/webfonts/fa-brands-400.woff2" ];
 

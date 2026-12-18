@@ -135,9 +135,10 @@ const KaraokeEncoder = {
   },
 
   _formatTime(seconds) {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
+    const whole = Math.max(0, Math.round(seconds * 100));
+    const rest = whole % 6000;
+    const hundredths = rest % 100;
+    return `${Math.floor(whole / 6000)}:${String(Math.floor(rest / 100)).padStart(2, '0')}${hundredths ? '.' + String(hundredths).padStart(2, '0') : ''}`;
   }
 };
 

@@ -42,7 +42,7 @@ SweetEscape is a **self-contained static website** that:
 * Create your own **playlists** - temporarily **skip** songs.
 * **Lyric transcriber & Karaoke Mode**
 * **Preceise transcription** of songs to your liking.
-* Automatic generation of lyrics when possible from **youtube subtitles**.
+* **Find lyrics** from several lyrics libraries at once, already timed when available.
 * **Share** your Songs and Karaoke with a URL with your friends.
 * **Import and Export** your playlists, or even whole song library to share.
 * **Looping** (Playlist or single), and **speed and volume** controls.
@@ -106,7 +106,7 @@ This repository serves as the **source code** for the deployed site.
 
 Created with love and passion by **[FishAreSmart](https://github.com/fish-aimf)**.
 Every line of code represents passion for the music.
-Special thanks to Youtube, Google developers studio, Google AI studio, Vercel, Glitch, Gemini, Openai Chatgpt, Claude, Supabase, Youtube API, Spotify, Discord, Google analytics, Twitter, Picsvg, mhollingshead/billboard-hot-100/, supadata API, Crawlers, apify, browserstack selenium 
+Special thanks to Youtube, Google developers studio, Google AI studio, Vercel, Glitch, Gemini, Openai Chatgpt, Claude, Supabase, Youtube API, Spotify, Discord, Google analytics, Twitter, Picsvg, mhollingshead/billboard-hot-100/, Crawlers, apify, browserstack selenium 
 HTML, CSS, JAVASCRIPT, PY, PYW, MD, YML, TXT. And people who have supported me on the way.
 
 ---

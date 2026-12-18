@@ -35,6 +35,11 @@ const GROUPS = [
     sources: [ 'public/theme-gallery/gallery.js' ]
   },
   {
+    label: 'lyrics-editor',
+    css: [ 'public/lyrics-editor/editor.css' ],
+    sources: [ 'public/lyrics-editor/editor.js' ]
+  },
+  {
     label: 'lite',
     css: [ 'public/lite.css' ],
     sources: [ 'public/lite.html', 'public/lite.js' ]

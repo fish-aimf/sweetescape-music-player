@@ -385,9 +385,9 @@ class LitePlayer {
       return;
     }
     const lines = text.split('\n').map(line => line.trim()).filter(Boolean);
-    const timed = lines.some(line => /\[\d+:\d+\]/.test(line));
+    const timed = lines.some(line => /\[\d+:\d{1,2}(?:\.\d+)?\]\s*$/.test(line));
     const parsed = lines.map(line => {
-      const match = line.match(/(.*)\s*\[(\d+):(\d+)\]/);
+      const match = line.match(/^(.*?)\s*\[(\d+):(\d{1,2}(?:\.\d+)?)\]\s*$/);
       return match ? {
         text: match[1].trim(),
         time: Number(match[2]) * 60 + Number(match[3])

@@ -75,7 +75,7 @@
         <li><a href="#side-panel">Playlist side panel</a></li>
         <li><a href="#explorer">Music Explorer</a></li>
         <li><a href="#lyrics">Lyrics</a></li>
-        <li><a href="#lyrics-maker">Timing your own lyrics</a></li>
+        <li><a href="#lyrics-maker">Editing and timing lyrics</a></li>
         <li><a href="#fullscreen-lyrics">Fullscreen lyrics</a></li>
         <li><a href="#karaoke">Karaoke page</a></li>
         <li><a href="#timer">Sleep timer</a></li>
@@ -485,31 +485,28 @@
         </figure>
         <div class="prose">
           <h3>Getting lyrics for a song</h3>
-          <p>When a song has none, the Lyrics tab offers two buttons. <strong>Transcribe lyrics</strong> opens the <a href="#lyrics-maker">Lyrics Maker</a>. <strong>Import subtitles as lyrics</strong> uses the video's YouTube captions: Auto-Fetch Transcript grabs them (pick a language if there are several), or open the video, copy its transcript and paste it in. Convert to Lyrics turns it into timed lines, drops filler like "[Music]", and lets you tidy the result before saving.</p>
+          <p>When a song has none, the Lyrics tab offers <strong>Find lyrics</strong>, which looks the song up in several lyrics libraries at once (LRCLIB, Musixmatch, Genius and more) and saves what it finds, already timed when the library has timings. <strong>Add lyrics</strong> opens the <a href="#lyrics-maker">lyrics editor</a> so you can type or paste them yourself. Tick <strong>Find lyrics automatically</strong> and a song without lyrics gets them as soon as you open the Lyrics tab; it is off until you turn it on.</p>
+          <p>You don't have to play a song to work on its lyrics. The pencil above the lyrics, and the <strong>Find lyrics</strong> and <strong>Lyrics editor</strong> buttons in a song's editor (the pencil in the library), work for any song. With Offline songs only on, nothing is looked up online: you get a notice that network requests aren't allowed instead.</p>
         </div>
-        <figure class="shot shot--narrow">
-          <img src="/learn/shots/import-subtitles.jpg" width="720" height="653" loading="lazy" alt="The Import Subtitles dialog with Auto-Fetch Transcript, a language picker and a paste box.">
-        </figure>
       </section>
 
       <section id="lyrics-maker">
         <div class="prose">
-          <h2>Timing your own lyrics</h2>
-          <p>The Lyrics Maker works in three steps.</p>
+          <h2>Editing and timing lyrics</h2>
+          <p>The lyrics editor has two steps, and the second is optional.</p>
           <ol>
-            <li><strong>Setup</strong>: paste the words, or use <strong>Auto-Fetch Lyrics (Musixmatch)</strong>. Buttons beside it search AZLyrics, Letras, Genius and Google for you, and <strong>Open lyrics file</strong> loads a .txt or .lrc file from your computer. If the song already has lyrics, they are filled in for you to re-time. Then press Prepare Lyrics.</li>
-            <li><strong>Record</strong>: press Start Recording, then <strong>Mark Line</strong> the moment each line begins. <strong>Redo</strong> steps back a line and rewinds the song to match, and <strong>Skip</strong> moves past a line. Every marked line appears on the timeline above the list, where you can drag its marker to fine-tune the timing.</li>
-            <li><strong>Export</strong>: check the result, then Save to Song or copy it.</li>
+            <li><strong>Words</strong>: type or paste the lyrics, one line each, or press <strong>Find lyrics</strong>. <strong>Open file</strong> loads a .txt or .lrc file, and the Genius and Google buttons search the web for you. Lyrics that come with timings keep them. If you don't want timings, <strong>Save lyrics</strong> saves them as plain text straight away.</li>
+            <li><strong>Timing</strong>: play the song and press <strong>Tap</strong> (or Space) the moment each line starts. <strong>Undo</strong> (Backspace) takes the last tap back and rewinds so you can try again, and 0.5× or 0.75× slows the song down while you tap. Every timed line is a block on the large timeline: drag it to move when the line starts (hold Shift to drag slowly), zoom in for finer control, and click an empty spot to jump there. In the list, type an exact time, nudge a line a tenth of a second with − and +, or select it and use ← and → (Shift for a hundredth). <strong>All lines</strong> moves every timing at once, handy when every tap came in a little late. Lines you leave untimed are placed between their neighbours when you save.</li>
           </ol>
-          <p>The Lyrics Maker plays the song's offline file when it has one, so you can time lyrics with no internet connection. Otherwise it uses YouTube. The bar under the player switches between the two, and <strong>Pick audio file</strong> times the lyrics against any MP3 or other audio file on your computer. In Chrome and Edge, <strong>Save as this song's offline file</strong> then links that file to the song so it plays offline from now on.</p>
+          <p>The Timing step plays the song's offline file when it has one, so you can time lyrics with no internet connection. Otherwise it uses YouTube. The buttons under the player switch between the two, and <strong>Audio file</strong> times the lyrics against any MP3 or other audio file on your computer. In Chrome and Edge, <strong>Save as this song's offline file</strong> then links that file to the song so it plays offline from now on.</p>
         </div>
         <figure class="shot">
-          <img src="/learn/shots/lyrics-maker.jpg" width="1280" height="800" loading="lazy" alt="The Lyrics Maker on its Setup step, with buttons to fetch lyrics from several sites.">
-          <figcaption>Setup.</figcaption>
+          <img src="/learn/shots/lyrics-editor.jpg" width="1248" height="586" loading="lazy" alt="The lyrics editor on its Words step, with Find lyrics, Open file and web search buttons above the lyrics and a Save lyrics button.">
+          <figcaption>Words. Save now, or add timings.</figcaption>
         </figure>
         <figure class="shot">
-          <img src="/learn/shots/lyrics-maker-record.jpg" width="1248" height="768" loading="lazy" alt="The Lyrics Maker recording timings, with the current line highlighted, markers on a timeline and a progress list.">
-          <figcaption>Record, partway through. The timeline at the top right shows each marked line.</figcaption>
+          <img src="/learn/shots/lyrics-editor-timing.jpg" width="1248" height="688" loading="lazy" alt="The lyrics editor's Timing step: the next line to tap, playback and speed controls, a large timeline of draggable line blocks and the list of lines with their times.">
+          <figcaption>Timing. Drag a block or nudge a line in the list to fine-tune it.</figcaption>
         </figure>
       </section>
 
@@ -738,7 +735,7 @@
             <li><strong>Update on Wi-Fi</strong>: on mobile data a new version of the app downloads at most once a week. Phones that report Wi-Fi update straight away.</li>
             <li><strong>Load YouTube on first play</strong>: the YouTube player starts the first time you play a YouTube song, not every time the page opens. That's about 60 KB a visit, and around 1 MB whenever YouTube updates its player.</li>
             <li><strong>No new images</strong>: only artwork already saved on your device shows, and the rest is a blank tile.</li>
-            <li><strong>Offline songs only</strong>: songs with an offline file play and the rest are skipped, so nothing streams. That includes song previews in Find Songs, and Lyrics Maker asks for the audio file instead of using YouTube. Turning it on pauses a YouTube song that is already playing. If the browser needs your permission again to open a song's file, as it does after the page reloads, the player stops on that song until you press play instead of skipping it.</li>
+            <li><strong>Offline songs only</strong>: songs with an offline file play and the rest are skipped, so nothing streams. That includes song previews in Find Songs and lyrics lookups, and the lyrics editor asks for the audio file instead of using YouTube. Turning it on pauses a YouTube song that is already playing. If the browser needs your permission again to open a song's file, as it does after the page reloads, the player stops on that song until you press play instead of skipping it.</li>
           </ul>
           <p>YouTube picks its own video quality and a website can't lower it, so a YouTube song always streams. The real saving is songs with an offline file, which play without using any data.</p>
           <p><strong>Cache everything</strong> works the other way round: it uses data now, best on Wi-Fi, to save the artwork for every song in your library and playlists, the newest version of the app and all of its icons, so you need less later.</p>

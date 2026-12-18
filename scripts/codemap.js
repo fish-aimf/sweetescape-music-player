@@ -15,7 +15,7 @@ const TOPICS = [
   [ 'Playback & queue', [ 'playSong', 'playNext', 'playPrevious', 'togglePlay', 'Queue', 'queue', 'seek', 'Volume', 'volume', 'Speed', 'speed', 'Loop', 'loop', 'shuffle', 'Shuffle', 'autoplay', 'Autoplay', 'Progress', 'progress' ] ],
   [ 'Playlists', [ 'Playlist', 'playlist' ] ],
   [ 'YouTube & search', [ 'YouTube', 'youtube', 'videoId', 'VideoId', 'Thumbnail', 'thumbnail', 'oembed', 'Search', 'search', 'autofill', 'Autofill', 'Ghost', 'ghost' ] ],
-  [ 'Lyrics & karaoke', [ 'Lyric', 'lyric', 'Karaoke', 'karaoke', 'Subtitle', 'subtitle' ] ],
+  [ 'Lyrics & karaoke', [ 'Lyric', 'lyric', 'Karaoke', 'karaoke' ] ],
   [ 'Discovery, stats & charts', [ 'Billboard', 'billboard', 'Discover', 'discover', 'Stats', 'stats', 'RecentlyPlayed', 'recentlyPlayed', 'Suggest', 'suggest', 'Global', 'global', 'Deezer', 'deezer', 'Shazam', 'shazam', 'Supabase', 'supabase' ] ],
   [ 'Appearance & visualizer', [ 'Theme', 'theme', 'Visualizer', 'visualizer', 'Appearance', 'appearance', 'Surface', 'surface', 'Backdrop', 'backdrop' ] ],
   [ 'Modals, notifications & UI chrome', [ 'Modal', 'modal', 'Notification', 'notification', 'showTab', 'Tab', 'tab', 'Sidebar', 'sidebar', 'ControlBar', 'Overlay', 'overlay', 'Tooltip', 'tooltip' ] ],

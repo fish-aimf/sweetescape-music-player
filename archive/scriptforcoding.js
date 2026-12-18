@@ -125,7 +125,6 @@ class AdvancedMusicPlayer {
 		
 		// Supabase / Global library
 		this.supabase = null;
-		this.supadataApiKey = 'sd_b3095aebbee9e4a7e6333bca9027b4cc';
 		this.globalLibrarySupabase = null;
 		this.globalLibraryCurrentUser = null;
 		this.globalLibraryArtists = [];

@@ -13,7 +13,7 @@ const ACCESS_CODES = new Set(String(process.env.RATE_LIMIT_BYPASS_CODES || '').s
 const RULES = {
   youtube: { burst: 2000, perMinute: 1000 },
   deezer: { burst: 300, perMinute: 300 },
-  musixmatch: { burst: 60, perMinute: 30, perHour: 600 },
+  lyrics: { burst: 60, perMinute: 30, perHour: 600 },
   shazam: { burst: 20, perMinute: 10, perHour: 200 },
   download: { burst: 120, perMinute: 60, perHour: 1500 },
   count: { burst: 30, perMinute: 6 },

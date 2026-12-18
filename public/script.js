@@ -1000,8 +1000,6 @@ class AdvancedMusicPlayer {
     this.replaceTargetSongId = null;
     this.supabase = null;
     this.supabaseReadyPromise = null;
-    this.supadataApiKey = 'sd_b3095aebbee9e4a7e6333bca9027b4cc';
-    this.currentSongForSubtitlesImport = null;
     this.librarySearchTimeout = null;
     this.sidebarSearchDebounceTimer = null;
     this.closeImportModalBtn = null;
@@ -1037,8 +1035,10 @@ class AdvancedMusicPlayer {
     this.dlQueue = [];
     this.debouncedUpdatePlayerUI = this.debounce(this.updatePlayerUI.bind(this), 50);
     this.debouncedFilterLibrary = this.debounce(this.filterLibrarySongs.bind(this), 96);
-    this.currentLyricMakerSongId = null;
-    this.lyricMakerCleanup = null;
+    this.autoFetchLyrics = false;
+    this._lyricsAutoTried = new Set();
+    this._lyricLineEls = [];
+    this.lyricsEditorModule = null;
     this.guidePromise = null;
     this.persistRequest = null;
     this.elements = {};
@@ -1347,8 +1347,6 @@ class AdvancedMusicPlayer {
       youtubePlaylistBtn: document.getElementById('youtubePlaylistBtn'),
       songUrlPlaylistHint: document.getElementById('songUrlPlaylistHint'),
       songUrlEmbedWarning: document.getElementById('songUrlEmbedWarning'),
-      switchLangBtn: document.getElementById('switchLangBtn'),
-      transcriptLangSelect: document.getElementById('transcriptLangSelect'),
       statsButton: document.getElementById('statsButton'),
       disguiseButton: document.getElementById('disguiseButton'),
       batteryButton: document.getElementById('batteryButton'),
@@ -1555,15 +1553,6 @@ class AdvancedMusicPlayer {
     if (refreshBtn) {
       refreshBtn.addEventListener('click', handlers.refreshRandomRecommendations);
     }
-    this.elements.switchLangBtn?.addEventListener('click', () => {
-      this.elements.transcriptLangSelect.focus();
-      this.elements.transcriptLangSelect.click();
-    });
-    this.elements.transcriptLangSelect?.addEventListener('change', e => {
-      if (e.target.value !== 'auto') {
-        this.autoFetchTranscript();
-      }
-    });
     document.getElementById('closeDiscordModal')?.addEventListener('click', () => this.closeDiscordModal());
     document.getElementById('discordCloseBtn2')?.addEventListener('click', () => this.closeDiscordModal());
     document.getElementById('discordDisableBtn')?.addEventListener('click', () => {
@@ -1872,6 +1861,10 @@ class AdvancedMusicPlayer {
           key: 'listeningStatsEnabled',
           default: false,
           target: 'listeningStatsEnabled'
+        }, {
+          key: 'autoFetchLyrics',
+          default: false,
+          target: 'autoFetchLyrics'
         } ];
         settingsToLoad.forEach(setting => {
           const request = store.get(setting.key);
@@ -5548,7 +5541,7 @@ class AdvancedMusicPlayer {
     const modal = document.createElement('div');
     modal.className = 'modal ui-overlay';
     modal.style.display = 'flex';
-    modal.innerHTML = `\n\t        <div class="modal-content song-edit-modal-content ui-modal ui-modal--md">\n\t            <div class="song-edit-modal-header ui-modal__header">\n\t                <h3 class="ui-modal__title"><i class="fas fa-pen"></i> Edit Song Details</h3>\n\t                <span class="close-btn song-edit-close-btn ui-modal__close" role="button" title="Close"><i class="fas fa-times"></i></span>\n\t            </div>\n\t            <form class="song-edit-form ui-modal__body ui-modal__body--stack">\n\t                <div class="song-edit-form-grid">\n\t                    <label class="song-edit-form-label">Song Name:</label>\n\t                    <input class="song-edit-form-input" data-field="name" type="text" required>\n\t\n\t                    <label class="song-edit-form-label">Author:</label>\n\t                    <input class="song-edit-form-input" data-field="author" type="text" placeholder="Author name (optional)">\n\t\n\t                    <label class="song-edit-form-label">YouTube URL:</label>\n\t                    <div class="song-edit-url-wrapper">\n\t                        <input class="song-edit-form-input" data-field="url" type="text" required>\n\t                        <button type="button" class="song-edit-regenerate-btn" data-field="regenerateBtn" title="Find a different video for this song"><i class="fas fa-arrows-rotate"></i></button>\n\t                        <button type="button" class="song-edit-share-btn" data-field="shareBtn" title="Copy share link"><i class="fas fa-share-nodes"></i></button>\n\t                    </div>\n\t\n\t                    <label class="song-edit-form-label">Local file:</label>\n\t                    <div class="song-edit-local-file-wrapper">\n\t                        <button type="button" class="song-edit-local-file-btn" data-field="localFileBtn"></button>\n\t                        <button type="button" class="song-edit-unlink-btn" data-field="unlinkBtn" title="Remove local file">&#x2715;</button>\n\t                    </div>\n\t                </div>\n\t\n\t                <div class="song-edit-thumbnail-container">\n\t                    <img class="song-edit-thumbnail" data-field="thumbnail" alt="Video thumbnail">\n\t                </div>\n\t\n\t                <div class="song-edit-lyrics-container">\n\t                    <label class="song-edit-lyrics-label">Lyrics (Format: "Lyric line [MM:SS]" - one per line):</label>\n\t                    <textarea class="song-edit-lyrics-input" data-field="lyrics"\n\t                        placeholder="Enter lyrics with timestamps like:&#10;This is the end [0:33]&#10;Hold your breath and count to ten [0:38]"></textarea>\n\t                </div>\n\t\n\t                <button type="submit" class="song-edit-save-btn ui-btn ui-btn--primary ui-btn--block"><i class="fas fa-floppy-disk"></i> Save Changes</button>\n\t            </form>\n\t        </div>\n\t    `;
+    modal.innerHTML = `\n\t        <div class="modal-content song-edit-modal-content ui-modal ui-modal--md">\n\t            <div class="song-edit-modal-header ui-modal__header">\n\t                <h3 class="ui-modal__title"><i class="fas fa-pen"></i> Edit Song Details</h3>\n\t                <span class="close-btn song-edit-close-btn ui-modal__close" role="button" title="Close"><i class="fas fa-times"></i></span>\n\t            </div>\n\t            <form class="song-edit-form ui-modal__body ui-modal__body--stack">\n\t                <div class="song-edit-form-grid">\n\t                    <label class="song-edit-form-label">Song Name:</label>\n\t                    <input class="song-edit-form-input" data-field="name" type="text" required>\n\t\n\t                    <label class="song-edit-form-label">Author:</label>\n\t                    <input class="song-edit-form-input" data-field="author" type="text" placeholder="Author name (optional)">\n\t\n\t                    <label class="song-edit-form-label">YouTube URL:</label>\n\t                    <div class="song-edit-url-wrapper">\n\t                        <input class="song-edit-form-input" data-field="url" type="text" required>\n\t                        <button type="button" class="song-edit-regenerate-btn" data-field="regenerateBtn" title="Find a different video for this song"><i class="fas fa-arrows-rotate"></i></button>\n\t                        <button type="button" class="song-edit-share-btn" data-field="shareBtn" title="Copy share link"><i class="fas fa-share-nodes"></i></button>\n\t                    </div>\n\t\n\t                    <label class="song-edit-form-label">Local file:</label>\n\t                    <div class="song-edit-local-file-wrapper">\n\t                        <button type="button" class="song-edit-local-file-btn" data-field="localFileBtn"></button>\n\t                        <button type="button" class="song-edit-unlink-btn" data-field="unlinkBtn" title="Remove local file">&#x2715;</button>\n\t                    </div>\n\t                </div>\n\t\n\t                <div class="song-edit-thumbnail-container">\n\t                    <img class="song-edit-thumbnail" data-field="thumbnail" alt="Video thumbnail">\n\t                </div>\n\t\n\t                <div class="song-edit-lyrics-container">\n\t                    <div class="song-edit-lyrics-head">\n\t                        <label class="song-edit-lyrics-label" for="songEditLyrics">Lyrics</label>\n\t                        <div class="song-edit-lyrics-actions">\n\t                            <button type="button" class="ui-btn ui-btn--sm" data-field="findLyricsBtn"><i class="fas fa-magnifying-glass"></i> Find lyrics</button>\n\t                            <button type="button" class="ui-btn ui-btn--sm" data-field="editLyricsBtn"><i class="fas fa-stopwatch"></i> Lyrics editor</button>\n\t                        </div>\n\t                    </div>\n\t                    <textarea class="song-edit-lyrics-input" id="songEditLyrics" data-field="lyrics"\n\t                        placeholder="Type or paste the lyrics, one line each."></textarea>\n\t                    <p class="song-edit-lyrics-hint">Timings are optional. Open the lyrics editor to add them by tapping along with the song, no need to play it first.</p>\n\t                </div>\n\t\n\t                <button type="submit" class="song-edit-save-btn ui-btn ui-btn--primary ui-btn--block"><i class="fas fa-floppy-disk"></i> Save Changes</button>\n\t            </form>\n\t        </div>\n\t    `;
     const nameInput = modal.querySelector('[data-field="name"]');
     const authorInput = modal.querySelector('[data-field="author"]');
     const urlInput = modal.querySelector('[data-field="url"]');
@@ -5560,6 +5553,8 @@ class AdvancedMusicPlayer {
     const closeBtn = modal.querySelector('.song-edit-close-btn');
     const regenerateBtn = modal.querySelector('[data-field="regenerateBtn"]');
     const shareBtn = modal.querySelector('[data-field="shareBtn"]');
+    const findLyricsBtn = modal.querySelector('[data-field="findLyricsBtn"]');
+    const editLyricsBtn = modal.querySelector('[data-field="editLyricsBtn"]');
     nameInput.value = song.name;
     authorInput.value = song.author || '';
     urlInput.value = `https://www.youtube.com/watch?v=${song.videoId}`;
@@ -5605,6 +5600,27 @@ class AdvancedMusicPlayer {
           console.warn('File picker error:', error);
         }
       }
+    });
+    findLyricsBtn.addEventListener('click', async () => {
+      findLyricsBtn.disabled = true;
+      const found = await this.fetchLyrics({
+        name: nameInput.value.trim() || song.name,
+        author: authorInput.value.trim()
+      });
+      findLyricsBtn.disabled = false;
+      if (found && modal.isConnected) {
+        lyricsInput.value = found.synced || found.lyrics;
+        this.showNotification(`Lyrics found on ${found.source}${found.synced ? ', with timings' : ''}. Press Save Changes to keep them.`, 'success');
+      }
+    });
+    editLyricsBtn.addEventListener('click', () => {
+      this.openLyricsEditor(song.id, {
+        text: lyricsInput.value,
+        step: this.parseTimedLyrics(lyricsInput.value).timed ? 'timing' : 'words',
+        onSaved: saved => {
+          lyricsInput.value = saved;
+        }
+      });
     });
     shareBtn.addEventListener('click', async () => {
       const videoId = this.extractYouTubeId(urlInput.value) || song.videoId;
@@ -10108,183 +10124,248 @@ class AdvancedMusicPlayer {
     }
   }
   renderLyricsTab() {
-    if (!this.elements.lyricsPane) {
+    const pane = this.elements.lyricsPane;
+    if (!pane) {
       return;
     }
     clearInterval(this.lyricsInterval);
     this.lyricsInterval = null;
     this.currentLyrics = [];
     this.currentTimings = [];
+    this._lyricLineEls = [];
+    this.currentHighlightedLyricIndex = -1;
     this._lyricsPaneVideoId = this.currentSong?.videoId ?? null;
-    this.elements.lyricsPane.innerHTML = '';
+    pane.replaceChildren();
     if (!this.currentSong) {
-      const emptyMessage = document.createElement('div');
-      emptyMessage.classList.add('empty-lyrics-message');
-      emptyMessage.textContent = 'No song is currently playing.';
-      this.elements.lyricsPane.appendChild(emptyMessage);
+      pane.appendChild(UI.el('div', 'empty-lyrics-message', 'No song is currently playing.'));
       return;
     }
-    const currentSong = this._activeSong();
-    if (!currentSong) {
-      const errorMessage = document.createElement('div');
-      errorMessage.classList.add('error-message');
-      errorMessage.textContent = 'Current song information could not be found.';
-      this.elements.lyricsPane.appendChild(errorMessage);
+    const song = this._activeSong();
+    if (!song) {
+      pane.appendChild(UI.el('div', 'error-message', 'Current song information could not be found.'));
       return;
     }
-    let songWithLyrics = currentSong;
-    if (this.currentPlaylist) {
-      const libraryMatch = this.songLibrary.find(libSong => libSong.videoId === currentSong.videoId);
-      if (libraryMatch && libraryMatch.lyrics) {
-        songWithLyrics = libraryMatch;
-      }
-    }
-    if (!songWithLyrics.lyrics || songWithLyrics.lyrics.trim() === '') {
-      const noLyricsMessage = document.createElement('div');
-      noLyricsMessage.classList.add('no-lyrics-message');
-      noLyricsMessage.innerHTML = `\n\t            <p>No lyrics available for "${this.escapeHtml(currentSong.name)}".</p>\n\t            <p>You can add lyrics by double-clicking on this song in the library tab.</p>\n\t        `;
-      const buttonsContainer = document.createElement('div');
-      buttonsContainer.style.display = 'flex';
-      buttonsContainer.style.gap = '10px';
-      buttonsContainer.style.marginTop = '10px';
-      const addLyricsBtn = document.createElement('button');
-      addLyricsBtn.textContent = 'Transcribe lyrics';
-      addLyricsBtn.classList.add('add-lyrics-btn');
-      addLyricsBtn.style.backgroundColor = 'var(--accent-color)';
-      addLyricsBtn.style.color = 'var(--button-text-color)';
-      addLyricsBtn.style.border = 'none';
-      addLyricsBtn.style.borderRadius = '4px';
-      addLyricsBtn.style.padding = '8px 16px';
-      addLyricsBtn.style.cursor = 'pointer';
-      addLyricsBtn.style.flex = '1';
-      const importSubtitlesBtn = document.createElement('button');
-      importSubtitlesBtn.textContent = 'Import subtitles as lyrics';
-      importSubtitlesBtn.classList.add('import-subtitles-btn');
-      importSubtitlesBtn.style.backgroundColor = 'var(--hover-color)';
-      importSubtitlesBtn.style.color = 'var(--button-text-color)';
-      importSubtitlesBtn.style.border = 'none';
-      importSubtitlesBtn.style.borderRadius = '4px';
-      importSubtitlesBtn.style.padding = '8px 16px';
-      importSubtitlesBtn.style.cursor = 'pointer';
-      importSubtitlesBtn.style.flex = '1';
-      const librarySong = this.currentPlaylist ? this.songLibrary.find(s => s.videoId === currentSong.videoId) : currentSong;
-      if (librarySong) {
-        addLyricsBtn.addEventListener('click', () => {
-          this.openLyricsMakerModal(librarySong.id);
-        });
-        importSubtitlesBtn.addEventListener('click', () => {
-          this.openImportSubtitlesModal(librarySong.id);
-        });
-        buttonsContainer.appendChild(addLyricsBtn);
-        buttonsContainer.appendChild(importSubtitlesBtn);
-      }
-      noLyricsMessage.appendChild(buttonsContainer);
-      this.elements.lyricsPane.appendChild(noLyricsMessage);
+    const librarySong = this._lyricsLibrarySong(song);
+    const text = librarySong?.lyrics?.trim() ? librarySong.lyrics : song.lyrics || '';
+    if (!text.trim()) {
+      pane.appendChild(this._buildNoLyrics(song, librarySong));
       return;
     }
-    const lyricsPlayer = document.createElement('div');
-    lyricsPlayer.classList.add('lyrics-player');
-    lyricsPlayer.style.position = 'relative';
-    const lyricsArray = [];
-    const timingsArray = [];
-    let hasTimestamps = false;
-    const lines = songWithLyrics.lyrics.split('\n').filter(line => line.trim() !== '');
-    for (const line of lines) {
-      if (line.match(/.*\s*\[(\d+):(\d+)\]/)) {
-        hasTimestamps = true;
-        break;
-      }
-    }
-    for (const line of lines) {
-      if (hasTimestamps) {
-        const match = line.match(/(.*)\s*\[(\d+):(\d+)\]/);
-        if (match) {
-          const lyric = match[1].trim();
-          const minutes = parseInt(match[2]);
-          const seconds = parseInt(match[3]);
-          const timeInSeconds = minutes * 60 + seconds;
-          lyricsArray.push(lyric);
-          timingsArray.push(timeInSeconds);
-        }
-      } else {
-        lyricsArray.push(line.trim());
-      }
-    }
-    const lyricsDisplay = document.createElement('div');
-    lyricsDisplay.classList.add('lyrics-display');
-    for (let i = 0; i < lyricsArray.length; i++) {
-      const lineElement = document.createElement('div');
-      lineElement.classList.add('lyric-line');
-      lineElement.textContent = lyricsArray[i];
-      lineElement.id = `lyric-${i}`;
-      lyricsDisplay.appendChild(lineElement);
-    }
-    lyricsPlayer.appendChild(lyricsDisplay);
-    const floatingButtonsContainer = document.createElement('div');
-    floatingButtonsContainer.style.cssText = `\n\t        position: absolute;\n\t        top: 10px;\n\t        right: 15px;\n\t        display: flex;\n\t        gap: 7px;\n\t        z-index: 100;\n\t        pointer-events: none;\n\t    `;
-    const addSimpleHover = btn => {
-      btn.addEventListener('mouseenter', () => {
-        btn.style.opacity = '1';
-        btn.style.transform = 'scale(1.1)';
-      });
-      btn.addEventListener('mouseleave', () => {
-        btn.style.opacity = btn._baseOpacity ?? '0.7';
-        btn.style.transform = 'scale(1)';
-      });
+    const { lines, timed } = this.parseTimedLyrics(text);
+    const player = UI.el('div', 'lyrics-player');
+    const display = UI.el('div', 'lyrics-display');
+    this._lyricLineEls = lines.map((line, index) => {
+      const node = UI.el('div', 'lyric-line');
+      node.textContent = line.text;
+      node.id = `lyric-${index}`;
+      return node;
+    });
+    display.append(...this._lyricLineEls);
+    const tools = UI.el('div', 'lyrics-float-tools');
+    const tool = (icon, title, onClick) => {
+      const node = UI.el('button', 'lyrics-float-btn', UI.icon(icon));
+      node.type = 'button';
+      node.title = title;
+      node.setAttribute('aria-label', title);
+      node.addEventListener('click', onClick);
+      tools.appendChild(node);
+      return node;
     };
-    if (this.autoCenterLyrics === undefined) {
-      this.autoCenterLyrics = true;
+    const center = tool('fa-align-center', 'Keep the current line centred', () => {
+      this.autoCenterLyrics = this.autoCenterLyrics === false;
+      center.classList.toggle('is-on', this.autoCenterLyrics);
+      center.setAttribute('aria-pressed', String(this.autoCenterLyrics));
+    });
+    center.classList.toggle('is-on', this.autoCenterLyrics !== false);
+    center.setAttribute('aria-pressed', String(this.autoCenterLyrics !== false));
+    if (librarySong) {
+      tool('fa-pen', timed ? 'Edit lyrics and timings' : 'Edit lyrics or add timings', () => this.openLyricsEditor(librarySong.id, {
+        step: timed ? 'timing' : 'words'
+      }));
     }
-    const autoCenterButton = document.createElement('button');
-    autoCenterButton.innerHTML = '<i class="fas fa-align-center"></i>';
-    autoCenterButton.title = this.autoCenterLyrics ? 'Auto-center: ON' : 'Auto-center: OFF';
-    autoCenterButton._baseOpacity = this.autoCenterLyrics ? '1' : '0.5';
-    autoCenterButton.style.cssText = `\n\t        background: ${this.autoCenterLyrics ? 'rgba(93, 156, 89, 0.25)' : 'rgba(128, 128, 128, 0.15)'};\n\t        backdrop-filter: blur(10px);\n\t        border: 1px solid rgba(255, 255, 255, 0.2);\n\t        border-radius: 50%;\n\t        width: 25px;\n\t        height: 25px;\n\t        display: flex;\n\t        align-items: center;\n\t        justify-content: center;\n\t        cursor: pointer;\n\t        transition: all 0.3s ease;\n\t        color: var(--text-primary);\n\t        font-size: 10px;\n\t        pointer-events: auto;\n\t        opacity: ${this.autoCenterLyrics ? '1' : '0.5'};\n\t    `;
-    const updateAutoCenterStyle = () => {
-      const on = this.autoCenterLyrics;
-      autoCenterButton.style.background = on ? 'rgba(93, 156, 89, 0.25)' : 'rgba(128, 128, 128, 0.15)';
-      autoCenterButton.style.opacity = on ? '1' : '0.5';
-      autoCenterButton._baseOpacity = on ? '1' : '0.5';
-      autoCenterButton.title = on ? 'Auto-center: ON' : 'Auto-center: OFF';
-    };
-    autoCenterButton.addEventListener('mouseenter', () => {
-      autoCenterButton.style.opacity = '1';
-      autoCenterButton.style.transform = 'scale(1.1)';
-    });
-    autoCenterButton.addEventListener('mouseleave', () => {
-      autoCenterButton.style.opacity = autoCenterButton._baseOpacity;
-      autoCenterButton.style.transform = 'scale(1)';
-    });
-    autoCenterButton.addEventListener('click', () => {
-      this.autoCenterLyrics = !this.autoCenterLyrics;
-      updateAutoCenterStyle();
-    });
-    floatingButtonsContainer.appendChild(autoCenterButton);
-    if (hasTimestamps) {
-      const shareButton = document.createElement('button');
-      shareButton.innerHTML = '<i class="fas fa-share-alt"></i>';
-      shareButton.title = 'Share Karaoke URL';
-      shareButton._baseOpacity = '0.7';
-      shareButton.style.cssText = `\n\t            background: rgba(128, 128, 128, 0.15);\n\t            backdrop-filter: blur(10px);\n\t            border: 1px solid rgba(255, 255, 255, 0.2);\n\t            border-radius: 50%;\n\t            width: 25px;\n\t            height: 25px;\n\t            display: flex;\n\t            align-items: center;\n\t            justify-content: center;\n\t            cursor: pointer;\n\t            transition: all 0.3s ease;\n\t            color: var(--text-primary);\n\t            font-size: 10px;\n\t            pointer-events: auto;\n\t            opacity: 0.7;\n\t        `;
-      addSimpleHover(shareButton);
-      shareButton.addEventListener('click', () => {
-        this.shareKaraokeURL();
-      });
-      floatingButtonsContainer.appendChild(shareButton);
+    if (timed) {
+      tool('fa-share-alt', 'Share Karaoke URL', () => this.shareKaraokeURL());
     }
-    const stageButton = document.createElement('button');
-    stageButton.innerHTML = '<i class="fas fa-expand"></i>';
-    stageButton.title = 'Fullscreen lyrics';
-    stageButton._baseOpacity = '0.7';
-    stageButton.style.cssText = `\n\t        background: rgba(128, 128, 128, 0.15);\n\t        backdrop-filter: blur(10px);\n\t        border: 1px solid rgba(255, 255, 255, 0.2);\n\t        border-radius: 50%;\n\t        width: 25px;\n\t        height: 25px;\n\t        display: flex;\n\t        align-items: center;\n\t        justify-content: center;\n\t        cursor: pointer;\n\t        transition: all 0.3s ease;\n\t        color: var(--text-primary);\n\t        font-size: 10px;\n\t        pointer-events: auto;\n\t        opacity: 0.7;\n\t    `;
-    addSimpleHover(stageButton);
-    stageButton.addEventListener('click', () => this.openLyricsModePicker());
-    floatingButtonsContainer.appendChild(stageButton);
-    lyricsPlayer.appendChild(floatingButtonsContainer);
-    this.elements.lyricsPane.appendChild(lyricsPlayer);
-    this.currentLyrics = hasTimestamps ? lyricsArray : [];
-    this.currentTimings = hasTimestamps ? timingsArray : [];
+    tool('fa-expand', 'Fullscreen lyrics', () => this.openLyricsModePicker());
+    player.append(display, tools);
+    pane.appendChild(player);
+    if (timed) {
+      this.currentLyrics = lines.map(line => line.text);
+      this.currentTimings = lines.map(line => line.time);
+    }
     this._startLyricsInterval();
+  }
+  _lyricsLibrarySong(song) {
+    if (!song) {
+      return null;
+    }
+    return this.songLibrary.find(item => item.id === song.id) || (song.videoId ? this.songLibrary.find(item => item.videoId === song.videoId) : null) || null;
+  }
+  _buildNoLyrics(song, librarySong) {
+    const box = UI.el('div', 'no-lyrics-message');
+    const title = UI.el('p', 'no-lyrics-message__title');
+    title.textContent = `No lyrics yet for "${song.name}".`;
+    const hint = UI.el('p', 'no-lyrics-message__hint', librarySong ? 'Find them online, or type or paste them yourself. Timings are optional.' : 'Add this song to your library to give it lyrics.');
+    box.append(title, hint);
+    if (!librarySong) {
+      return box;
+    }
+    const find = UI.button('Find lyrics', {
+      variant: 'primary',
+      icon: 'fa-magnifying-glass',
+      onClick: () => this.findLyricsForSong(librarySong, {
+        button: find,
+        hint
+      })
+    });
+    const add = UI.button('Add lyrics', {
+      icon: 'fa-pen',
+      onClick: () => this.openLyricsEditor(librarySong.id)
+    });
+    const actions = UI.el('div', 'no-lyrics-message__actions');
+    actions.append(find, add);
+    const auto = UI.el('label', 'no-lyrics-message__auto');
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.checked = this.autoFetchLyrics;
+    check.addEventListener('change', () => this.setAutoFetchLyrics(check.checked));
+    auto.append(check, document.createTextNode('Find lyrics automatically when a song has none'));
+    box.append(actions, auto);
+    if (this.autoFetchLyrics && !this._lyricsAutoTried.has(librarySong.id) && !this.lyricsNetworkBlock()) {
+      this._lyricsAutoTried.add(librarySong.id);
+      hint.textContent = 'Looking for lyrics…';
+      this.findLyricsForSong(librarySong, {
+        quiet: true,
+        button: find,
+        hint
+      });
+    }
+    return box;
+  }
+  lyricsNetworkBlock() {
+    if (this.dataSaverActive('offline')) {
+      return "Offline songs only is on, so SweetEscape isn't allowed to send network requests. Turn it off in Settings, Metered connection.";
+    }
+    if (navigator.onLine === false) {
+      return "You're offline. Type or paste the lyrics, or open a lyrics file.";
+    }
+    return '';
+  }
+  async fetchLyrics(song, { quiet = false, duration = 0 } = {}) {
+    const blocked = this.lyricsNetworkBlock();
+    if (blocked) {
+      if (!quiet) {
+        this.showNotification(blocked, 'error');
+      }
+      return null;
+    }
+    if (!song?.name) {
+      if (!quiet) {
+        this.showNotification('This song has no title to search with.', 'error');
+      }
+      return null;
+    }
+    const params = new URLSearchParams({
+      song: song.name
+    });
+    if (song.author) {
+      params.set('artist', song.author);
+    }
+    if (duration > 0) {
+      params.set('duration', String(Math.round(duration)));
+    }
+    try {
+      const response = await this.apiFetch(`/api/lyrics?${params}`);
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.lyrics) {
+        return {
+          lyrics: this.decodeHtmlEntities(data.lyrics),
+          synced: data.synced ? this.decodeHtmlEntities(data.synced) : null,
+          source: data.source || 'the web'
+        };
+      }
+      if (!quiet) {
+        this.showNotification(response.status === 429 ? 'Too many lyric searches at once. Try again in a minute.' : `No lyrics found for "${song.name}". Type or paste them in, or search the web from the lyrics editor.`, 'error');
+      }
+    } catch (error) {
+      console.warn('Lyrics lookup failed:', error);
+      if (!quiet) {
+        this.showNotification('Could not reach the lyrics service. Check your connection and try again.', 'error');
+      }
+    }
+    return null;
+  }
+  async findLyricsForSong(song, { quiet = false, button = null, hint = null } = {}) {
+    if (button) {
+      button.disabled = true;
+    }
+    const playing = this._activeSong();
+    const duration = playing && (playing.id === song.id || playing.videoId === song.videoId) ? this._playbackDuration() : 0;
+    const found = await this.fetchLyrics(song, {
+      quiet,
+      duration
+    });
+    if (button) {
+      button.disabled = false;
+    }
+    const current = this.songLibrary.find(item => item.id === song.id);
+    if (!found || !current) {
+      if (quiet && hint?.isConnected) {
+        hint.textContent = 'No lyrics were found automatically. Find them yourself, or type or paste them.';
+      }
+      return false;
+    }
+    if (current.lyrics?.trim()) {
+      return false;
+    }
+    await this.updateSongDetails(current.id, current.name, current.author, current.videoId, found.synced || found.lyrics);
+    this.showNotification(`Lyrics added from ${found.source}${found.synced ? ', with timings' : ''}.`, 'success');
+    return true;
+  }
+  _playbackDuration() {
+    const value = this.isLocalPlayback ? this.localAudio?.duration : this.ytPlayer?.getDuration?.();
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  }
+  setAutoFetchLyrics(on) {
+    this.autoFetchLyrics = Boolean(on);
+    this.saveSetting('autoFetchLyrics', this.autoFetchLyrics).catch(error => console.error('Error saving lyrics setting:', error));
+  }
+  parseTimedLyrics(text) {
+    const parsed = String(text || '').split(/\r?\n/).map(row => row.trim()).filter(Boolean).map(row => {
+      const tail = row.match(/^(.*?)\s*\[(\d+):(\d{1,2}(?:\.\d+)?)\]\s*$/);
+      if (tail && tail[1].trim()) {
+        return {
+          text: tail[1].trim(),
+          time: Number(tail[2]) * 60 + Number(tail[3])
+        };
+      }
+      const head = row.match(/^\[(\d+):(\d{1,2}(?:[.:]\d+)?)\]\s*(.*)$/);
+      if (head) {
+        const words = head[3].replace(/^(\s*\[\d+:\d+(?:[.:]\d+)?\])+/, '').trim();
+        return words ? {
+          text: words,
+          time: Number(head[1]) * 60 + Number(head[2].replace(':', '.'))
+        } : null;
+      }
+      return /^\[[a-z]+:.*\]$/i.test(row) ? null : {
+        text: row,
+        time: null
+      };
+    }).filter(Boolean);
+    const timed = parsed.some(line => line.time !== null);
+    return {
+      timed,
+      lines: timed ? parsed.filter(line => line.time !== null).sort((a, b) => a.time - b.time) : parsed.map(line => ({
+        text: line.text,
+        time: 0
+      }))
+    };
+  }
+  formatLyricTime(seconds) {
+    const whole = Math.max(0, Math.round(seconds * 100));
+    const rest = whole % 6000;
+    const hundredths = rest % 100;
+    return `${Math.floor(whole / 6000)}:${String(Math.floor(rest / 100)).padStart(2, '0')}${hundredths ? '.' + String(hundredths).padStart(2, '0') : ''}`;
   }
   _startLyricsInterval() {
     clearInterval(this.lyricsInterval);
@@ -10302,23 +10383,9 @@ class AdvancedMusicPlayer {
     }
   }
   generateKaraokeURL(song, lyricsWithTimestamps) {
-    const lines = [];
-    const lyricsArray = lyricsWithTimestamps.split('\n');
-    lyricsArray.forEach(line => {
-      const match = line.match(/^(.+?)\s*\[(\d+):(\d+)\]$/);
-      if (match) {
-        const text = match[1].trim();
-        const minutes = parseInt(match[2]);
-        const seconds = parseInt(match[3]);
-        const timeInSeconds = minutes * 60 + seconds;
-        lines.push({
-          text: text,
-          time: timeInSeconds
-        });
-      }
-    });
-    if (lines.length === 0) {
-      this.showNotification('No timed lyrics found. Please add timestamps first.', 'error');
+    const { lines, timed } = this.parseTimedLyrics(lyricsWithTimestamps);
+    if (!timed || !lines.length) {
+      this.showNotification('No timed lyrics found. Add timings in the lyrics editor first.', 'error');
       return null;
     }
     return KaraokeEncoder.generateURL(song.videoId, lines);
@@ -10329,20 +10396,14 @@ class AdvancedMusicPlayer {
       this.showNotification('No song is currently playing', 'error');
       return;
     }
-    let songWithLyrics = currentSong;
-    if (this.currentPlaylist) {
-      const libraryMatch = this.songLibrary.find(libSong => libSong.videoId === currentSong.videoId);
-      if (libraryMatch && libraryMatch.lyrics) {
-        songWithLyrics = libraryMatch;
-      }
-    }
-    if (!songWithLyrics.lyrics || songWithLyrics.lyrics.trim() === '') {
+    const librarySong = this._lyricsLibrarySong(currentSong);
+    const source = librarySong?.lyrics?.trim() ? librarySong : currentSong;
+    if (!source.lyrics?.trim()) {
       this.showNotification('No lyrics available for this song', 'error');
       return;
     }
-    const hasTimestamps = songWithLyrics.lyrics.match(/.*\s*\[(\d+):(\d+)\]/);
-    if (!hasTimestamps) {
-      this.showNotification('Lyrics need timestamps to create karaoke. Use the lyric maker.', 'error');
+    if (!this.parseTimedLyrics(source.lyrics).timed) {
+      this.showNotification('Lyrics need timings to make a karaoke link. Add them in the lyrics editor.', 'error');
       return;
     }
     try {
@@ -10351,51 +10412,48 @@ class AdvancedMusicPlayer {
       this.showNotification('Failed to load karaoke sharing tools. Check your connection.', 'error');
       return;
     }
-    const url = this.generateKaraokeURL(songWithLyrics, songWithLyrics.lyrics);
+    const url = this.generateKaraokeURL(source, source.lyrics);
     if (!url) {
       return;
     }
-    const tempInput = document.createElement('input');
-    tempInput.value = url;
-    document.body.appendChild(tempInput);
-    tempInput.select();
-    document.execCommand('copy');
-    document.body.removeChild(tempInput);
-    this.showNotification('Karaoke URL copied to clipboard!', 'success');
+    try {
+      await navigator.clipboard.writeText(url);
+      this.showNotification('Karaoke URL copied to clipboard!', 'success');
+    } catch {
+      this.showNotification('Could not copy the karaoke URL.', 'error');
+    }
   }
   updateHighlightedLyric(currentTime, lyrics, timings) {
-    if (!lyrics.length || !timings.length || timings.length !== lyrics.length) {
+    if (!lyrics.length || timings.length !== lyrics.length) {
       return;
     }
-    let highlightIndex = -1;
-    for (let i = 0; i < timings.length; i++) {
-      if (currentTime >= timings[i]) {
-        highlightIndex = i;
+    let low = 0;
+    let high = timings.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (timings[mid] <= currentTime) {
+        low = mid + 1;
       } else {
-        break;
+        high = mid;
       }
     }
-    if (highlightIndex !== this.currentHighlightedLyricIndex) {
-      if (this.currentHighlightedLyricIndex !== undefined && this.currentHighlightedLyricIndex !== -1) {
-        const prevElement = document.getElementById(`lyric-${this.currentHighlightedLyricIndex}`);
-        if (prevElement) {
-          prevElement.classList.remove('active');
-        }
-      }
-      if (highlightIndex !== -1) {
-        const currentElement = document.getElementById(`lyric-${highlightIndex}`);
-        if (currentElement) {
-          currentElement.classList.add('active');
-          if (this.autoCenterLyrics !== false) {
-            currentElement.scrollIntoView({
-              behavior: 'smooth',
-              block: 'center'
-            });
-          }
-        }
-      }
-      this.currentHighlightedLyricIndex = highlightIndex;
+    const index = low - 1;
+    if (index === this.currentHighlightedLyricIndex) {
+      return;
     }
+    const nodes = this._lyricLineEls || [];
+    nodes[this.currentHighlightedLyricIndex]?.classList.remove('active');
+    const node = nodes[index];
+    if (node) {
+      node.classList.add('active');
+      if (this.autoCenterLyrics !== false && node.isConnected) {
+        node.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        });
+      }
+    }
+    this.currentHighlightedLyricIndex = index;
   }
   openLyricsLibraryModal() {
     const dialog = UI.modal({
@@ -10460,881 +10518,41 @@ class AdvancedMusicPlayer {
       this.openLyricsLibraryModal();
     });
   }
-  openLyricsMakerModal(songId) {
-    const song = this.songLibrary.find(s => s.id === songId);
+  openLyricsEditor(songId, options = {}) {
+    const song = this.songLibrary.find(item => item.id === songId);
     if (!song) {
+      return Promise.resolve(null);
+    }
+    this.lyricsEditorModule ??= import('/lyrics-editor/editor.js').catch(error => {
+      this.lyricsEditorModule = null;
+      throw error;
+    });
+    return this.lyricsEditorModule.then(editor => editor.open(this, song, options)).catch(error => {
+      console.error('Lyrics editor failed to load:', error);
+      this.showNotification('The lyrics editor could not load. Check your connection and try again.', 'error');
+      return null;
+    });
+  }
+  pauseForLyricsEditor() {
+    const local = this.isLocalPlayback && this.localAudio && !this.localAudio.paused;
+    const streaming = !this.isLocalPlayback && window.YT?.PlayerState && this.ytPlayer?.getPlayerState?.() === YT.PlayerState.PLAYING;
+    if (!local && !streaming && !this.isPlaying) {
       return;
     }
     if (this.isLocalPlayback && this.localAudio) {
       this.localAudio.pause();
-    } else if (this.ytPlayer && typeof this.ytPlayer.pauseVideo === 'function') {
-      this.ytPlayer.pauseVideo();
+    } else {
+      this.ytPlayer?.pauseVideo?.();
     }
     this.isPlaying = false;
     this.updatePlayerUI();
     this.stopPlaybackTrackingIntervals();
-    const modal = document.getElementById('lyricsModal');
-    const titleElement = document.getElementById('lyricsTitle');
-    titleElement.textContent = `Lyrics Maker for: ${song.name}`;
-    if (this.currentLyricMakerSongId !== songId) {
-      if (this.lyricMakerCleanup) {
-        this.lyricMakerCleanup();
-      }
-      this.currentLyricMakerSongId = songId;
-      this.initLyricMaker(song);
-    }
-    modal.classList.remove('hidden');
   }
   stopPlaybackTrackingIntervals() {
     clearInterval(this.progressInterval);
     clearInterval(this.lyricsInterval);
     this.progressInterval = null;
     this.lyricsInterval = null;
-  }
-  initLyricMaker(song) {
-    const modal = document.getElementById('lyricsModal');
-    const closeBtn = document.getElementById('closeLyricsModal');
-    const player = {
-      ytPlayer: null,
-      audio: null,
-      handle: null,
-      fileName: '',
-      source: '',
-      waitTimer: null
-    };
-    const state = {
-      lyrics: [],
-      timings: [],
-      currentLineIndex: -1,
-      isRecording: false,
-      timeUpdateInterval: null
-    };
-    const media = {
-      ready: () => Boolean(player.audio || player.ytPlayer?.getDuration),
-      play: () => {
-        if (player.audio) {
-          player.audio.play().catch(error => console.warn('Lyrics Maker audio play failed:', error));
-        } else {
-          player.ytPlayer?.playVideo?.();
-        }
-      },
-      pause: () => {
-        if (player.audio) {
-          player.audio.pause();
-        } else {
-          player.ytPlayer?.pauseVideo?.();
-        }
-      },
-      time: () => (player.audio ? player.audio.currentTime : player.ytPlayer?.getCurrentTime?.()) || 0,
-      duration: () => {
-        const value = player.audio ? player.audio.duration : player.ytPlayer?.getDuration?.();
-        return Number.isFinite(value) ? value : 0;
-      },
-      seek: seconds => {
-        if (player.audio) {
-          player.audio.currentTime = seconds;
-        } else {
-          player.ytPlayer?.seekTo?.(seconds, true);
-        }
-      }
-    };
-    const isOffline = () => navigator.onLine === false;
-    const plainLyrics = text => String(text || '').split(/\r?\n/).map(line => line.replace(/^\s*(\[\d+:\d+(?:[.:]\d+)?\])+/, '').replace(/\s*\[\d+:\d+\]\s*$/, '').trim()).filter(line => line && !/^\[[a-z]+:.*\]$/i.test(line)).join('\n');
-    const closeModal = () => {
-      modal.classList.add('hidden');
-      clearInterval(state.timeUpdateInterval);
-      state.timeUpdateInterval = null;
-      media.pause();
-    };
-    closeBtn.onclick = closeModal;
-    const showTab = tabId => {
-      document.querySelectorAll('.lyrics-tab, .lyrics-nav-item').forEach(el => el.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      document.querySelectorAll('.lyrics-nav-item').forEach(item => {
-        if (item.dataset.tab === tabId) {
-          item.classList.add('active');
-        }
-      });
-    };
-    const tabClickHandler = tab => () => showTab(tab.dataset.tab);
-    const tabHandlers = [];
-    document.querySelectorAll('.lyrics-nav-item').forEach(tab => {
-      const handler = tabClickHandler(tab);
-      tabHandlers.push({
-        element: tab,
-        handler: handler
-      });
-      tab.addEventListener('click', handler);
-    });
-    const tick = () => {
-      if (document.hidden || !media.ready()) {
-        return;
-      }
-      document.getElementById('currentTime').textContent = formatTime(media.time());
-      updateLyricMakerVisualTimeline();
-    };
-    const startTicker = () => {
-      clearInterval(state.timeUpdateInterval);
-      state.timeUpdateInterval = setInterval(tick, 100);
-    };
-    const stopTicker = () => {
-      clearInterval(state.timeUpdateInterval);
-      state.timeUpdateInterval = null;
-      tick();
-    };
-    const renderSourceBar = (message = '') => {
-      const label = document.getElementById('lyricmakerSource');
-      const linkedBtn = document.getElementById('lyricmakerUseLinked');
-      const youtubeBtn = document.getElementById('lyricmakerUseYouTube');
-      const linkBtn = document.getElementById('lyricmakerLinkAudio');
-      const labels = {
-        linked: `Offline file: ${player.fileName}`,
-        file: `Audio file: ${player.fileName}`,
-        youtube: 'YouTube',
-        '': 'No audio loaded'
-      };
-      if (label) {
-        label.textContent = message || labels[player.source];
-      }
-      if (linkedBtn) {
-        linkedBtn.style.display = song.localFileHandle?.getFile && player.source !== 'linked' ? '' : 'none';
-      }
-      if (youtubeBtn) {
-        youtubeBtn.style.display = song.videoId && player.source !== 'youtube' ? '' : 'none';
-      }
-      if (linkBtn) {
-        linkBtn.style.display = player.source === 'file' && player.handle ? '' : 'none';
-      }
-    };
-    const releaseMedia = () => {
-      clearInterval(state.timeUpdateInterval);
-      state.timeUpdateInterval = null;
-      clearInterval(player.waitTimer);
-      player.waitTimer = null;
-      if (player.ytPlayer) {
-        try {
-          player.ytPlayer.destroy();
-        } catch (error) {}
-        player.ytPlayer = null;
-      }
-      if (player.audio) {
-        const audio = player.audio;
-        player.audio = null;
-        audio.pause();
-        URL.revokeObjectURL(audio.src);
-        audio.removeAttribute('src');
-        audio.load();
-      }
-      player.handle = null;
-      player.fileName = '';
-      player.source = '';
-      const box = document.getElementById('videoContainer');
-      if (box) {
-        box.classList.remove('lyricmaker-video-box--audio');
-        box.replaceChildren();
-      }
-    };
-    const audioPanel = (iconName, text) => {
-      const panel = document.createElement('div');
-      panel.className = 'lyricmaker-audio-panel';
-      const icon = document.createElement('i');
-      icon.className = `fas ${iconName}`;
-      const caption = document.createElement('p');
-      caption.textContent = text;
-      panel.append(icon, caption);
-      return panel;
-    };
-    const showNoSource = message => {
-      releaseMedia();
-      const box = document.getElementById('videoContainer');
-      if (box) {
-        box.classList.add('lyricmaker-video-box--audio');
-        box.append(audioPanel('fa-file-audio', message));
-      }
-      renderSourceBar();
-      renderLyricMakerVisualTimeline();
-    };
-    const useAudioFile = (file, source, handle = null) => {
-      releaseMedia();
-      const box = document.getElementById('videoContainer');
-      if (!box) {
-        return;
-      }
-      const audio = document.createElement('audio');
-      audio.className = 'lyricmaker-audio';
-      audio.controls = true;
-      audio.preload = 'metadata';
-      audio.volume = (this.savedVolume ?? 100) / 100;
-      audio.addEventListener('loadedmetadata', () => {
-        tick();
-        renderLyricMakerVisualTimeline();
-      });
-      audio.addEventListener('play', startTicker);
-      audio.addEventListener('pause', stopTicker);
-      audio.addEventListener('seeked', tick);
-      audio.addEventListener('error', () => {
-        if (player.audio === audio) {
-          showNoSource(`${file.name} could not be played. Pick a different audio file.`);
-        }
-      });
-      audio.src = URL.createObjectURL(file);
-      const panel = audioPanel('fa-music', file.name);
-      panel.append(audio);
-      box.classList.add('lyricmaker-video-box--audio');
-      box.append(panel);
-      player.audio = audio;
-      player.handle = handle;
-      player.fileName = file.name;
-      player.source = source;
-      renderSourceBar();
-    };
-    const openLinkedFile = async (quiet = false) => {
-      const handle = song.localFileHandle;
-      if (!handle?.getFile) {
-        return false;
-      }
-      try {
-        let permission = await handle.queryPermission?.({
-          mode: 'read'
-        });
-        if (permission && permission !== 'granted' && handle.requestPermission) {
-          permission = await handle.requestPermission({
-            mode: 'read'
-          });
-        }
-        if (permission && permission !== 'granted') {
-          throw new DOMException('Permission denied', 'NotAllowedError');
-        }
-        useAudioFile(await handle.getFile(), 'linked', handle);
-        return true;
-      } catch (error) {
-        if (!quiet) {
-          const reasons = {
-            NotFoundError: 'was renamed or moved',
-            NotAllowedError: 'was not given permission to be read'
-          };
-          this.showNotification(`This song's offline file ${reasons[error.name] || 'could not be opened'}. Pick the audio file instead.`, 'error');
-        }
-        return false;
-      }
-    };
-    const pickAudioFile = async () => {
-      if (window.showOpenFilePicker) {
-        try {
-          const [handle] = await window.showOpenFilePicker({
-            types: [ {
-              description: 'Audio files',
-              accept: {
-                'audio/*': [ '.mp3', '.flac', '.wav', '.m4a', '.ogg', '.aac' ]
-              }
-            } ]
-          });
-          useAudioFile(await handle.getFile(), 'file', handle);
-          return;
-        } catch (error) {
-          if (error.name === 'AbortError') {
-            return;
-          }
-          console.warn('Lyrics Maker file picker error:', error);
-        }
-      }
-      document.getElementById('lyricmakerAudioInput').click();
-    };
-    const handleAudioInput = event => {
-      const [file] = event.target.files;
-      event.target.value = '';
-      if (file) {
-        useAudioFile(file, 'file');
-      }
-    };
-    const linkAudioToSong = async () => {
-      const handle = player.handle;
-      if (!handle) {
-        return;
-      }
-      song.localFileHandle = handle;
-      song.localFileName = handle.name;
-      try {
-        await this.saveSingleSong(song);
-        player.source = 'linked';
-        renderSourceBar();
-        this.renderSongLibrary();
-        this.showNotification(`${handle.name} is now this song's offline file.`, 'success');
-      } catch (error) {
-        console.error('Linking offline file failed:', error);
-        this.showNotification('Could not link the file to this song.', 'error');
-      }
-    };
-    const useLinkedFile = () => openLinkedFile(false);
-    const loadVideo = () => {
-      if (!song.videoId) {
-        showNoSource('This song has no YouTube video. Pick its audio file to time the lyrics.');
-        return;
-      }
-      if (isOffline()) {
-        showNoSource("You're offline. Pick this song's audio file to time the lyrics without YouTube.");
-        return;
-      }
-      if (this.dataSaverActive('offline')) {
-        showNoSource('Offline songs only is on in Settings, Metered connection. Pick this song\'s audio file to time the lyrics without YouTube.');
-        return;
-      }
-      releaseMedia();
-      player.source = 'youtube';
-      renderSourceBar('Loading YouTube…');
-      let waited = 0;
-      const ready = () => {
-        if (!window.YT?.Player) {
-          return false;
-        }
-        clearInterval(player.waitTimer);
-        player.waitTimer = null;
-        createYouTubePlayer(song.videoId);
-        return true;
-      };
-      if (ready()) {
-        return;
-      }
-      player.waitTimer = setInterval(() => {
-        waited += 250;
-        if (!ready() && waited >= 8e3) {
-          showNoSource("YouTube could not be reached. Pick this song's audio file to time the lyrics offline.");
-        }
-      }, 250);
-    };
-    const loadMedia = async () => {
-      if (song.localFileHandle?.getFile && await openLinkedFile(true)) {
-        return;
-      }
-      loadVideo();
-    };
-    const createYouTubePlayer = videoId => {
-      const box = document.getElementById('videoContainer');
-      if (!box) {
-        return;
-      }
-      const mount = document.createElement('div');
-      box.replaceChildren(mount);
-      player.ytPlayer = new YT.Player(mount, {
-        host: AdvancedMusicPlayer.YOUTUBE_HOST,
-        height: '288',
-        width: '512',
-        videoId: videoId,
-        playerVars: {
-          playsinline: 1,
-          controls: 1
-        },
-        events: {
-          onReady: () => {
-            renderSourceBar();
-            renderLyricMakerVisualTimeline();
-          },
-          onStateChange: event => {
-            if (event.data === YT.PlayerState.PLAYING) {
-              startTicker();
-            } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
-              stopTicker();
-            }
-          },
-          onError: () => {
-            renderSourceBar('YouTube could not play this video. Pick an audio file instead.');
-          }
-        }
-      });
-      renderSourceBar();
-    };
-    const formatTime = seconds => {
-      const minutes = Math.floor(seconds / 60);
-      const remainingSeconds = Math.floor(seconds % 60);
-      return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
-    };
-    const needsNetwork = action => () => {
-      if (isOffline()) {
-        this.showNotification("You're offline. Type or paste the lyrics, or open a lyrics file.", 'error');
-        return;
-      }
-      action();
-    };
-    const searchAZLyrics = needsNetwork(() => {
-      const songName = song.name ? song.name.replace(/\s+/g, '+') : '';
-      const author = song.author ? '+' + song.author.replace(/\s+/g, '+') : '';
-      const url = `https://search.azlyrics.com/search.php?q=${songName}${author}&x=acc029721e541ef4da92207eb06ba181719a67575dcaefe50b401ab43356fc32`;
-      window.open(url, '_blank');
-    });
-    const searchLetras = needsNetwork(() => {
-      const songName = song.name ? song.name.replace(/\s+/g, '%20') : '';
-      const author = song.author ? '%20' + song.author.replace(/\s+/g, '%20') : '';
-      const url = `https://www.letras.com/?q=${songName}${author}`;
-      window.open(url, '_blank');
-    });
-    const searchGenius = needsNetwork(() => {
-      const songName = song.name ? song.name.replace(/\s+/g, '%20') : '';
-      const author = song.author ? '%20' + song.author.replace(/\s+/g, '%20') : '';
-      const url = `https://genius.com/search?q=${songName}${author}`;
-      window.open(url, '_blank');
-    });
-    const searchGoogle = needsNetwork(() => {
-      const songName = song.name ? song.name.replace(/\s+/g, '%20') : '';
-      const author = song.author ? '%20' + song.author.replace(/\s+/g, '%20') : '';
-      const url = `https://www.google.com/search?q=${songName}${author}%20lyrics`;
-      window.open(url, '_blank');
-    });
-    const openLyricsFile = () => document.getElementById('lyricsFileInput').click();
-    const handleLyricsFile = async event => {
-      const [file] = event.target.files;
-      event.target.value = '';
-      if (!file) {
-        return;
-      }
-      try {
-        const text = plainLyrics(await file.text());
-        if (!text) {
-          this.showNotification(`${file.name} has no lyrics in it.`, 'error');
-          return;
-        }
-        document.getElementById('lyricsInput').value = text;
-      } catch (error) {
-        console.error('Reading lyrics file failed:', error);
-        this.showNotification(`Could not read ${file.name}.`, 'error');
-      }
-    };
-    const autoFetchLyrics = needsNetwork(async () => {
-      const btn = document.getElementById('autoFetchLyricsBtn');
-      const loadingIndicator = document.getElementById('lyricsFetchLoading');
-      const lyricsInput = document.getElementById('lyricsInput');
-      if (!song.name) {
-        this.showNotification('This song has no title to search with.', 'error');
-        return;
-      }
-      if (btn) {
-        btn.disabled = true;
-      }
-      if (loadingIndicator) {
-        loadingIndicator.style.display = 'flex';
-      }
-      try {
-        const params = new URLSearchParams({
-          song: song.name
-        });
-        if (song.author) {
-          params.set('artist', song.author);
-        }
-        const response = await this.apiFetch(`/api/musixmatch?${params.toString()}`);
-        const data = await response.json();
-        if (!response.ok || !data.lyrics) {
-          throw new Error(data.error || 'No lyrics found');
-        }
-        if (lyricsInput) {
-          lyricsInput.value = this.decodeHtmlEntities(data.lyrics);
-        }
-        this.showNotification('Lyrics fetched from Musixmatch!', 'success');
-      } catch (error) {
-        console.error('Musixmatch auto-fetch failed:', error);
-        this.showNotification('Could not auto-fetch lyrics. Try one of the manual search options below.', 'error');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-        }
-        if (loadingIndicator) {
-          loadingIndicator.style.display = 'none';
-        }
-      }
-    });
-    const prepareLyrics = () => {
-      const lyricsText = document.getElementById('lyricsInput').value.trim();
-      if (!lyricsText) {
-        alert('Please enter lyrics');
-        return;
-      }
-      state.lyrics = lyricsText.split('\n').filter(line => line.trim() !== '');
-      const progressContainer = document.getElementById('progressContainer');
-      progressContainer.innerHTML = '<h3>Progress</h3>';
-      state.lyrics.forEach((line, index) => {
-        const lineElement = document.createElement('div');
-        lineElement.className = 'progress-item';
-        lineElement.innerHTML = `\n\t\t\t\t\t\t<span>${index + 1}. ${this.escapeHtml(line)}</span>\n\t\t\t\t\t\t<span id="time-${index}">Not timed</span>\n\t\t\t\t\t`;
-        progressContainer.appendChild(lineElement);
-      });
-      state.timings = Array(state.lyrics.length).fill(null);
-      state.currentLineIndex = -1;
-      updateLyricsDisplay();
-      showTab('recordTab');
-    };
-    const updateLyricsDisplay = () => {
-      const prevLineElement = document.getElementById('prevLine');
-      const currentLineElement = document.getElementById('currentLine');
-      const nextLineElement = document.getElementById('nextLine');
-      if (!state.isRecording) {
-        currentLineElement.textContent = 'Press "Start Recording" when ready';
-        prevLineElement.textContent = '';
-        nextLineElement.textContent = '';
-        return;
-      }
-      if (state.currentLineIndex === -1) {
-        currentLineElement.textContent = "[Click 'Mark Line' to start the first lyric]";
-        prevLineElement.textContent = '';
-        nextLineElement.textContent = state.lyrics[0] || '';
-      } else if (state.currentLineIndex >= state.lyrics.length) {
-        currentLineElement.textContent = 'Recording complete!';
-        prevLineElement.textContent = state.lyrics[state.lyrics.length - 1] || '';
-        nextLineElement.textContent = '';
-      } else {
-        currentLineElement.textContent = state.lyrics[state.currentLineIndex];
-        if (state.currentLineIndex > 0) {
-          prevLineElement.textContent = state.lyrics[state.currentLineIndex - 1];
-        } else {
-          prevLineElement.textContent = '';
-        }
-        if (state.currentLineIndex < state.lyrics.length - 1) {
-          nextLineElement.textContent = state.lyrics[state.currentLineIndex + 1];
-        } else {
-          nextLineElement.textContent = '';
-        }
-      }
-    };
-    const startRecording = () => {
-      if (!media.ready()) {
-        alert('Load the song first: use its offline file, pick an audio file, or play it from YouTube.');
-        return;
-      }
-      if (!state.lyrics.length) {
-        alert('Please prepare lyrics first');
-        return;
-      }
-      media.play();
-      state.timings = Array(state.lyrics.length).fill(null);
-      state.currentLineIndex = -1;
-      state.isRecording = true;
-      document.getElementById('startRecording').disabled = true;
-      document.getElementById('markLine').disabled = false;
-      document.getElementById('finishRecording').disabled = false;
-      updateLyricsDisplay();
-      updateLyricMakerButtonStates();
-      renderLyricMakerVisualTimeline();
-    };
-    const markCurrentLine = () => {
-      if (!state.isRecording) {
-        return;
-      }
-      const currentTime = media.time();
-      state.currentLineIndex++;
-      if (state.currentLineIndex < state.lyrics.length) {
-        let lineToMark = state.currentLineIndex;
-        for (let i = 0; i < state.currentLineIndex; i++) {
-          if (state.timings[i] !== null && currentTime < state.timings[i]) {
-            lineToMark = i;
-            break;
-          }
-        }
-        state.timings[lineToMark] = currentTime;
-        const timeElement = document.getElementById(`time-${lineToMark}`);
-        if (timeElement) {
-          timeElement.textContent = formatTime(currentTime);
-        }
-        const progressItem = timeElement?.parentElement;
-        if (progressItem) {
-          progressItem.classList.add('lyricmaker-timed');
-        }
-        updateLyricsDisplay();
-        updateLyricMakerButtonStates();
-        renderLyricMakerVisualTimeline();
-      } else {
-        finishRecording();
-      }
-    };
-    const seekVideoToLyricTime = timeInSeconds => {
-      media.seek(timeInSeconds);
-      tick();
-    };
-    const updateLyricMakerButtonStates = () => {
-      const redoBtn = document.getElementById('redoLineBtn');
-      const skipBtn = document.getElementById('skipLineBtn');
-      if (!state.isRecording) {
-        redoBtn.disabled = true;
-        skipBtn.disabled = true;
-        return;
-      }
-      redoBtn.disabled = state.currentLineIndex <= 0;
-      skipBtn.disabled = state.currentLineIndex >= state.lyrics.length - 1;
-    };
-    const updateLyricMakerVisualTimeline = () => {
-      const duration = media.duration();
-      if (!duration) {
-        return;
-      }
-      const currentTime = media.time();
-      const percentage = currentTime / duration * 100;
-      const progressFill = document.getElementById('lyricmakerProgressFill');
-      if (progressFill) {
-        progressFill.style.width = `${percentage}%`;
-      }
-      const indicator = document.getElementById('lyricmakerProgressIndicator');
-      if (indicator) {
-        indicator.style.left = `${percentage}%`;
-      }
-    };
-    const renderLyricMakerVisualTimeline = () => {
-      const singleLane = document.getElementById('lyricmakerSingleLane');
-      const previewArea = document.getElementById('lyricmakerPreviewArea');
-      if (!singleLane || !previewArea) {
-        return;
-      }
-      singleLane.innerHTML = '';
-      previewArea.innerHTML = '';
-      const duration = media.duration();
-      if (!duration) {
-        return;
-      }
-      const LAYER_HEIGHT = 16;
-      const TOTAL_LAYERS = 15;
-      const usedPositions = Array(TOTAL_LAYERS).fill().map(() => []);
-      state.timings.forEach((time, index) => {
-        if (time === null) {
-          return;
-        }
-        const percentage = time / duration * 100;
-        let bestLayer = 0;
-        let minConflict = Infinity;
-        for (let layer = 0; layer < TOTAL_LAYERS; layer++) {
-          let conflict = 0;
-          usedPositions[layer].forEach(pos => {
-            if (Math.abs(pos - percentage) < 8) {
-              conflict++;
-            }
-          });
-          if (conflict < minConflict) {
-            minConflict = conflict;
-            bestLayer = layer;
-          }
-        }
-        usedPositions[bestLayer].push(percentage);
-        const marker = document.createElement('div');
-        marker.className = 'lyricmaker-timeline-marker';
-        marker.style.left = `${percentage}%`;
-        marker.dataset.index = index;
-        marker.dataset.time = time;
-        marker.dataset.layer = bestLayer;
-        singleLane.appendChild(marker);
-        const preview = document.createElement('div');
-        preview.className = 'lyricmaker-preview-item';
-        preview.style.left = `${percentage}%`;
-        preview.style.top = `${bestLayer * LAYER_HEIGHT}px`;
-        preview.textContent = state.lyrics[index].substring(0, 25);
-        preview.title = state.lyrics[index];
-        preview.dataset.index = index;
-        preview.dataset.layer = bestLayer;
-        previewArea.appendChild(preview);
-        const connector = document.createElement('div');
-        connector.className = 'lyricmaker-connector-line';
-        connector.style.left = `${percentage}%`;
-        connector.style.top = '30px';
-        connector.style.height = `${bestLayer * LAYER_HEIGHT + 4}px`;
-        connector.dataset.index = index;
-        previewArea.appendChild(connector);
-        const setupDragForMarkerGroup = () => {
-          const startDrag = e => {
-            marker.classList.add('lyricmaker-marker-dragging');
-            document.addEventListener('mousemove', doDrag);
-            document.addEventListener('mouseup', stopDrag, {
-              once: true
-            });
-            e.preventDefault();
-          };
-          const doDrag = e => {
-            const timeline = singleLane;
-            const rect = timeline.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const newPercentage = Math.max(0, Math.min(100, x / rect.width * 100));
-            const newTime = newPercentage / 100 * duration;
-            marker.style.left = `${newPercentage}%`;
-            preview.style.left = `${newPercentage}%`;
-            connector.style.left = `${newPercentage}%`;
-            state.timings[index] = newTime;
-            const timeElement = document.getElementById(`time-${index}`);
-            if (timeElement) {
-              timeElement.textContent = formatTime(newTime);
-            }
-          };
-          const stopDrag = () => {
-            document.removeEventListener('mousemove', doDrag);
-            marker.classList.remove('lyricmaker-marker-dragging');
-          };
-          marker.addEventListener('mousedown', startDrag);
-          preview.addEventListener('mousedown', startDrag);
-          connector.addEventListener('mousedown', startDrag);
-        };
-        setupDragForMarkerGroup();
-      });
-    };
-    const redoCurrentLyricLine = () => {
-      if (!state.isRecording || state.currentLineIndex <= 0) {
-        return;
-      }
-      state.currentLineIndex--;
-      const previousTimestamp = state.timings[state.currentLineIndex];
-      if (previousTimestamp !== null) {
-        seekVideoToLyricTime(previousTimestamp);
-      }
-      updateLyricsDisplay();
-      updateLyricMakerButtonStates();
-    };
-    const setupLyricMakerProgressBarSeek = () => {
-      const progressBar = document.getElementById('lyricmakerProgressBarClick');
-      if (!progressBar) {
-        return;
-      }
-      progressBar.onclick = e => {
-        const duration = media.duration();
-        if (!duration) {
-          return;
-        }
-        const rect = progressBar.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const percentage = x / rect.width * 100;
-        const seekTime = percentage / 100 * duration;
-        seekVideoToLyricTime(seekTime);
-      };
-    };
-    const skipCurrentLyricLine = () => {
-      if (!state.isRecording) {
-        return;
-      }
-      if (state.currentLineIndex >= state.lyrics.length - 1) {
-        return;
-      }
-      state.currentLineIndex++;
-      updateLyricsDisplay();
-      updateLyricMakerButtonStates();
-    };
-    const finishRecording = () => {
-      state.isRecording = false;
-      clearInterval(state.timeUpdateInterval);
-      document.getElementById('startRecording').disabled = false;
-      document.getElementById('markLine').disabled = true;
-      document.getElementById('finishRecording').disabled = true;
-      updateLyricsDisplay();
-      updateLyricMakerButtonStates();
-      generateExport();
-      showTab('exportTab');
-    };
-    const generateExport = () => {
-      if (!state.lyrics.length || !state.timings.length) {
-        alert('No lyrics or timings available');
-        return;
-      }
-      const previewContainer = document.getElementById('previewContainer');
-      const exportOutput = document.getElementById('exportOutput');
-      previewContainer.innerHTML = '';
-      let exportText = '';
-      for (let i = 0; i < state.lyrics.length; i++) {
-        if (state.timings[i] === null) {
-          continue;
-        }
-        const timeString = formatTime(state.timings[i]);
-        const formattedLine = `${state.lyrics[i]} [${timeString}]`;
-        const lineElement = document.createElement('div');
-        lineElement.className = 'progress-item';
-        lineElement.textContent = formattedLine;
-        previewContainer.appendChild(lineElement);
-        exportText += formattedLine + '\n';
-      }
-      exportOutput.value = exportText;
-    };
-    const copyToClipboard = () => {
-      const exportOutput = document.getElementById('exportOutput');
-      exportOutput.select();
-      document.execCommand('copy');
-      alert('Copied to clipboard!');
-    };
-    const saveLyrics = () => {
-      const lyricsText = document.getElementById('exportOutput').value;
-      if (!lyricsText) {
-        alert('No lyrics to save');
-        return;
-      }
-      this.updateSongDetails(song.id, song.name, song.author, song.videoId, lyricsText).then(() => {
-        alert('Lyrics saved successfully!');
-        closeModal();
-        if (document.getElementById('lyrics').classList.contains('active')) {
-          this.renderLyricsTab();
-        }
-      }).catch(error => {
-        console.error('Error saving lyrics:', error);
-        alert('Failed to save lyrics. Please try again.');
-      });
-    };
-    document.getElementById('prepareLyricsBtn').addEventListener('click', prepareLyrics);
-    const goToRecordTab = () => showTab('recordTab');
-    document.getElementById('nextToRecordBtn').addEventListener('click', goToRecordTab);
-    document.getElementById('startRecording').addEventListener('click', startRecording);
-    document.getElementById('markLine').addEventListener('click', markCurrentLine);
-    document.getElementById('finishRecording').addEventListener('click', finishRecording);
-    document.getElementById('redoLineBtn').addEventListener('click', redoCurrentLyricLine);
-    document.getElementById('skipLineBtn').addEventListener('click', skipCurrentLyricLine);
-    document.getElementById('copyToClipboardBtn').addEventListener('click', copyToClipboard);
-    document.getElementById('saveTranscriptLyricsBtn').addEventListener('click', saveLyrics);
-    document.getElementById('azlyricsBtn').addEventListener('click', searchAZLyrics);
-    document.getElementById('letrasBtn').addEventListener('click', searchLetras);
-    document.getElementById('geniusBtn').addEventListener('click', searchGenius);
-    document.getElementById('googleBtn').addEventListener('click', searchGoogle);
-    document.getElementById('autoFetchLyricsBtn')?.addEventListener('click', autoFetchLyrics);
-    document.getElementById('lyricsFileBtn').addEventListener('click', openLyricsFile);
-    document.getElementById('lyricsFileInput').addEventListener('change', handleLyricsFile);
-    document.getElementById('lyricmakerUseLinked').addEventListener('click', useLinkedFile);
-    document.getElementById('lyricmakerPickAudio').addEventListener('click', pickAudioFile);
-    document.getElementById('lyricmakerAudioInput').addEventListener('change', handleAudioInput);
-    document.getElementById('lyricmakerUseYouTube').addEventListener('click', loadVideo);
-    document.getElementById('lyricmakerLinkAudio').addEventListener('click', linkAudioToSong);
-    this.lyricMakerCleanup = () => {
-      document.getElementById('lyricsFileBtn').removeEventListener('click', openLyricsFile);
-      document.getElementById('lyricsFileInput').removeEventListener('change', handleLyricsFile);
-      document.getElementById('lyricmakerUseLinked').removeEventListener('click', useLinkedFile);
-      document.getElementById('lyricmakerPickAudio').removeEventListener('click', pickAudioFile);
-      document.getElementById('lyricmakerAudioInput').removeEventListener('change', handleAudioInput);
-      document.getElementById('lyricmakerUseYouTube').removeEventListener('click', loadVideo);
-      document.getElementById('lyricmakerLinkAudio').removeEventListener('click', linkAudioToSong);
-      document.getElementById('prepareLyricsBtn').removeEventListener('click', prepareLyrics);
-      document.getElementById('nextToRecordBtn').removeEventListener('click', goToRecordTab);
-      document.getElementById('startRecording').removeEventListener('click', startRecording);
-      document.getElementById('markLine').removeEventListener('click', markCurrentLine);
-      document.getElementById('finishRecording').removeEventListener('click', finishRecording);
-      document.getElementById('redoLineBtn').removeEventListener('click', redoCurrentLyricLine);
-      document.getElementById('skipLineBtn').removeEventListener('click', skipCurrentLyricLine);
-      document.getElementById('copyToClipboardBtn').removeEventListener('click', copyToClipboard);
-      document.getElementById('saveTranscriptLyricsBtn').removeEventListener('click', saveLyrics);
-      document.getElementById('azlyricsBtn').removeEventListener('click', searchAZLyrics);
-      document.getElementById('letrasBtn').removeEventListener('click', searchLetras);
-      document.getElementById('geniusBtn').removeEventListener('click', searchGenius);
-      document.getElementById('googleBtn').removeEventListener('click', searchGoogle);
-      document.getElementById('autoFetchLyricsBtn')?.removeEventListener('click', autoFetchLyrics);
-      tabHandlers.forEach(({element: element, handler: handler}) => {
-        element.removeEventListener('click', handler);
-      });
-      releaseMedia();
-      renderSourceBar();
-      state.lyrics = [];
-      state.timings = [];
-      state.currentLineIndex = -1;
-      state.isRecording = false;
-      document.getElementById('lyricsInput').value = '';
-      document.getElementById('exportOutput').value = '';
-      document.getElementById('progressContainer').innerHTML = '<h3>Progress</h3>';
-      document.getElementById('previewContainer').innerHTML = '';
-      document.getElementById('currentTime').textContent = '0:00';
-      document.getElementById('prevLine').textContent = '';
-      document.getElementById('currentLine').textContent = 'Press "Start Recording" when ready';
-      document.getElementById('nextLine').textContent = '';
-      document.getElementById('startRecording').disabled = false;
-      document.getElementById('markLine').disabled = true;
-      document.getElementById('finishRecording').disabled = true;
-      document.getElementById('redoLineBtn').disabled = true;
-      document.getElementById('skipLineBtn').disabled = true;
-      showTab('setupTab');
-    };
-    document.getElementById('lyricsInput').value = plainLyrics(song.lyrics);
-    renderSourceBar();
-    setTimeout(loadMedia, 100);
-    setupLyricMakerProgressBarSeek();
   }
   openLyricsModePicker() {
     if (this.lyricsModeDialog) {
@@ -11391,32 +10609,7 @@ class AdvancedMusicPlayer {
     };
   }
   parseStageLyrics(text) {
-    const rows = String(text || '').split('\n').map(row => row.trim()).filter(Boolean);
-    const timed = rows.some(row => /\[\d+:\d+\]/.test(row));
-    const lines = [];
-    rows.forEach(row => {
-      if (!timed) {
-        lines.push({
-          text: row,
-          time: 0
-        });
-        return;
-      }
-      const match = row.match(/(.*)\s*\[(\d+):(\d+)\]/);
-      if (match) {
-        lines.push({
-          text: match[1].trim(),
-          time: parseInt(match[2], 10) * 60 + parseInt(match[3], 10)
-        });
-      }
-    });
-    if (timed) {
-      lines.sort((a, b) => a.time - b.time);
-    }
-    return {
-      lines,
-      timed
-    };
+    return this.parseTimedLyrics(text);
   }
   buildLyricsStage() {
     const root = UI.el('div', 'lyrics-stage', `<div class="lyrics-stage__tools"></div><div class="lyrics-stage__art"><div class="lyrics-stage__cover">${UI.icon('fa-music')}<img alt="" decoding="async"></div><div class="lyrics-stage__meta"><div class="lyrics-stage__title"></div><div class="lyrics-stage__artist"></div></div></div><div class="lyrics-stage__lyrics"></div>`);
@@ -11895,360 +11088,6 @@ class AdvancedMusicPlayer {
         nodes[i].classList.remove('is-shown');
       }
     });
-  }
-  openImportSubtitlesModal(songId) {
-    const song = this.songLibrary.find(s => s.id === songId);
-    if (!song) {
-      return;
-    }
-    this.currentSongForSubtitlesImport = song;
-    const modalTitle = document.getElementById('subtitlesImportModalTitle');
-    modalTitle.textContent = `Import Subtitles for: ${song.name}`;
-    this.resetSubtitlesImportForm();
-    const modal = document.getElementById('subtitlesImportModal');
-    modal.style.display = 'flex';
-    setTimeout(() => {
-      modal.classList.add('subtitles-import-modal-show');
-    }, 10);
-    this.setupSubtitlesImportEventListeners();
-  }
-  setupSubtitlesImportEventListeners() {
-    if (this.subtitlesModalListenersSetup) {
-      return;
-    }
-    this.subtitlesModalListenersSetup = true;
-    const modal = document.getElementById('subtitlesImportModal');
-    const closeBtn = document.querySelector('.subtitles-import-modal-close');
-    const autoFetchBtn = document.getElementById('autoFetchTranscriptBtn');
-    const openYouTubeBtn = document.getElementById('openYouTubeBtn');
-    const convertBtn = document.getElementById('convertBtn');
-    const saveLyricsBtn = document.getElementById('saveLyricsBtn');
-    const cancelImportBtn = document.getElementById('cancelImportBtn');
-    closeBtn.addEventListener('click', () => this.closeSubtitlesImportModal());
-    cancelImportBtn.addEventListener('click', () => this.closeSubtitlesImportModal());
-    modal.addEventListener('click', e => {
-      if (e.target === modal) {
-        this.closeSubtitlesImportModal();
-      }
-    });
-    autoFetchBtn.addEventListener('click', () => this.autoFetchTranscript());
-    openYouTubeBtn.addEventListener('click', () => {
-      if (this.currentSongForSubtitlesImport) {
-        window.open(`https://www.youtube.com/watch?v=${this.currentSongForSubtitlesImport.videoId}`, '_blank');
-      }
-    });
-    convertBtn.addEventListener('click', () => this.convertTranscriptToLyricsHandler());
-    saveLyricsBtn.addEventListener('click', () => this.saveLyricsFromModal());
-  }
-  closeSubtitlesImportModal() {
-    const modal = document.getElementById('subtitlesImportModal');
-    modal.classList.remove('subtitles-import-modal-show');
-    setTimeout(() => {
-      modal.style.display = 'none';
-      this.currentSongForSubtitlesImport = null;
-    }, 300);
-  }
-  resetSubtitlesImportForm() {
-    document.getElementById('transcriptInput').value = '';
-    document.getElementById('lyricsPreview').value = '';
-    document.getElementById('lyricsPreviewSection').style.display = 'none';
-    document.getElementById('loadingIndicator').style.display = 'none';
-  }
-  convertTranscriptToLyricsHandler() {
-    const transcriptInput = document.getElementById('transcriptInput');
-    const lyricsPreview = document.getElementById('lyricsPreview');
-    const previewSection = document.getElementById('lyricsPreviewSection');
-    const transcriptText = transcriptInput.value.trim();
-    if (!transcriptText) {
-      this.showNotification('Please paste a transcript first', 'error');
-      return;
-    }
-    const convertedLyrics = this.convertTranscriptToLyrics(transcriptText);
-    if (convertedLyrics) {
-      lyricsPreview.value = convertedLyrics;
-      previewSection.style.display = 'block';
-      setTimeout(() => {
-        lyricsPreview.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center'
-        });
-      }, 100);
-      this.showNotification('Transcript converted successfully!', 'success');
-    } else {
-      this.showNotification('Could not convert transcript. Please check the format.', 'error');
-    }
-  }
-  async saveLyricsFromModal() {
-    const lyricsPreview = document.getElementById('lyricsPreview');
-    const lyricsText = lyricsPreview.value.trim();
-    if (!lyricsText) {
-      this.showNotification('No lyrics to save', 'error');
-      return;
-    }
-    if (!this.currentSongForSubtitlesImport) {
-      this.showNotification('No song selected', 'error');
-      return;
-    }
-    try {
-      await this.updateSongDetails(this.currentSongForSubtitlesImport.id, this.currentSongForSubtitlesImport.name, this.currentSongForSubtitlesImport.author, this.currentSongForSubtitlesImport.videoId, lyricsText);
-      this.showNotification('Lyrics saved successfully!', 'success');
-      this.closeSubtitlesImportModal();
-      if (document.getElementById('lyrics')?.classList.contains('active')) {
-        this.renderLyricsTab();
-      }
-    } catch (error) {
-      console.error('Error saving lyrics:', error);
-      this.showNotification('Failed to save lyrics. Please try again.', 'error');
-    }
-  }
-  convertTranscriptToLyrics(transcript) {
-    try {
-      const lines = transcript.split('\n');
-      const lyrics = [];
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) {
-          continue;
-        }
-        const timestampMatch = line.match(/^(\*\*)?(\d+):(\d+)(\*\*)?$/) || line.match(/^(\d+):(\d+)$/);
-        if (timestampMatch) {
-          const minutes = parseInt(timestampMatch[2] || timestampMatch[1]);
-          const seconds = parseInt(timestampMatch[3] || timestampMatch[2]);
-          const lyricLines = [];
-          let j = i + 1;
-          while (j < lines.length) {
-            const nextLine = lines[j].trim();
-            if (nextLine.match(/^(\*\*)?(\d+):(\d+)(\*\*)?$/) || nextLine.match(/^(\d+):(\d+)$/)) {
-              break;
-            }
-            if (!nextLine) {
-              j++;
-              continue;
-            }
-            if (nextLine.match(/^\[[^\]]+\]$/)) {
-              j++;
-              continue;
-            }
-            let lyricContent = '';
-            if (nextLine.startsWith('♪') && nextLine.endsWith('♪')) {
-              lyricContent = nextLine.slice(1, -1).trim();
-            } else if (nextLine.match(/^\([^)]+\)$/) || nextLine.match(/^\*\*[^*]+\*\*$/)) {
-              j++;
-              continue;
-            } else if (nextLine.startsWith('♪')) {
-              lyricContent = nextLine.slice(1).replace(/♪$/, '').trim();
-            } else {
-              lyricContent = nextLine;
-            }
-            if (lyricContent) {
-              lyricContent = lyricContent.replace(/\[[^\]]+\]/g, '').trim();
-              if (lyricContent) {
-                lyricContent = this.formatLyricText(lyricContent);
-                lyricLines.push(lyricContent);
-              }
-            }
-            j++;
-          }
-          if (lyricLines.length > 0) {
-            const combinedLyrics = lyricLines.join(' ');
-            lyrics.push(`${combinedLyrics} [${minutes}:${seconds.toString().padStart(2, '0')}]`);
-          }
-          i = j - 1;
-        }
-      }
-      return lyrics.join('\n');
-    } catch (error) {
-      console.error('Error converting transcript:', error);
-      return null;
-    }
-  }
-  async autoFetchTranscript() {
-    if (!this.currentSongForSubtitlesImport) {
-      return;
-    }
-    const loadingIndicator = document.getElementById('loadingIndicator');
-    const autoFetchBtn = document.getElementById('autoFetchTranscriptBtn');
-    const transcriptInput = document.getElementById('transcriptInput');
-    const langSelect = document.getElementById('transcriptLangSelect');
-    const selectedLang = langSelect?.value || 'auto';
-    try {
-      loadingIndicator.style.display = 'flex';
-      autoFetchBtn.disabled = true;
-      autoFetchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fetching...';
-      const videoUrl = `https://www.youtube.com/watch?v=${this.currentSongForSubtitlesImport.videoId}`;
-      const apiUrl = selectedLang === 'auto' ? `https://api.supadata.ai/v1/youtube/transcript?url=${encodeURIComponent(videoUrl)}&text=false` : `https://api.supadata.ai/v1/youtube/transcript?url=${encodeURIComponent(videoUrl)}&text=false&lang=${selectedLang}`;
-      const response = await fetch(apiUrl, {
-        method: 'GET',
-        headers: {
-          'x-api-key': this.supadataApiKey,
-          'Content-Type': 'application/json'
-        }
-      });
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      const data = await response.json();
-      if (data.availableLangs && data.availableLangs.length > 0) {
-        this.populateTranscriptLangDropdown(data.availableLangs, data.lang);
-      }
-      let transcriptText = '';
-      if (data.content) {
-        if (Array.isArray(data.content)) {
-          transcriptText = this.formatSupadataTranscriptForConversion(data.content);
-        } else if (typeof data.content === 'string') {
-          transcriptText = this.addTimestampsToPlainText(data.content);
-        } else {
-          throw new Error('Unexpected transcript format');
-        }
-        if (!transcriptText.trim()) {
-          throw new Error('Empty transcript received');
-        }
-        transcriptInput.value = transcriptText;
-        this.showNotification(`Transcript fetched! (${data.lang})`, 'success');
-        setTimeout(() => {
-          this.convertTranscriptToLyricsHandler();
-        }, 500);
-      } else {
-        throw new Error('No transcript content received');
-      }
-    } catch (error) {
-      console.error('Error fetching transcript:', error);
-      let errorMessage = 'Failed to fetch transcript. ';
-      if (error.message.includes('401')) {
-        errorMessage += 'Invalid API key.';
-      } else if (error.message.includes('404')) {
-        errorMessage += 'Video not found or no transcript available.';
-      } else if (error.message.includes('429')) {
-        errorMessage += 'Rate limit exceeded. Please try again later.';
-      } else {
-        errorMessage += 'This probably means this song does not have transcripts.';
-      }
-      this.showNotification(errorMessage, 'error');
-    } finally {
-      loadingIndicator.style.display = 'none';
-      autoFetchBtn.disabled = false;
-      autoFetchBtn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> Auto-Fetch Transcript';
-    }
-  }
-  populateTranscriptLangDropdown(langs, currentLang) {
-    const langSelect = document.getElementById('transcriptLangSelect');
-    const switchBtn = document.getElementById('switchLangBtn');
-    if (!langSelect) {
-      return;
-    }
-    const langNames = {
-      en: 'English',
-      es: 'Spanish',
-      fr: 'French',
-      de: 'German',
-      pt: 'Portuguese',
-      it: 'Italian',
-      ja: 'Japanese',
-      ko: 'Korean',
-      zh: 'Chinese',
-      ar: 'Arabic',
-      hi: 'Hindi',
-      ru: 'Russian',
-      tr: 'Turkish',
-      nl: 'Dutch',
-      pl: 'Polish',
-      sv: 'Swedish',
-      da: 'Danish',
-      fi: 'Finnish',
-      no: 'Norwegian',
-      id: 'Indonesian',
-      th: 'Thai',
-      vi: 'Vietnamese',
-      uk: 'Ukrainian',
-      cs: 'Czech',
-      ro: 'Romanian',
-      hu: 'Hungarian',
-      el: 'Greek'
-    };
-    const newSelect = langSelect.cloneNode(false);
-    langSelect.parentNode.replaceChild(newSelect, langSelect);
-    newSelect.innerHTML = '';
-    langs.forEach(code => {
-      const option = document.createElement('option');
-      option.value = code;
-      option.textContent = langNames[code] || code.toUpperCase();
-      if (code === currentLang) {
-        option.selected = true;
-      }
-      newSelect.appendChild(option);
-    });
-    newSelect.addEventListener('change', e => {
-      this.autoFetchTranscript();
-    });
-    if (switchBtn) {
-      if (langs.length > 1) {
-        switchBtn.style.display = 'flex';
-        const newBtn = switchBtn.cloneNode(true);
-        switchBtn.parentNode.replaceChild(newBtn, switchBtn);
-        newBtn.addEventListener('click', () => {
-          newSelect.focus();
-          newSelect.size = newSelect.options.length;
-          newSelect.addEventListener('blur', () => {
-            newSelect.size = 1;
-          }, {
-            once: true
-          });
-        });
-      } else {
-        switchBtn.style.display = 'none';
-      }
-    }
-  }
-  addTimestampsToPlainText(plainText) {
-    try {
-      const lines = plainText.split('\n').filter(line => line.trim());
-      const formattedLines = [];
-      let currentTime = 0;
-      const secondsPerLine = 3.5;
-      for (const line of lines) {
-        if (line.trim()) {
-          const minutes = Math.floor(currentTime / 60);
-          const seconds = Math.floor(currentTime % 60);
-          formattedLines.push(`${minutes}:${seconds.toString().padStart(2, '0')}`);
-          formattedLines.push(line.trim());
-          formattedLines.push('');
-          const wordCount = line.split(' ').length;
-          currentTime += Math.max(secondsPerLine, wordCount * 0.5);
-        }
-      }
-      return formattedLines.join('\n');
-    } catch (error) {
-      console.error('Error adding timestamps to plain text:', error);
-      return plainText;
-    }
-  }
-  formatSupadataTranscriptForConversion(transcriptArray) {
-    try {
-      const formattedLines = [];
-      for (const segment of transcriptArray) {
-        if (segment.offset !== undefined && segment.text) {
-          const totalSeconds = Math.floor(segment.offset / 1e3);
-          const minutes = Math.floor(totalSeconds / 60);
-          const seconds = totalSeconds % 60;
-          formattedLines.push(`${minutes}:${seconds.toString().padStart(2, '0')}`);
-          formattedLines.push(segment.text.trim());
-          formattedLines.push('');
-        }
-      }
-      return formattedLines.join('\n');
-    } catch (error) {
-      console.error('Error formatting Supadata transcript:', error);
-      return '';
-    }
-  }
-  formatLyricText(text) {
-    text = text.replace(/♪/g, '').trim();
-    text = text.replace(/\n/g, ' ').replace(/\s+/g, ' ').trim();
-    text = text.toLowerCase();
-    text = text.charAt(0).toUpperCase() + text.slice(1);
-    text = text.replace(/\bi\b/g, 'I');
-    text = text.replace(/([.!?]\s+)([a-z])/g, (match, punctuation, letter) => punctuation + letter.toUpperCase());
-    return text;
   }
   toggleVideoFullscreen() {
     this.isVideoFullscreen = !this.isVideoFullscreen;
