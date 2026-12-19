@@ -486,7 +486,7 @@ class LyricsEditor {
     const words = this.step === 'words';
     this.backBtn.hidden = words;
     this.nextBtn.hidden = !words;
-    this.shareBtn.hidden = words || !this.lines.length || this.timedCount() !== this.lines.length;
+    this.shareBtn.hidden = !this.lines.length || this.timedCount() !== this.lines.length;
     const count = words ? this.rowsFromText(this.textArea.value).length : this.lines.length;
     const timed = words ? null : this.timedCount();
     this.saveBtn.disabled = false;
@@ -1541,11 +1541,23 @@ class LyricsEditor {
     if (this.networkBlocked()) {
       return;
     }
+    if (this.step === 'words') {
+      this.syncLinesFromWords();
+      this.syncFooter();
+    }
     if (!this.lines.length || this.timedCount() !== this.lines.length) {
       this.setStatus('Time every line before sharing. LRCLIB only gets timings you tapped yourself, never guessed ones.', 'warn');
       return;
     }
-    const duration = this.duration();
+    if (this.step !== 'timing') {
+      this.showStep('timing');
+    }
+    this.shareBtn.disabled = true;
+    const duration = await this.waitForDuration();
+    this.shareBtn.disabled = false;
+    if (this.destroyed || this.step !== 'timing') {
+      return;
+    }
     if (!duration || !this.player.source) {
       this.setStatus('Load the recording you timed against first (offline file, audio file or YouTube), so LRCLIB gets its exact length.', 'warn');
       return;
@@ -1568,6 +1580,18 @@ class LyricsEditor {
     } finally {
       this.shareBtn.disabled = false;
     }
+  }
+
+  async waitForDuration() {
+    const started = Date.now();
+    while (!this.destroyed && !this.duration() && (this.player.source || Date.now() - started < 2000) && Date.now() - started < 15000) {
+      this.setStatus('Loading the recording you timed against…');
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
+    if (!this.destroyed) {
+      this.syncFooter();
+    }
+    return this.duration();
   }
 
   async save() {
