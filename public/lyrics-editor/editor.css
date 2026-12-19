@@ -211,7 +211,16 @@
   font-weight: var(--ui-weight-semibold);
 }
 
+.lyr-tap__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+}
+
 .lyr-tap__line {
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-sunken);
   color: var(--text-primary);
   font-size: 1.6rem;
   font-weight: var(--ui-weight-semibold);
@@ -219,15 +228,41 @@
   overflow-wrap: anywhere;
 }
 
-.lyr-tap.is-done .lyr-tap__line {
-  font-size: var(--ui-font-lg);
+.lyr-tap__line.is-idle {
+  color: var(--text-secondary);
 }
 
+.lyr-tap__next.is-target {
+  color: var(--text-primary);
+  font-weight: var(--ui-weight-semibold);
+}
+
+.lyr-tap__prev,
 .lyr-tap__next {
   min-height: 1.4em;
+  padding-inline: var(--ui-space-3);
   color: var(--text-secondary);
   font-size: var(--ui-font-lg);
+  line-height: 1.4;
   overflow-wrap: anywhere;
+}
+
+.lyr-tap__prev::before,
+.lyr-tap__next::before {
+  content: attr(data-caption);
+  display: inline-block;
+  min-width: 4.75rem;
+  margin-right: var(--ui-space-2);
+  font-size: var(--ui-font-xs);
+  font-weight: var(--ui-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.lyr-tap__prev:empty::before,
+.lyr-tap__next:empty::before {
+  visibility: hidden;
 }
 
 .lyr-tap__actions {

@@ -271,8 +271,13 @@ class LyricsEditor {
 
     const tap = el('div', 'lyr-tap');
     this.tapLabel = el('div', 'lyr-tap__label');
+    const tapLines = el('div', 'lyr-tap__lines');
+    this.tapPrev = el('div', 'lyr-tap__prev');
     this.tapLine = el('div', 'lyr-tap__line');
     this.tapNext = el('div', 'lyr-tap__next');
+    this.tapPrev.dataset.caption = 'Before';
+    this.tapNext.dataset.caption = 'Next';
+    tapLines.append(this.tapPrev, this.tapLine, this.tapNext);
     const tapActions = el('div', 'lyr-tap__actions');
     this.tapBtn = button('Tap', { icon: 'fa-hand-pointer', variant: 'primary', size: '', className: 'lyr-tap__btn', title: 'Mark the start of this line at the current moment' });
     this.tapBtn.append(kbd('Space'));
@@ -282,7 +287,7 @@ class LyricsEditor {
     this.undoBtn.addEventListener('click', () => this.undo());
     tapActions.append(this.tapBtn, this.undoBtn);
     const tapHelp = el('p', 'lyr-tap__help', 'Play the song and press Tap the moment each line starts. Drag the blocks below or use the arrows in the list to fine-tune.');
-    tap.append(this.tapLabel, this.tapLine, this.tapNext, tapActions, tapHelp);
+    tap.append(this.tapLabel, tapLines, tapActions, tapHelp);
     stage.append(mediaCol, tap);
 
     const transport = el('div', 'lyr-transport');
@@ -908,30 +913,36 @@ class LyricsEditor {
 
   renderTap() {
     const total = this.lines.length;
-    this.tapLine.parentElement.classList.toggle('is-done', this.cursor >= total);
-    if (this.cursor >= total) {
-      this.tapLabel.textContent = 'Every line has a time';
-      this.tapLine.textContent = 'All done. Press Save, or pick a line in the list to re-time it.';
-      this.tapNext.textContent = '';
-      this.tapBtn.disabled = true;
+    const text = index => this.lines[index]?.text || '';
+    const done = this.cursor >= total;
+    const live = this.liveIndex >= 0 && this.liveIndex < total ? this.liveIndex : -1;
+    const target = !done && live + 1 === this.cursor;
+    if (done) {
+      this.tapLabel.textContent = 'Every line has a time. Play to check them, or pick a line in the list to re-time it.';
+    } else if (target || live < 0 && this.cursor === 0) {
+      this.tapLabel.textContent = `Tap when the next line starts (line ${this.cursor + 1} of ${total})`;
     } else {
-      this.tapLabel.textContent = `Line ${this.cursor + 1} of ${total}: tap when it starts`;
-      this.tapLine.textContent = this.lines[this.cursor].text;
-      this.tapNext.textContent = this.lines[this.cursor + 1] ? `Then: ${this.lines[this.cursor + 1].text}` : 'This is the last line.';
-      this.tapBtn.disabled = false;
+      this.tapLabel.textContent = `Tap marks line ${this.cursor + 1} of ${total}: “${text(this.cursor)}”`;
     }
+    this.tapPrev.textContent = text(live - 1);
+    this.tapLine.textContent = live >= 0 ? text(live) : '♪';
+    this.tapLine.classList.toggle('is-idle', live < 0);
+    this.tapNext.textContent = text(live + 1);
+    this.tapNext.classList.toggle('is-target', target || live < 0 && this.cursor === 0);
+    this.tapNext.dataset.caption = this.tapNext.classList.contains('is-target') ? 'Tap next' : 'Next';
+    this.tapBtn.disabled = done;
     this.undoBtn.disabled = !this.history.length;
   }
 
   setCursor(index, { select = true, seek = false } = {}) {
-    if (index < 0 || index >= this.lines.length) {
+    if (index < 0 || index > this.lines.length) {
       return;
     }
     this.cursor = index;
-    if (select) {
+    if (select && index < this.lines.length) {
       this.select(index);
     }
-    if (seek && this.lines[index].time !== null && this.ready()) {
+    if (seek && this.lines[index] && this.lines[index].time !== null && this.ready()) {
       this.seek(this.lines[index].time);
     }
     this.renderTap();
@@ -1280,6 +1291,7 @@ class LyricsEditor {
         this.blockFor(live)?.classList.add('is-live');
       }
       this.liveIndex = live;
+      this.renderTap();
     }
   }
 
