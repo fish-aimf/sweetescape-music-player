@@ -68,6 +68,12 @@ function formatClock(seconds, precise = true) {
   return precise ? `${minutes}:${secs}.${String(rest % 100).padStart(2, '0')}` : `${minutes}:${secs}`;
 }
 
+function lrcTag(seconds) {
+  const whole = Math.max(0, Math.round((seconds || 0) * 100));
+  const rest = whole % 6000;
+  return `[${String(Math.floor(whole / 6000)).padStart(2, '0')}:${String(Math.floor(rest / 100)).padStart(2, '0')}.${String(rest % 100).padStart(2, '0')}]`;
+}
+
 function parseClock(text) {
   const value = String(text || '').trim();
   if (!value) {
@@ -177,10 +183,12 @@ class LyricsEditor {
     this.backBtn.addEventListener('click', () => this.showStep('words'));
     this.nextBtn = button('Add timings', { icon: 'fa-stopwatch', size: '' });
     this.nextBtn.addEventListener('click', () => this.showStep('timing'));
+    this.shareBtn = button('Share to LRCLIB', { icon: 'fa-cloud-arrow-up', size: '', title: 'Send these timings to LRCLIB, the free lyrics library, so other people get them too' });
+    this.shareBtn.addEventListener('click', () => this.shareToLrclib());
     this.saveBtn = button('Save lyrics', { icon: 'fa-floppy-disk', variant: 'primary', size: '' });
     this.saveBtn.addEventListener('click', () => this.save());
     const actions = el('div', 'lyr-footer-actions');
-    actions.append(this.backBtn, this.nextBtn, this.saveBtn);
+    actions.append(this.backBtn, this.nextBtn, this.shareBtn, this.saveBtn);
     this.dialog.addFooter(this.status, actions).classList.add('lyr-footer');
   }
 
@@ -353,21 +361,21 @@ class LyricsEditor {
   parseRow(row) {
     const trailing = row.match(/^(.*?)\s*\[(\d+):(\d{1,2}(?:\.\d+)?)\]\s*$/);
     if (trailing && trailing[1].trim()) {
-      return { text: trailing[1].trim(), time: Number(trailing[2]) * 60 + Number(trailing[3]) };
+      return [ { text: trailing[1].trim(), time: Number(trailing[2]) * 60 + Number(trailing[3]) } ];
     }
-    const leading = row.match(/^\s*\[(\d+):(\d{1,2}(?:[.:]\d+)?)\]\s*(.*)$/);
+    const leading = row.match(/^\s*((?:\[\d+:\d{1,2}(?:[.:]\d+)?\]\s*)+)(.*)$/);
     if (leading) {
-      const text = leading[3].replace(/^(\s*\[\d+:\d+(?:[.:]\d+)?\])+/, '').trim();
-      return text ? { text, time: Number(leading[1]) * 60 + Number(leading[2].replace(':', '.')) } : null;
+      const text = leading[2].replace(/<\d+:\d{1,2}(?:[.:]\d+)?>/g, '').replace(/\s+/g, ' ').trim();
+      return text ? [ ...leading[1].matchAll(/\[(\d+):(\d{1,2}(?:[.:]\d+)?)\]/g) ].map(tag => ({ text, time: Number(tag[1]) * 60 + Number(tag[2].replace(':', '.')) })) : [];
     }
     if (/^\[[a-z]+:.*\]$/i.test(row)) {
-      return null;
+      return [];
     }
-    return { text: row, time: null };
+    return [ { text: row, time: null } ];
   }
 
   rowsFromText(text) {
-    return String(text || '').split(/\r?\n/).map(row => row.trim()).filter(Boolean).map(row => this.parseRow(row)).filter(Boolean);
+    return String(text || '').split(/\r?\n/).map(row => row.trim()).filter(Boolean).flatMap(row => this.parseRow(row));
   }
 
   setLinesFromText(text) {
@@ -473,6 +481,7 @@ class LyricsEditor {
     const words = this.step === 'words';
     this.backBtn.hidden = words;
     this.nextBtn.hidden = !words;
+    this.shareBtn.hidden = words || !this.lines.length || this.timedCount() !== this.lines.length;
     const count = words ? this.rowsFromText(this.textArea.value).length : this.lines.length;
     const timed = words ? null : this.timedCount();
     this.saveBtn.disabled = false;
@@ -1510,10 +1519,43 @@ class LyricsEditor {
       index = end - 1;
     }
     return {
-      text: lines.map(line => `${line.text} [${this.app.formatLyricTime(line.time)}]`).join('\n'),
+      text: lines.map(line => `${lrcTag(line.time)}${line.text}`).join('\n'),
       filled,
       timed: true
     };
+  }
+
+  async shareToLrclib() {
+    if (this.networkBlocked()) {
+      return;
+    }
+    if (!this.lines.length || this.timedCount() !== this.lines.length) {
+      this.setStatus('Time every line before sharing. LRCLIB only gets timings you tapped yourself, never guessed ones.', 'warn');
+      return;
+    }
+    const duration = this.duration();
+    if (!duration || !this.player.source) {
+      this.setStatus('Load the recording you timed against first (offline file, audio file or YouTube), so LRCLIB gets its exact length.', 'warn');
+      return;
+    }
+    this.pause();
+    this.shareBtn.disabled = true;
+    try {
+      const module = await import('/lrclib/publish.js');
+      await module.open(this.app, {
+        song: this.song,
+        lines: this.lines.map(line => ({ text: line.text, time: line.time })).sort((a, b) => a.time - b.time),
+        duration,
+        source: this.player.source,
+        fileName: this.player.fileName,
+        videoId: this.player.source === 'youtube' ? this.song.videoId : ''
+      });
+    } catch (error) {
+      console.error('LRCLIB sharing failed to load:', error);
+      this.app.showNotification('Sharing to LRCLIB could not load. Check your connection and try again.', 'error');
+    } finally {
+      this.shareBtn.disabled = false;
+    }
   }
 
   async save() {

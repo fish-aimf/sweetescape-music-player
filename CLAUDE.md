@@ -16,10 +16,11 @@ There is no bundler, no package.json, no test suite. Edit the file, reload the p
 | `public/manifest.webmanifest` + `public/icons/` | Makes the app installable (Chrome/Edge); Lite is a shortcut on the icon. Icons are PNGs rendered from `favicon.svg` |
 | `public/sw.js` | Service worker. `STATIC_ASSETS` must list any new top-level asset; `NETWORK_ONLY_PREFIXES` lists paths it must never cache |
 | `public/introduction.html`, `public/tutorial.html` | Static SEO pages served at `/introduction` and `/tutorial`, styled by `public/learn/learn.css`, screenshots in `public/learn/shots/` |
-| `public/lyrics-editor/` | The lyrics editor (`editor.js` module, `editor.css`), loaded with `import()` by `openLyricsEditor()` the first time someone adds or edits lyrics. Precached by `sw.js` so it works offline. Timed lyrics are stored as `text [m:ss.cc]` per line (hundredths optional); every reader goes through `parseTimedLyrics()` (`lite.js`, `lyric-player.html` and `karaoke-encoder.js` carry their own copy of the same regex) |
+| `public/lyrics-editor/` | The lyrics editor (`editor.js` module, `editor.css`), loaded with `import()` by `openLyricsEditor()` the first time someone adds or edits lyrics. Precached by `sw.js` so it works offline. Timed lyrics are stored as standard LRC, `[mm:ss.cc]text` per line. The old `text [m:ss.cc]` form is still read everywhere (old backups, Lite before the app has run) and `normalizeLyricsText()` converts it on load and on every save; every reader goes through `parseTimedLyrics()` (`lite.js`, `lyric-player.html` and `editor.js` carry their own copy of the same regexes) |
+| `public/lrclib/` | Share to LRCLIB (`publish.js`, `publish.css`, `pow-worker.js`), loaded with `import()` from the lyrics editor's Share button. Never cached (`/lrclib/` is network-only in `sw.js` and `no-store` in `vercel.json`). The browser looks LRCLIB up directly and solves the proof of work in Web Workers; `api/lrclib.js` relays the challenge and the publish, because LRCLIB's CORS does not allow the `X-Publish-Token` header. The relay re-validates the LRC and refuses a track LRCLIB already has timings for. The public LRCLIB app id lives in `api/_lib/lrclib.js` and `publish.js` |
 | `public/guide/` | Guide mode (`guide.js` module, `guide.json` content, `guide.css`). Fetched only on Alt+Shift+G or `/?guide`, never cached |
 | `public/share/` | Share links, loaded with `import()` from `openShareLink()` only when someone shares or opens one. `settings.js` handles `/settings/…` and `/theme/…`, `lists.js` handles `/queue/…` and `/mix/…`, `common.js` holds the codec and dialogs, `share.css` the styles. `checkIncomingLink()` routes those paths plus `/add?url=`, `/search?q=` and bare `/settings`; each path needs a rewrite in `vercel.json` and an entry in `APP_ROUTES` in `sw.js`, which serves the cached app shell for them without caching the link. `vercel.json` sends `/share/*` `no-store` and the service worker skips it. A new setting in the `settings` store is shared automatically if it is a boolean, number or short word; objects, arrays, colours and anything device-specific need an entry in `KIND`, a cleaner, or `DEVICE_KEYS` |
-| `api/` | Vercel serverless functions (`youtube`, `deezer`, `lyrics`, `shazam`, `download`, `count`, `access`, `song/[videoId]`, `youtube-iframe-api`, `playlist-card`). `playlist-card` answers `/playlist/…` only for link-preview crawlers (a user-agent rewrite in `vercel.json`); people still get `index.html` |
+| `api/` | Vercel serverless functions (`youtube`, `deezer`, `lyrics`, `lrclib`, `shazam`, `download`, `count`, `access`, `song/[videoId]`, `youtube-iframe-api`, `playlist-card`). `playlist-card` answers `/playlist/…` only for link-preview crawlers (a user-agent rewrite in `vercel.json`); people still get `index.html` |
 | `rpc/` | SweetEscape RPC, the Discord tray app (`sweetescape_rpc.pyw`) with hash-pinned requirements. Released as an exe by `.github/workflows/rpc-release.yml` on an `rpc-vX.Y.Z` tag; bump `VERSION` there and `DISCORD_APP_VERSION` in `script.js` together. Read `rpc/README.md` before changing what it accepts |
 | `public/llms.txt` | Plain-text summary of the site for AI assistants; keep it in step with `introduction.html` |
 | `vercel.json` | Rewrites + `Cache-Control`. `script.js`, the CSS and the favicon keep fixed names, so they are sent `max-age=0, must-revalidate`; never mark them `immutable` or clients stay stale. New versions reach open tabs through `SW_UPDATED` and the Refresh prompt (`showUpdatePrompt`) |
@@ -62,7 +63,7 @@ usage (its rate limit only stops runaway scripts). Repeats are still served from
 - `api/youtube.js`, `api/deezer.js` and `api/lyrics.js` set `s-maxage` on successful
   responses only. Errors, quota failures and Deezer's `artist_radio` (random on purpose, it
   powers Mix Lab's New picks) are never cached. Keep that split when adding a type.
-- `api/lyrics.js` tries LRCLIB (free, often timed), then the RapidAPI services in quota order (Musixmatch scraper,
+- `api/lyrics.js` tries LRCLIB (free, often timed; first by exact duration, sending the `Lrclib-App-Id` header from `api/_lib/lrclib.js`), then the RapidAPI services in quota order (Musixmatch scraper,
   Genius22, Genius Song Lyrics, lyrics.ovh, Musixmatch Song Lyrics), all inside an 8.5 s budget. One
   `RAPIDAPI_KEY_n` works for every RapidAPI service; a key that answers 401/403/429 is benched per host for an
   hour, a provider that errors or times out is benched for five minutes. A 404 is edge-cached only when every
@@ -80,7 +81,7 @@ usage (its rate limit only stops runaway scripts). Repeats are still served from
   `integrity` + `crossorigin="anonymous"`. Hash with
   `curl -sL URL | openssl dgst -sha384 -binary | openssl base64 -A`. GitHub Actions are pinned to a
   commit SHA, never a tag.
-- `api/youtube`, `deezer`, `lyrics`, `shazam`, `download` and `count` call `rateLimit(req, res, name)`
+- `api/youtube`, `deezer`, `lyrics`, `lrclib`, `shazam`, `download` and `count` call `rateLimit(req, res, name)`
   from `api/_lib/rate-limit.js` before going upstream. Limits per IP live in `RULES`: an in-memory
   token bucket per instance (zero latency) plus, for the RapidAPI-backed ones, an hourly counter in the
   `VISITOR_KV` Upstash store that fails open after 400 ms. Edge-cached hits never reach the function, so

@@ -371,6 +371,43 @@ class LitePlayer {
       this.highlightLyric(currentTime);
     }
   }
+  parseLyrics(text) {
+    const parsed = [];
+    text.split(/\r?\n/).forEach(raw => {
+      const line = raw.trim();
+      if (!line) {
+        return;
+      }
+      const tail = line.match(/^(.*?)\s*\[(\d+):(\d{1,2}(?:\.\d+)?)\]\s*$/);
+      if (tail && tail[1].trim()) {
+        parsed.push({
+          text: tail[1].trim(),
+          time: Number(tail[2]) * 60 + Number(tail[3])
+        });
+        return;
+      }
+      const head = line.match(/^((?:\[\d+:\d{1,2}(?:[.:]\d+)?\]\s*)+)(.*)$/);
+      if (head) {
+        const words = head[2].replace(/<\d+:\d{1,2}(?:[.:]\d+)?>/g, '').replace(/\s+/g, ' ').trim();
+        if (words) {
+          for (const tag of head[1].matchAll(/\[(\d+):(\d{1,2}(?:[.:]\d+)?)\]/g)) {
+            parsed.push({
+              text: words,
+              time: Number(tag[1]) * 60 + Number(tag[2].replace(':', '.'))
+            });
+          }
+        }
+        return;
+      }
+      if (!/^\[[a-z]+:.*\]$/i.test(line)) {
+        parsed.push({
+          text: line,
+          time: null
+        });
+      }
+    });
+    return parsed;
+  }
   formatTime(seconds) {
     const whole = Math.floor(seconds);
     return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
@@ -384,18 +421,9 @@ class LitePlayer {
       host.replaceChildren(this.el('p', 'no-lyrics-message', this.current ? 'No lyrics for this song' : 'No song playing'));
       return;
     }
-    const lines = text.split('\n').map(line => line.trim()).filter(Boolean);
-    const timed = lines.some(line => /\[\d+:\d{1,2}(?:\.\d+)?\]\s*$/.test(line));
-    const parsed = lines.map(line => {
-      const match = line.match(/^(.*?)\s*\[(\d+):(\d{1,2}(?:\.\d+)?)\]\s*$/);
-      return match ? {
-        text: match[1].trim(),
-        time: Number(match[2]) * 60 + Number(match[3])
-      } : {
-        text: line,
-        time: null
-      };
-    }).filter(line => !timed || line.time !== null);
+    const all = this.parseLyrics(text);
+    const timed = all.some(line => line.time !== null);
+    const parsed = timed ? all.filter(line => line.time !== null).sort((a, b) => a.time - b.time) : all;
     const display = this.el('div', 'lyrics-display');
     const rows = parsed.map(line => this.el('div', 'lyric-line', line.text));
     display.append(...rows);

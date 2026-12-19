@@ -1918,7 +1918,13 @@ class AdvancedMusicPlayer {
       request.onsuccess = () => {
         const raw = request.result || [];
         const needsMigration = raw.some(song => song.favorite === undefined || song.lyrics === undefined || song.author === undefined);
+        const relyriced = [];
         this.songLibrary = raw.map(song => {
+          const lrc = this.normalizeLyricsText(song.lyrics);
+          if (lrc !== song.lyrics) {
+            song.lyrics = lrc;
+            relyriced.push(song);
+          }
           if (song.favorite === undefined) {
             song.favorite = false;
           }
@@ -1932,6 +1938,8 @@ class AdvancedMusicPlayer {
         });
         if (needsMigration) {
           this.saveSongLibrary().then(resolve).catch(reject);
+        } else if (relyriced.length) {
+          this.saveSongs(relyriced).catch(error => console.warn('Could not store lyrics in LRC format:', error)).then(resolve);
         } else {
           resolve();
         }
@@ -1971,6 +1979,24 @@ class AdvancedMusicPlayer {
         };
       } catch (error) {
         console.error('Exception in saveSongLibrary:', error);
+        reject(error);
+      }
+    });
+  }
+  saveSongs(songs) {
+    this._artistIndexCache = null;
+    return new Promise((resolve, reject) => {
+      if (!this.db) {
+        reject(new Error('Database not initialized'));
+        return;
+      }
+      try {
+        const transaction = this.db.transaction([ 'songLibrary' ], 'readwrite');
+        const store = transaction.objectStore('songLibrary');
+        songs.forEach(song => store.put(song));
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = e => reject(new Error('Failed to save songs: ' + e.target.error.message));
+      } catch (error) {
         reject(error);
       }
     });
@@ -2023,6 +2049,17 @@ class AdvancedMusicPlayer {
       const request = store.getAll();
       request.onsuccess = () => {
         this.playlists = request.result || [];
+        let relyriced = false;
+        this.playlists.forEach(playlist => (Array.isArray(playlist?.songs) ? playlist.songs : []).forEach(song => {
+          const lrc = this.normalizeLyricsText(song?.lyrics);
+          if (lrc !== song?.lyrics) {
+            song.lyrics = lrc;
+            relyriced = true;
+          }
+        }));
+        if (relyriced) {
+          this.savePlaylists().catch(error => console.warn('Could not store playlist lyrics in LRC format:', error));
+        }
         this.syncFavoritesOnLoad().then(() => resolve()).catch(error => {
           console.error('Error syncing favorites playlist:', error);
           resolve();
@@ -5708,6 +5745,7 @@ class AdvancedMusicPlayer {
     document.body.appendChild(modal);
   }
   updateSongDetails(songId, newName, newAuthor, newVideoId, newLyrics = '', localFileHandle = undefined, localFileName = undefined) {
+    newLyrics = this.normalizeLyricsText(newLyrics);
     return new Promise((resolve, reject) => {
       try {
         const songIndex = this.songLibrary.findIndex(song => song.id === songId);
@@ -10251,7 +10289,7 @@ class AdvancedMusicPlayer {
       if (response.ok && data.lyrics) {
         return {
           lyrics: this.decodeHtmlEntities(data.lyrics),
-          synced: data.synced ? this.decodeHtmlEntities(data.synced) : null,
+          synced: data.synced ? this.normalizeLyricsText(this.decodeHtmlEntities(data.synced)) : null,
           source: data.source || 'the web'
         };
       }
@@ -10302,27 +10340,40 @@ class AdvancedMusicPlayer {
     this.saveSetting('autoFetchLyrics', this.autoFetchLyrics).catch(error => console.error('Error saving lyrics setting:', error));
   }
   parseTimedLyrics(text) {
-    const parsed = String(text || '').split(/\r?\n/).map(row => row.trim()).filter(Boolean).map(row => {
+    const parsed = [];
+    String(text || '').split(/\r?\n/).forEach(raw => {
+      const row = raw.trim();
+      if (!row) {
+        return;
+      }
       const tail = row.match(/^(.*?)\s*\[(\d+):(\d{1,2}(?:\.\d+)?)\]\s*$/);
       if (tail && tail[1].trim()) {
-        return {
+        parsed.push({
           text: tail[1].trim(),
           time: Number(tail[2]) * 60 + Number(tail[3])
-        };
+        });
+        return;
       }
-      const head = row.match(/^\[(\d+):(\d{1,2}(?:[.:]\d+)?)\]\s*(.*)$/);
+      const head = row.match(/^((?:\[\d+:\d{1,2}(?:[.:]\d+)?\]\s*)+)(.*)$/);
       if (head) {
-        const words = head[3].replace(/^(\s*\[\d+:\d+(?:[.:]\d+)?\])+/, '').trim();
-        return words ? {
-          text: words,
-          time: Number(head[1]) * 60 + Number(head[2].replace(':', '.'))
-        } : null;
+        const words = head[2].replace(/<\d+:\d{1,2}(?:[.:]\d+)?>/g, '').replace(/\s+/g, ' ').trim();
+        if (words) {
+          for (const tag of head[1].matchAll(/\[(\d+):(\d{1,2}(?:[.:]\d+)?)\]/g)) {
+            parsed.push({
+              text: words,
+              time: Number(tag[1]) * 60 + Number(tag[2].replace(':', '.'))
+            });
+          }
+        }
+        return;
       }
-      return /^\[[a-z]+:.*\]$/i.test(row) ? null : {
-        text: row,
-        time: null
-      };
-    }).filter(Boolean);
+      if (!/^\[[a-z]+:.*\]$/i.test(row)) {
+        parsed.push({
+          text: row,
+          time: null
+        });
+      }
+    });
     const timed = parsed.some(line => line.time !== null);
     return {
       timed,
@@ -10332,11 +10383,25 @@ class AdvancedMusicPlayer {
       }))
     };
   }
-  formatLyricTime(seconds) {
+  lrcTag(seconds) {
     const whole = Math.max(0, Math.round(seconds * 100));
     const rest = whole % 6000;
-    const hundredths = rest % 100;
-    return `${Math.floor(whole / 6000)}:${String(Math.floor(rest / 100)).padStart(2, '0')}${hundredths ? '.' + String(hundredths).padStart(2, '0') : ''}`;
+    return `[${String(Math.floor(whole / 6000)).padStart(2, '0')}:${String(Math.floor(rest / 100)).padStart(2, '0')}.${String(rest % 100).padStart(2, '0')}]`;
+  }
+  normalizeLyricsText(text) {
+    if (typeof text !== 'string' || !text.includes(']')) {
+      return text;
+    }
+    let changed = false;
+    const rows = text.split(/\r?\n/).map(row => {
+      const tail = row.match(/^(.*?)\s*\[(\d+):(\d{1,2}(?:\.\d+)?)\]\s*$/);
+      if (!tail || !tail[1].trim() || /^\s*\[\d+:\d/.test(row)) {
+        return row;
+      }
+      changed = true;
+      return this.lrcTag(Number(tail[2]) * 60 + Number(tail[3])) + tail[1].trim();
+    });
+    return changed ? rows.join('\n') : text;
   }
   _startLyricsInterval() {
     clearInterval(this.lyricsInterval);

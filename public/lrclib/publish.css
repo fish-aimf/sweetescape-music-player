@@ -1,0 +1,126 @@
+.lrclib-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+
+.lrclib-note,
+.lrclib-check,
+.lrclib-status {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--ui-font-sm);
+}
+
+.lrclib-recording__text,
+.lrclib-recording__length,
+.lrclib-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+
+.lrclib-recording__text {
+  flex: 1 1 auto;
+}
+
+.lrclib-recording__text span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+  font-size: var(--ui-font-sm);
+}
+
+.lrclib-recording__length {
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.lrclib-recording__length span,
+.lrclib-field__label {
+  color: var(--text-secondary);
+  font-size: var(--ui-font-xs);
+}
+
+.lrclib-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--ui-space-3);
+}
+
+.lrclib-problems {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  margin: 0;
+  padding-left: var(--ui-space-5);
+  color: var(--error-color);
+  font-size: var(--ui-font-sm);
+}
+
+.lrclib-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.lrclib-tick {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  font-size: var(--ui-font-sm);
+  cursor: pointer;
+}
+
+.lrclib-tick input {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--accent-color);
+}
+
+.lrclib-problems[hidden],
+.lrclib-tick[hidden] {
+  display: none;
+}
+
+.lrclib-preview summary {
+  color: var(--text-secondary);
+  font-size: var(--ui-font-sm);
+  cursor: pointer;
+}
+
+.lrclib-preview__text {
+  max-height: 12rem;
+  margin: var(--ui-space-2) 0 0;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  overflow: auto;
+  border: var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-sunken);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: var(--ui-font-xs);
+  white-space: pre-wrap;
+}
+
+.lrclib-overlay .lrclib-footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.lrclib-status {
+  flex: 1 1 16rem;
+}
+
+.lrclib-status[data-tone="warn"] {
+  color: var(--error-color);
+}
+
+.lrclib-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}

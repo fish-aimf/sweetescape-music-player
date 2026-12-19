@@ -157,7 +157,7 @@
         
         <div class="section">
             <h2>Enter Timed Lyrics</h2>
-            <textarea id="timedLyricsInput" placeholder="Enter your timed lyrics here. Format: 'Lyric line [MM:SS]' (one per line)"></textarea>
+            <textarea id="timedLyricsInput" placeholder="Enter your timed lyrics here. LRC format: '[01:23.45]Lyric line' (one per line)"></textarea>
             <button onclick="lyricPlayer.processLyrics()">Load Lyrics</button>
         </div>
         
@@ -247,24 +247,29 @@
                 this.lyrics = [];
                 this.timings = [];
                 
-                const lines = lyricsText.split('\n').filter(line => line.trim() !== '');
-                
-                for (const line of lines) {
-                    const match = line.match(/^(.*?)\s*\[(\d+):(\d{1,2}(?:\.\d+)?)\]\s*$/);
-                    
-                    if (match) {
-                        const lyric = match[1].trim();
-                        const minutes = Number(match[2]);
-                        const seconds = Number(match[3]);
-                        const timeInSeconds = minutes * 60 + seconds;
-                        
-                        this.lyrics.push(lyric);
-                        this.timings.push(timeInSeconds);
+                const found = [];
+                for (const raw of lyricsText.split(/\r?\n/)) {
+                    const line = raw.trim();
+                    const tail = line.match(/^(.*?)\s*\[(\d+):(\d{1,2}(?:\.\d+)?)\]\s*$/);
+                    if (tail && tail[1].trim()) {
+                        found.push({ text: tail[1].trim(), time: Number(tail[2]) * 60 + Number(tail[3]) });
+                        continue;
+                    }
+                    const head = line.match(/^((?:\[\d+:\d{1,2}(?:[.:]\d+)?\]\s*)+)(.*)$/);
+                    const words = head ? head[2].replace(/<\d+:\d{1,2}(?:[.:]\d+)?>/g, '').replace(/\s+/g, ' ').trim() : '';
+                    if (words) {
+                        for (const tag of head[1].matchAll(/\[(\d+):(\d{1,2}(?:[.:]\d+)?)\]/g)) {
+                            found.push({ text: words, time: Number(tag[1]) * 60 + Number(tag[2].replace(':', '.')) });
+                        }
                     }
                 }
+                found.sort((a, b) => a.time - b.time).forEach(line => {
+                    this.lyrics.push(line.text);
+                    this.timings.push(line.time);
+                });
                 
                 if (this.lyrics.length === 0) {
-                    alert("No valid timed lyrics found. Please use the format: 'Lyric line [MM:SS]'");
+                    alert("No valid timed lyrics found. Please use the LRC format: '[01:23.45]Lyric line'");
                     return;
                 }
                 

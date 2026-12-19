@@ -130,15 +130,14 @@ const KaraokeEncoder = {
 
   convertToSweetescapeLyrics(lines) {
     return lines
-      .map(line => `${line.text} [${this._formatTime(line.time)}]`)
+      .map(line => `[${this._formatTime(line.time)}]${line.text}`)
       .join('\n');
   },
 
   _formatTime(seconds) {
     const whole = Math.max(0, Math.round(seconds * 100));
     const rest = whole % 6000;
-    const hundredths = rest % 100;
-    return `${Math.floor(whole / 6000)}:${String(Math.floor(rest / 100)).padStart(2, '0')}${hundredths ? '.' + String(hundredths).padStart(2, '0') : ''}`;
+    return `${String(Math.floor(whole / 6000)).padStart(2, '0')}:${String(Math.floor(rest / 100)).padStart(2, '0')}.${String(rest % 100).padStart(2, '0')}`;
   }
 };
 

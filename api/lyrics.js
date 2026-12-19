@@ -1,11 +1,11 @@
 import { rateLimit } from './_lib/rate-limit.js';
+import { LRCLIB_HEADERS } from './_lib/lrclib.js';
 
 const KEYS = [process.env.RAPIDAPI_KEY_1, process.env.RAPIDAPI_KEY_2, process.env.RAPIDAPI_KEY_3].filter(Boolean);
 const KEY_BENCH_MS = 60 * 60 * 1000;
 const PROVIDER_BENCH_MS = 5 * 60 * 1000;
 const BUDGET_MS = 8500;
 const CALL_MS = 3500;
-const USER_AGENT = 'SweetEscape (https://sweetescape.vercel.app)';
 const FOUND_CACHE = 'public, s-maxage=604800, stale-while-revalidate=2592000';
 const MISSING_CACHE = 'public, s-maxage=86400';
 
@@ -88,16 +88,13 @@ export function cleanLyrics(text) {
   return kept.join('\n');
 }
 
-function formatTime(seconds) {
+function lrcTag(seconds) {
   const whole = Math.max(0, Math.round(seconds * 100));
-  const minutes = Math.floor(whole / 6000);
   const rest = whole % 6000;
-  const secs = String(Math.floor(rest / 100)).padStart(2, '0');
-  const hundredths = rest % 100;
-  return hundredths ? `${minutes}:${secs}.${String(hundredths).padStart(2, '0')}` : `${minutes}:${secs}`;
+  return `[${String(Math.floor(whole / 6000)).padStart(2, '0')}:${String(Math.floor(rest / 100)).padStart(2, '0')}.${String(rest % 100).padStart(2, '0')}]`;
 }
 
-export function lrcToTimed(lrc) {
+export function normalizeLrc(lrc) {
   const lines = [];
   for (const row of String(lrc || '').split(/\r?\n/)) {
     const tags = [...row.matchAll(/\[(\d+):(\d{1,2}(?:[.:]\d{1,3})?)\]/g)];
@@ -109,7 +106,7 @@ export function lrcToTimed(lrc) {
     }
   }
   lines.sort((a, b) => a.time - b.time);
-  return lines.length >= 3 ? lines.map(line => `${line.text} [${formatTime(line.time)}]`).join('\n') : null;
+  return lines.length >= 3 ? lines.map(line => `${lrcTag(line.time)}${line.text}`).join('\n') : null;
 }
 
 function keysInOrder(host) {
@@ -160,7 +157,7 @@ async function rapid(host, path, params, deadline) {
 
 async function lrclibJson(path, params, deadline) {
   const response = await get(`https://lrclib.net/api/${path}?${new URLSearchParams(params)}`, {
-    headers: { 'User-Agent': USER_AGENT, 'Lrclib-Client': USER_AGENT }
+    headers: LRCLIB_HEADERS
   }, deadline);
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`LRCLIB answered ${response.status}`);
@@ -182,23 +179,40 @@ function pickLrclib(records, terms, duration) {
   return scored[0]?.record || null;
 }
 
+function usable(record) {
+  return Boolean(record && !record.instrumental && (record.plainLyrics || record.syncedLyrics));
+}
+
 async function fromLrclib(terms, deadline, duration) {
+  const within = (found, seconds) => !(duration && found?.duration && Math.abs(found.duration - duration) > seconds);
+  const upgrades = (found) => Boolean(found?.syncedLyrics && duration && found.duration && within(found, 3));
   let record = null;
   if (terms.artist) {
-    const exact = await lrclibJson('get', { track_name: terms.title, artist_name: terms.artist }, deadline);
-    if (exact && !exact.instrumental && (exact.plainLyrics || exact.syncedLyrics) && !(duration && exact.duration && Math.abs(exact.duration - duration) > 20)) {
-      record = exact;
+    if (duration >= 1 && duration <= 3600) {
+      const matched = await lrclibJson('get', { track_name: terms.title, artist_name: terms.artist, duration: String(duration) }, deadline);
+      if (usable(matched)) {
+        record = matched;
+      }
     }
-    if (!record) {
-      record = pickLrclib(await lrclibJson('search', { track_name: terms.title, artist_name: terms.artist }, deadline), terms, duration);
+    if (!record?.syncedLyrics) {
+      const exact = await lrclibJson('get', { track_name: terms.title, artist_name: terms.artist }, deadline);
+      if (usable(exact) && within(exact, 20) && (!record || upgrades(exact))) {
+        record = exact;
+      }
+    }
+    if (!record || !record.syncedLyrics && duration) {
+      const picked = pickLrclib(await lrclibJson('search', { track_name: terms.title, artist_name: terms.artist }, deadline), terms, duration);
+      if (picked && (!record || upgrades(picked))) {
+        record = picked;
+      }
     }
   }
   if (!record) {
     record = pickLrclib(await lrclibJson('search', { q: terms.whole || terms.title }, deadline), terms, duration);
   }
   if (!record) return null;
-  const synced = lrcToTimed(record.syncedLyrics);
-  const lyrics = cleanLyrics(record.plainLyrics || (synced ? synced.replace(/\s*\[\d+:\d+(?:\.\d+)?\]$/gm, '') : ''));
+  const synced = normalizeLrc(record.syncedLyrics);
+  const lyrics = cleanLyrics(record.plainLyrics || (synced ? synced.replace(/^\[\d+:\d+(?:\.\d+)?\]/gm, '') : ''));
   return lyrics ? { lyrics, synced, title: record.trackName, artist: record.artistName } : null;
 }
 

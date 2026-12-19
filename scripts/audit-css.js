@@ -40,6 +40,11 @@ const GROUPS = [
     sources: [ 'public/lyrics-editor/editor.js' ]
   },
   {
+    label: 'lrclib',
+    css: [ 'public/lrclib/publish.css' ],
+    sources: [ 'public/lrclib/publish.js' ]
+  },
+  {
     label: 'lite',
     css: [ 'public/lite.css' ],
     sources: [ 'public/lite.html', 'public/lite.js' ]

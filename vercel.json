@@ -120,6 +120,12 @@
       ]
     },
     {
+      "source": "/lrclib/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
       "source": "/theme-gallery/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "no-store" }
