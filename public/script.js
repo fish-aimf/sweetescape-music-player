@@ -10283,6 +10283,7 @@ class AdvancedMusicPlayer {
     if (duration > 0) {
       params.set('duration', String(Math.round(duration)));
     }
+    params.set('v', '2');
     try {
       const response = await this.apiFetch(`/api/lyrics?${params}`);
       const data = await response.json().catch(() => ({}));

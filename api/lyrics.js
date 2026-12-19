@@ -26,6 +26,20 @@ function cleanTitle(text) {
     .trim();
 }
 
+const NOISE = /official|video|audio|lyrics?|visuali[sz]er|\bhd\b|\b4k\b|\bmv\b|explicit|\bclean\b|prod\.?|\bfeat\b|\bft\b/i;
+
+const VARIANT = /\b(remix|mix|edit|live|acoustic|instrumental|karaoke|cover|remaster(?:ed)?|demo|extended|unplugged|version|sped|slowed|nightcore|reverb|8d)\b/gi;
+
+function fullTitle(text) {
+  return text
+    .split('|')[0]
+    .replace(/[([{【]([^)\]}】]*)[)\]}】]/g, (whole, inner) => NOISE.test(inner) ? ' ' : whole)
+    .replace(/\s(?:feat|ft|featuring)\b.*$/i, ' ')
+    .replace(/\s+official\s+(?:music\s+|lyrics?\s+)?(?:video|audio|visualizer)\s*$/i, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function cleanArtist(text) {
   let name = text.replace(/\s*-\s*topic$/i, '').replace(/\s(?:feat|ft|featuring)\b.*$/i, '');
   if (/vevo$/i.test(name)) {
@@ -37,9 +51,10 @@ function cleanArtist(text) {
 function searchTerms(song, artist) {
   const split = song.match(/^(.+?)\s+[-–—]\s+(.+)$/);
   const title = cleanTitle(split ? split[2] : song) || song;
+  const full = fullTitle(split ? split[2] : song) || title;
   const by = cleanArtist(split ? split[1] : artist);
   const whole = [cleanTitle(song).replace(/\s+[-–—]\s+/g, ' '), cleanArtist(artist)].filter(Boolean).join(' ');
-  return { title, artist: by, whole };
+  return { title, full, artist: by, whole };
 }
 
 function normalize(text) {
@@ -183,14 +198,46 @@ function usable(record) {
   return Boolean(record && !record.instrumental && (record.plainLyrics || record.syncedLyrics));
 }
 
+function variants(text) {
+  return new Set([ ...normalize(text).matchAll(VARIANT) ].map((match) => match[1]));
+}
+
+function extendsTitle(candidate, wanted) {
+  const have = normalize(candidate);
+  const want = normalize(wanted);
+  return Boolean(have && want && (have === want || have.startsWith(`${want} `)));
+}
+
+function timedMatch(records, terms, reference) {
+  if (!reference) return null;
+  const allowed = variants(`${terms.full} ${terms.title}`);
+  const full = normalize(terms.full);
+  const gap = (record) => Math.abs(record.duration - reference);
+  return (Array.isArray(records) ? records : [])
+    .filter((record) => usable(record) && record.syncedLyrics && record.duration && gap(record) <= 3
+      && extendsTitle(record.trackName, terms.title)
+      && (!terms.artist || titleScore(record.artistName, terms.artist) >= 1)
+      && [ ...variants(record.trackName) ].every((word) => allowed.has(word)))
+    .sort((a, b) => (normalize(b.trackName) === full) - (normalize(a.trackName) === full) || gap(a) - gap(b))[0] || null;
+}
+
 async function fromLrclib(terms, deadline, duration) {
   const within = (found, seconds) => !(duration && found?.duration && Math.abs(found.duration - duration) > seconds);
   const upgrades = (found) => Boolean(found?.syncedLyrics && duration && found.duration && within(found, 3));
+  const timed = duration >= 1 && duration <= 3600;
   let record = null;
   if (terms.artist) {
-    if (duration >= 1 && duration <= 3600) {
+    if (terms.full && normalize(terms.full) !== normalize(terms.title)) {
+      const params = { track_name: terms.full, artist_name: terms.artist };
+      if (timed) params.duration = String(duration);
+      const named = await lrclibJson('get', params, deadline);
+      if (usable(named) && within(named, 20)) {
+        record = named;
+      }
+    }
+    if (!record?.syncedLyrics && timed) {
       const matched = await lrclibJson('get', { track_name: terms.title, artist_name: terms.artist, duration: String(duration) }, deadline);
-      if (usable(matched)) {
+      if (usable(matched) && (!record || matched.syncedLyrics)) {
         record = matched;
       }
     }
@@ -200,15 +247,23 @@ async function fromLrclib(terms, deadline, duration) {
         record = exact;
       }
     }
-    if (!record || !record.syncedLyrics && duration) {
-      const picked = pickLrclib(await lrclibJson('search', { track_name: terms.title, artist_name: terms.artist }, deadline), terms, duration);
+    if (!record?.syncedLyrics) {
+      const results = await lrclibJson('search', { track_name: terms.title, artist_name: terms.artist }, deadline);
+      const picked = pickLrclib(results, terms, duration);
       if (picked && (!record || upgrades(picked))) {
         record = picked;
+      }
+      if (record && !record.syncedLyrics) {
+        record = timedMatch(results, terms, duration || record.duration) || record;
       }
     }
   }
   if (!record) {
-    record = pickLrclib(await lrclibJson('search', { q: terms.whole || terms.title }, deadline), terms, duration);
+    const results = await lrclibJson('search', { q: terms.whole || terms.title }, deadline);
+    record = pickLrclib(results, terms, duration);
+    if (record && !record.syncedLyrics) {
+      record = timedMatch(results, terms, duration || record.duration) || record;
+    }
   }
   if (!record) return null;
   const synced = normalizeLrc(record.syncedLyrics);
