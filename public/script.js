@@ -7675,7 +7675,9 @@ class AdvancedMusicPlayer {
     if (!song) {
       return;
     }
-    this._endSongLoop();
+    if (!this.isLooping) {
+      this.toggleLoop();
+    }
     this.currentPlaylist = null;
     this.currentSongIndex = this.songLibrary.findIndex(s => s.id === songId);
     this.currentSong = song;
