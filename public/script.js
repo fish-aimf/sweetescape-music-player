@@ -16939,6 +16939,9 @@ class AdvancedMusicPlayer {
     };
   }
   async runGlobalLibraryYouTubeSearch(query) {
+    if (this.dataSaverActive('offline') || navigator.onLine === false) {
+      throw new Error("You're offline");
+    }
     const MAX_RETRIES = 5;
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       const keyIndex = this.youtubeKeyIndexFor(query, attempt);
@@ -16957,6 +16960,9 @@ class AdvancedMusicPlayer {
         return result.data.items || [];
       } catch (error) {
         console.error(`Global library YouTube search attempt ${attempt + 1} failed:`, error);
+        if (error instanceof TypeError) {
+          break;
+        }
       }
     }
     throw new Error('Unable to resolve song after multiple attempts');
@@ -19702,6 +19708,9 @@ class AdvancedMusicPlayer {
     }
   }
   async _requestYouTubeLibraryMatches(effectiveSearchTerm, maxResults, pageToken) {
+    if (this.dataSaverActive('offline') || navigator.onLine === false) {
+      throw new Error("You're offline");
+    }
     const MAX_RETRIES = 5;
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       const keyIndex = this.youtubeKeyIndexFor(effectiveSearchTerm, attempt);
@@ -19732,6 +19741,9 @@ class AdvancedMusicPlayer {
         };
       } catch (error) {
         console.error(`YouTube API attempt ${attempt + 1} failed:`, error);
+        if (error instanceof TypeError) {
+          break;
+        }
       }
     }
     throw new Error('Unable to complete search after multiple attempts — please try again shortly');
