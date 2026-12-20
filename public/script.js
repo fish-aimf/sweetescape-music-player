@@ -23273,6 +23273,9 @@ class AdvancedMusicPlayer {
       const response = await fetch('/current-version.txt', {
         cache: 'no-store'
       });
+      if (!response.ok) {
+        return;
+      }
       const version = (await response.text()).trim();
       const versionDisplay = document.getElementById('versionDisplay');
       const versionText = document.getElementById('versionText');
@@ -23850,9 +23853,15 @@ document.addEventListener('error', event => {
 }, true);
 
 window.addEventListener('load', () => {
-  fetch('/api/count').then(r => r.json()).then(d => {
-    document.getElementById('visitor-count').textContent = d.count.toLocaleString();
-  });
+  if (navigator.onLine === false) {
+    return;
+  }
+  fetch('/api/count').then(r => r.ok ? r.json() : null).then(d => {
+    const el = document.getElementById('visitor-count');
+    if (el && Number.isFinite(d?.count)) {
+      el.textContent = d.count.toLocaleString();
+    }
+  }).catch(() => {});
 });
 
 function initializeMusicPlayer() {

@@ -403,13 +403,25 @@ async function handleStaticRequest(request) {
 }
 
 async function handleVersionRequest(event) {
-  const res = await fetch("/current-version.txt", {
-    cache: "no-store"
-  });
-  if (res.ok) {
-    event.waitUntil(refreshIfOutdated((await res.clone().text()).trim()));
+  try {
+    const res = await fetch("/current-version.txt", {
+      cache: "no-store"
+    });
+    if (res.ok) {
+      event.waitUntil(refreshIfOutdated((await res.clone().text()).trim()));
+    }
+    return res;
+  } catch (err) {
+    const cacheName = await getActiveCacheName();
+    const stored = cacheName ? await getStoredVersion(cacheName) : null;
+    return new Response(stored || "", {
+      status: stored ? 200 : 503,
+      headers: {
+        "Content-Type": "text/plain",
+        "Cache-Control": "no-store"
+      }
+    });
   }
-  return res;
 }
 
 async function refreshIfOutdated(liveVersion) {
