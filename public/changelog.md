@@ -1002,3 +1002,4 @@ New toolbar: every button at the top right has a fresh icon in one matching outl
 Quick Discord switch: right-click the Discord button at the top right to turn Rich Presence on or off without opening its window. v90.1.0
 Familiar toolbar icons: the buttons at the top right are back to the same icon style as the rest of the app, keeping the hover highlight, the clearer Identify Song mark and the Metered connection button, which shows a gauge while it's on. v90.2.0
 Dialog icons fixed: the icons in the titles of Settings, Find songs, the changelog and Edit song show their own symbol again instead of a filled square. v90.3.0
+Discord stops knocking: when the SweetEscape RPC desktop app isn't running, the page no longer keeps trying to reach it; after three visits without it, it waits until you press Connect, and the Discord window says why. v90.4.0

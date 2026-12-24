@@ -1022,7 +1022,7 @@ class AdvancedMusicPlayer {
     this.discordEnabled = false;
     this.discordReconnectTimer = null;
     this.discordReconnectAttempts = 0;
-    this.maxDiscordReconnectAttempts = 3;
+    this.maxDiscordReconnectAttempts = 5;
     this._discordConnecting = false;
     this._discordWsOk = false;
     this._discordApiOk = false;
@@ -1566,18 +1566,6 @@ class AdvancedMusicPlayer {
       this.closeDiscordConnection();
       this._discordRefreshModal();
     });
-    document.getElementById('discordConnectBtn')?.addEventListener('click', () => {
-      this.discordEnabled = true;
-      this.saveDiscordSettings();
-      this.initDiscordConnection();
-      this._discordRefreshModal();
-    });
-    document.getElementById('discordRetryBtn')?.addEventListener('click', () => {
-      this.discordEnabled = true;
-      this.saveDiscordSettings();
-      this.initDiscordConnection();
-      this._discordRefreshModal();
-    });
     document.getElementById('discordEnabledToggle')?.addEventListener('change', e => this.setDiscordEnabled(e.target.checked));
     this.elements.discordButton?.addEventListener('contextmenu', e => {
       e.preventDefault();
@@ -1804,12 +1792,14 @@ class AdvancedMusicPlayer {
     }
     this.updateDiscordButtonUI();
     if (this.discordEnabled) {
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(() => this.initDiscordConnection(), {
+      if ((Number(localStorage.getItem('discordMisses')) || 0) >= 3) {
+        this._discordSkipped = true;
+      } else if ('requestIdleCallback' in window) {
+        requestIdleCallback(() => this.initDiscordConnection(true), {
           timeout: 2e3
         });
       } else {
-        setTimeout(() => this.initDiscordConnection(), 1500);
+        setTimeout(() => this.initDiscordConnection(true), 1500);
       }
     }
     this.initializeVisibilityTracking();
@@ -20812,10 +20802,16 @@ class AdvancedMusicPlayer {
   closeDiscordModal() {
     document.getElementById('discordRpcModal')?.classList.remove('active');
   }
-  initDiscordConnection() {
+  initDiscordConnection(auto = false) {
     if (this.discordWs?.readyState === WebSocket.OPEN || this.discordWs?.readyState === WebSocket.CONNECTING) {
       return;
     }
+    const misses = Number(localStorage.getItem('discordMisses')) || 0;
+    if (!auto) {
+      localStorage.removeItem('discordMisses');
+    }
+    let opened = false;
+    this._discordSkipped = false;
     this._discordConnecting = true;
     this._discordWsOk = false;
     this._discordApiOk = false;
@@ -20827,6 +20823,8 @@ class AdvancedMusicPlayer {
     try {
       this.discordWs = new WebSocket('ws://localhost:9112');
       this.discordWs.onopen = () => {
+        opened = true;
+        localStorage.removeItem('discordMisses');
         this._discordConnecting = false;
         this._discordWsOk = true;
         this._discordApiOk = false;
@@ -20848,14 +20846,17 @@ class AdvancedMusicPlayer {
         this._discordStopLastUpdateTick();
         this._discordRefreshModal();
         this.updateDiscordButtonUI();
-        if (this.discordReconnectAttempts < this.maxDiscordReconnectAttempts) {
-          this.discordReconnectAttempts++;
+        if (!opened && auto) {
+          localStorage.setItem('discordMisses', String(misses + 1));
+        }
+        if ((opened || this.discordReconnectAttempts > 0) && this.discordReconnectAttempts < this.maxDiscordReconnectAttempts) {
+          const delay = 3e3 * 2 ** this.discordReconnectAttempts++;
           clearTimeout(this.discordReconnectTimer);
           this.discordReconnectTimer = setTimeout(() => {
             if (this.discordEnabled) {
               this.initDiscordConnection();
             }
-          }, 3e3);
+          }, delay);
         }
       };
       this.discordWs.onerror = () => {
@@ -21032,7 +21033,7 @@ class AdvancedMusicPlayer {
       disabled: 'Toggle the switch above to enable',
       connecting: 'Looking for the desktop app…',
       connected: 'Your listening activity is live on Discord',
-      disconnected: this._discordLastError || 'Connection failed'
+      disconnected: this._discordSkipped ? 'Not tried on this visit: the desktop app wasn\'t found on the last 3 visits. Press Connect when it\'s running.' : this._discordLastError || 'Connection failed'
     };
     const bi = document.getElementById('discordBadgeIcon');
     if (bi) {
@@ -21101,7 +21102,7 @@ class AdvancedMusicPlayer {
       return;
     }
     if (!this._discordWsOk) {
-      set('discordStep2', 'discordStep2Desc', 'fail', 'Cannot reach ws://localhost:9112 — app not running?');
+      set('discordStep2', 'discordStep2Desc', 'fail', this._discordSkipped ? 'Skipped to save requests: app not found on the last 3 visits' : 'Cannot reach ws://localhost:9112 — app not running?');
       set('discordStep3', 'discordStep3Desc', 'idle', 'Waiting for WebSocket');
       return;
     }
