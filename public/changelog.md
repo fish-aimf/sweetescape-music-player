@@ -1004,3 +1004,4 @@ Familiar toolbar icons: the buttons at the top right are back to the same icon s
 Dialog icons fixed: the icons in the titles of Settings, Find songs, the changelog and Edit song show their own symbol again instead of a filled square. v90.3.0
 Discord stops knocking: when the SweetEscape RPC desktop app isn't running, the page no longer keeps trying to reach it; after three visits without it, it waits until you press Connect, and the Discord window says why. v90.4.0
 Truly offline: with Offline songs only on, the app uses no data at all: no artwork, update checks, visitor count, feedback form or YouTube player load, and the app opens from the copy saved on your device. v90.5.0
+Instant play/pause: the music and the button react the moment you press Space or click, the miniplayer button updates straight away, and pausing a song that is still starting is no longer ignored. v90.6.0

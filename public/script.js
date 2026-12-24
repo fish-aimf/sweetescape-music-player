@@ -7856,14 +7856,11 @@ class AdvancedMusicPlayer {
       return;
     }
     if (this.isLocalPlayback && this.localAudio) {
-      try {
-        if (!this.localAudio.paused) {
-          this.localAudio.pause();
-        } else {
-          this.localAudio.play();
-        }
-      } catch (error) {
-        console.error('Error toggling local audio:', error);
+      if (!this.localAudio.paused) {
+        this.localAudio.pause();
+      } else {
+        this.resumeVisualizerAudio();
+        this.localAudio.play().catch(error => console.error('Error toggling local audio:', error));
       }
       return;
     }
@@ -7872,8 +7869,8 @@ class AdvancedMusicPlayer {
       return;
     }
     try {
-      const playerState = this.ytPlayer.getPlayerState();
-      if (playerState === YT.PlayerState.PLAYING) {
+      const state = this.ytPlayer.getPlayerState();
+      if (this.isPlaying && state !== YT.PlayerState.CUED && state !== YT.PlayerState.ENDED) {
         this.ytPlayer.pauseVideo();
         this.isPlaying = false;
       } else if (this.dataSaverActive('offline')) {
@@ -7882,9 +7879,8 @@ class AdvancedMusicPlayer {
       } else {
         this.ytPlayer.playVideo();
         this.isPlaying = true;
-        this.updatePageTitle();
       }
-      this.debouncedUpdatePlayerUI();
+      this.updatePlayerUI();
     } catch (error) {
       console.error('Error toggling play/pause:', error);
     }
@@ -8663,6 +8659,7 @@ class AdvancedMusicPlayer {
     this.syncMediaSession(currentSong);
     this.updateNowPlayingView();
     this.refreshTransportPreview();
+    this.updateMiniplayerUI();
   }
   _customArt(song) {
     const url = song?.thumbnailUrl || '';
