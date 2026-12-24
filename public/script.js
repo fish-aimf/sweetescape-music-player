@@ -13940,7 +13940,7 @@ class AdvancedMusicPlayer {
   }
   updateThemeIcon(theme) {
     const icon = this.elements.themeToggle.querySelector('i');
-    icon.className = 'tool-icon ' + (theme === 'custom' ? 'ti-palette' : theme === 'light' ? 'ti-moon' : 'ti-sun');
+    icon.className = 'fas ' + (theme === 'custom' ? 'fa-palette' : theme === 'light' ? 'fa-moon' : 'fa-sun');
   }
   showNotification(message, type = 'info') {
     const notification = document.createElement('div');
@@ -15306,7 +15306,7 @@ class AdvancedMusicPlayer {
     const name = this.getBatteryLevelName();
     if (els.batteryButton) {
       els.batteryButton.setAttribute('aria-pressed', String(on));
-      els.batteryButton.firstElementChild.className = on ? 'tool-icon ti-leaf' : 'tool-icon ti-battery';
+      els.batteryButton.firstElementChild.className = on ? 'fas fa-leaf' : 'fas fa-battery-half';
       els.batteryButton.title = on ? `Battery saver on: ${name}` : 'Battery saver';
     }
     if (!els.batteryFeatures) {
@@ -15448,7 +15448,7 @@ class AdvancedMusicPlayer {
     const { on, level, features } = this.dataSaver;
     if (els.dataSaverButton) {
       els.dataSaverButton.setAttribute('aria-pressed', String(on));
-      els.dataSaverButton.firstElementChild.className = on ? 'tool-icon ti-signal-saver' : 'tool-icon ti-signal';
+      els.dataSaverButton.firstElementChild.className = on ? 'fas fa-gauge-simple' : 'fas fa-signal';
       els.dataSaverButton.title = on ? `Metered connection on: ${this.getDataSaverLevelName()}` : 'Metered connection';
     }
     if (!els.dataSaverFeatures) {

@@ -1000,3 +1000,4 @@ Quieter console: the version check no longer throws errors when the site can't b
 Faster offline: with Offline songs only on, or no connection, YouTube search answers straight away instead of retrying five times, so the loading spinner no longer keeps spinning. v89.6.0
 New toolbar: every button at the top right has a fresh icon in one matching outline style, with a hover highlight and a clearer Identify Song mark, and a new signal-bars button turns Metered connection on or off in one click (Settings, Toolbar can move or hide it). v90.0.0
 Quick Discord switch: right-click the Discord button at the top right to turn Rich Presence on or off without opening its window. v90.1.0
+Familiar toolbar icons: the buttons at the top right are back to the same icon style as the rest of the app, keeping the hover highlight, the clearer Identify Song mark and the Metered connection button, which shows a gauge while it's on. v90.2.0

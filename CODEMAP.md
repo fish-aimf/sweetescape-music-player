@@ -12,8 +12,8 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 | Source | sha256 (first 12) | Lines |
 |---|---|---|
-| `public/script.js` | `47b9673af911` | 23917 |
-| `public/index.html` | `b5c88c1b6f44` | 1421 |
+| `public/script.js` | `4574909323cf` | 23917 |
+| `public/index.html` | `914f79f70435` | 1421 |
 | `public/lite.js` | `03de4081af73` | 486 |
 | `public/karaoke-player.js` | `4b518f845ba5` | 678 |
 | `public/karaoke-encoder.js` | `660c82900e77` | 147 |
