@@ -145,6 +145,10 @@ Read the "UI Design System" section of `ARCHITECTURE.md` first. Short version:
 - Avoid `:has()` on a container with a big subtree (the library view, `body`, `.main-container`): Chromium then
   restyles it on every DOM change inside, and the progress clock changes text four times a second. Set a class from
   JS instead (`.compact-library-view.has-expanded`, `body.video-fullscreen`).
+- Controls that set the same value must agree in direction: a list of values next to a vertical slider puts the
+  slider's top value at the top. Value lists in menus read highest first (2x down to 0.25x).
+- A shared rule that gives `mask` or `background-color: currentColor` to a class must not sit in a comma group with
+  `i` selectors for Font Awesome icons: they render as solid squares or as the wrong glyph.
 - Overlays open with `display: flex` (inline style or an existing `.active` class). Never `display: block`.
 - Icons are Font Awesome 6.0 **local** (`public/all.min.css`) with an explicit prefix:
   `fas` / `far` / `fab`. FA4/FA5 names like `fa-star-o`, `fa-magic`, `fa-refresh` are gone —
@@ -190,7 +194,14 @@ node --check public/script.js public/lite.js public/sw.js public/karaoke-player.
 node scripts/audit-css.js      # dead rules, dead selectors inside live groups, orphan @keyframes; clean baseline is 0/0/0
 node scripts/codemap.js        # refresh CODEMAP.md
 node scripts/dev-server.js     # serves public/ on http://localhost:4173 with the site-wide headers from vercel.json (CSP included)
+PLAYWRIGHT_PATH="$SCRATCHPAD/node_modules/playwright" node scripts/ui-check.js   # with the dev server running; must print "UI checks passed"
 ```
+
+`scripts/ui-check.js` asserts UI rules that broke before without anyone noticing: paired controls for one
+value run the same way (the speed list reads 2x at the top, like the slider beside it), no Font Awesome icon is
+painted as a box (a mask or a background the colour of the icon), every visible toolbar button shows an icon, and
+the page loads without errors, in dark and light. When a bug like these is fixed, add a check for it there. Pass a
+URL to check another server, e.g. a worktree of an older commit, to confirm a new check fails before the fix.
 
 Then drive the page with Playwright — the only way to catch cascade regressions.
 Install it **into the scratchpad**, not the repo (the repo has no package.json):
