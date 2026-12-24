@@ -727,6 +727,8 @@ a.ui-btn--block {
   width: 1em;
   height: 1em;
   vertical-align: -0.125em;
+}
+.tool-icon {
   background-color: currentColor;
   -webkit-mask: var(--ti) center / contain no-repeat;
   mask: var(--ti) center / contain no-repeat;
