@@ -955,7 +955,7 @@ body[data-playlist-panel="left"] .watermark {
 }
 .speed-list {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   min-width: 4.375rem;
 }
 .speed-fine {
