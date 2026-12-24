@@ -421,8 +421,8 @@ class AdvancedMusicPlayer {
     key: 'offline',
     level: 4,
     name: 'Offline songs only',
-    hint: 'Plays songs that have an offline file and skips the rest, so nothing streams',
-    saves: 'all streaming'
+    hint: 'Plays songs that have an offline file and skips the rest. Nothing is downloaded at all: no streaming, artwork, lyrics, searches or update checks',
+    saves: 'all data'
   } ];
   static YOUTUBE_HOST = 'https://www.youtube-nocookie.com';
   static SUPABASE_URL = 'https://cwhxanbpymkngzpbsshh.supabase.co';
@@ -4751,6 +4751,9 @@ class AdvancedMusicPlayer {
     this._setupSongItemDragDrop();
   }
   apiFetch(url, init = {}) {
+    if (this.dataSaverActive('offline')) {
+      return Promise.reject(new Error('Offline songs only is on'));
+    }
     const code = localStorage.getItem('accessCode');
     return fetch(url, code ? { ...init, headers: { ...init.headers, 'X-SweetEscape-Access': code } } : init);
   }
@@ -8817,7 +8820,10 @@ class AdvancedMusicPlayer {
     if (this.ytPlayer) {
       return;
     }
-    this.ytPlayerDeferred = !force && this.dataSaverActive('player');
+    this.ytPlayerDeferred = !force && (this.dataSaverActive('player') || this.dataSaverActive('offline'));
+    if (!this.dataSaverActive('offline')) {
+      loadYouTubeApi();
+    }
     if (this.ytPlayerDeferred) {
       return;
     }
@@ -12823,7 +12829,7 @@ class AdvancedMusicPlayer {
     }
     if (name === 'feedback') {
       const iframe = document.querySelector('#feedbackPanel iframe');
-      if (iframe && !iframe.src) {
+      if (iframe && !iframe.src && !this.dataSaverActive('offline')) {
         iframe.src = iframe.dataset.src;
       }
     }
@@ -15394,7 +15400,7 @@ class AdvancedMusicPlayer {
     this.renderDataSaverControls();
     this.syncDataSaverWorker();
     this.saveDataSaver();
-    if (this.ytPlayerDeferred && !this.dataSaverActive('player')) {
+    if (this.ytPlayerDeferred) {
       this.setupYouTubePlayer();
     }
     if (this.dataSaverActive('offline')) {
@@ -15420,11 +15426,18 @@ class AdvancedMusicPlayer {
     this.showNotification('Offline songs only is on, so YouTube songs don\'t play. Change it in Settings, Metered connection.', 'error');
   }
   syncDataSaverWorker() {
+    const offline = this.dataSaverActive('offline');
+    if (offline) {
+      localStorage.setItem('offlineOnly', '1');
+    } else {
+      localStorage.removeItem('offlineOnly');
+    }
     navigator.serviceWorker?.ready.then(registration => registration.active?.postMessage({
       type: 'DATA_SAVER',
       thumbs: this.dataSaverActive('thumbs'),
       images: this.dataSaverActive('images'),
-      updates: this.dataSaverActive('updates')
+      updates: this.dataSaverActive('updates'),
+      offline
     })).catch(error => console.warn('Could not reach the service worker:', error));
   }
   getDataSaverLevelName() {
@@ -16384,6 +16397,10 @@ class AdvancedMusicPlayer {
   async cacheEverything() {
     const els = this.elements;
     const worker = navigator.serviceWorker?.controller;
+    if (this.dataSaverActive('offline')) {
+      els.cacheEverythingStatus.textContent = 'Offline songs only is on, so nothing is downloaded. Turn it off to save the app and artwork.';
+      return;
+    }
     if (!worker) {
       els.cacheEverythingStatus.textContent = 'Saving needs the offline helper, which starts after the page has loaded once. Reload the page and try again.';
       return;
@@ -16588,6 +16605,9 @@ class AdvancedMusicPlayer {
     }
   }
   initSupabaseForFindSongs() {
+    if (this.dataSaverActive('offline')) {
+      return Promise.reject(new Error('Offline songs only is on'));
+    }
     if (this.supabase) {
       return Promise.resolve(this.supabase);
     }
@@ -23301,6 +23321,9 @@ class AdvancedMusicPlayer {
     }
   }
   async loadVersion() {
+    if (this.dataSaverActive('offline') && !navigator.serviceWorker?.controller) {
+      return;
+    }
     try {
       const response = await fetch('/current-version.txt', {
         cache: 'no-store'
@@ -23328,6 +23351,9 @@ class AdvancedMusicPlayer {
     const check = async () => {
       if (this._updateReady) {
         this.showUpdatePrompt();
+        return;
+      }
+      if (this.dataSaverActive('offline')) {
         return;
       }
       lastCheck = Date.now();
@@ -23430,6 +23456,10 @@ class AdvancedMusicPlayer {
   async loadAndShowChangelog() {
     try {
       if (!this.fullChangelog) {
+        if (this.dataSaverActive('offline')) {
+          this.showNotification('Offline songs only is on, so the changelog isn\'t downloaded.', 'info');
+          return;
+        }
         const response = await fetch('changelog.md');
         this.fullChangelog = await response.text();
       }
@@ -23767,6 +23797,25 @@ const SCRIPT_INTEGRITY = {
   'https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js': 'sha384-rNlaE5fs9dGIjmxWDALQh/RBAaGRYT5ChrzHo6tRfgrZ36iRFAiquP5g41Jsv+0j'
 };
 
+function offlineOnly() {
+  return localStorage.getItem('offlineOnly') === '1';
+}
+
+function loadYouTubeApi() {
+  if (window.YT || document.querySelector('script[data-youtube-api]')) {
+    return;
+  }
+  const script = document.createElement('script');
+  script.src = '/api/youtube-iframe-api';
+  script.dataset.youtubeApi = '';
+  script.dataset.fallback = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(script);
+}
+
+if (!offlineOnly()) {
+  loadYouTubeApi();
+}
+
 function loadScriptOnce(src) {
   return new Promise((resolve, reject) => {
     if (document.querySelector(`script[src="${src}"]`)) {
@@ -23885,7 +23934,7 @@ document.addEventListener('error', event => {
 }, true);
 
 window.addEventListener('load', () => {
-  if (navigator.onLine === false) {
+  if (navigator.onLine === false || offlineOnly()) {
     return;
   }
   fetch('/api/count').then(r => r.ok ? r.json() : null).then(d => {

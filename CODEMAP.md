@@ -12,12 +12,12 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 | Source | sha256 (first 12) | Lines |
 |---|---|---|
-| `public/script.js` | `e2d7f65d4f99` | 23918 |
-| `public/index.html` | `914f79f70435` | 1421 |
+| `public/script.js` | `8f6d6a7b54bb` | 23967 |
+| `public/index.html` | `d0deb5c91513` | 1419 |
 | `public/lite.js` | `03de4081af73` | 486 |
 | `public/karaoke-player.js` | `4b518f845ba5` | 678 |
 | `public/karaoke-encoder.js` | `660c82900e77` | 147 |
-| `public/sw.js` | `07b798826be5` | 446 |
+| `public/sw.js` | `e6fe0f5bb43b` | 469 |
 
 ---
 
@@ -38,14 +38,14 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 ---
 
-## `AdvancedMusicPlayer` by topic (981 methods)
+## `AdvancedMusicPlayer` by topic (982 methods)
 
 Names only. `grep -n "^  name(" public/script.js` gives the current line, and a name
 here that you cannot find has been renamed since this file was generated.
 
 ### Startup & database
 
-`_initialize` · `initDatabase` · `loadSettings` · `saveSetting` · `loadSongLibrary` · `saveSongLibrary` · `saveSongs` · `saveSingleSong` · `loadPlaylists` · `savePlaylists` · `savePlaylist` · `loadRecentlyPlayed` · `loadDiscoverMoreSettingsOnStartup` · `loadDiscoverMoreSettings` · `loadLibrarySortValue` · `loadLibraryReverseValue` · `loadVisualizerValue` · `loadLibrarySortSetting` · `loadLibraryReverseSetting` · `loadLibraryLayout` · `repairEncodedFields` · `repairEncodedStoredText` · `cleanupGhostEventListeners` · `loadInstructions` · `saveArtistPlaylist` · `saveRecentlyPlayedSong` · `saveRecentlyPlayedPlaylist` · `loadLyricsStageSong` · `saveQueue` · `loadQueue` · `loadThemeMode` · `loadAlbumArt` · `loadCustomTheme` · `loadCustomThemeColors` · `saveNamedTheme` · `loadSavedThemesList` · `loadBatterySaver` · `saveBatterySaver` · `loadDataSaver` · `saveDataSaver` · `loadLeaveGuard` · `loadOfflineFolder` · `saveOfflineFolder` · `loadFolderLinkerFiles` · `saveFolderLinks` · `loadMoreGlobalLibraryArtistSongs` · `cleanupMixLab` · `saveMixLabSeeds` · `loadToolbarLayout` · `loadSearchHistory` · `loadRecommendations` · `loadRandomRecommendations` · `loadBillboardHot100Top3` · `loadMoreYouTubeLibraryResults` · `loadKeybinds` · `saveKeybinds` · `loadDiscordSettings` · `saveDiscordSettings` · `saveListeningStatsSetting` · `saveListeningTime` · `cleanupTemporarySongPlayer` · `loadVersion` · `loadAndShowChangelog` · `cleanup` · `cleanupLocalAudio` · `cleanupVisualizer` · `cleanupVirtualScroll` · `cleanupDiscoveryObserver` · `cleanupMiscState` · `saveCurrentState` · `clearTimersAndIntervals` · `cleanupYouTubePlayer` · `gracefulDatabaseClose` · `cleanupBillboardAndGlobalLibrary`
+`_initialize` · `initDatabase` · `loadSettings` · `saveSetting` · `loadSongLibrary` · `saveSongLibrary` · `saveSongs` · `saveSingleSong` · `loadPlaylists` · `savePlaylists` · `savePlaylist` · `loadRecentlyPlayed` · `loadDiscoverMoreSettingsOnStartup` · `loadDiscoverMoreSettings` · `loadLibrarySortValue` · `loadLibraryReverseValue` · `loadVisualizerValue` · `loadLibrarySortSetting` · `loadLibraryReverseSetting` · `loadLibraryLayout` · `repairEncodedFields` · `repairEncodedStoredText` · `cleanupGhostEventListeners` · `loadInstructions` · `saveArtistPlaylist` · `saveRecentlyPlayedSong` · `saveRecentlyPlayedPlaylist` · `loadLyricsStageSong` · `saveQueue` · `loadQueue` · `loadThemeMode` · `loadAlbumArt` · `loadCustomTheme` · `loadCustomThemeColors` · `saveNamedTheme` · `loadSavedThemesList` · `loadBatterySaver` · `saveBatterySaver` · `loadDataSaver` · `saveDataSaver` · `loadLeaveGuard` · `loadOfflineFolder` · `saveOfflineFolder` · `loadFolderLinkerFiles` · `saveFolderLinks` · `loadMoreGlobalLibraryArtistSongs` · `cleanupMixLab` · `saveMixLabSeeds` · `loadToolbarLayout` · `loadSearchHistory` · `loadRecommendations` · `loadRandomRecommendations` · `loadBillboardHot100Top3` · `loadMoreYouTubeLibraryResults` · `loadKeybinds` · `saveKeybinds` · `loadDiscordSettings` · `saveDiscordSettings` · `saveListeningStatsSetting` · `saveListeningTime` · `cleanupTemporarySongPlayer` · `loadVersion` · `loadAndShowChangelog` · `cleanup` · `cleanupLocalAudio` · `cleanupVisualizer` · `cleanupVirtualScroll` · `cleanupDiscoveryObserver` · `cleanupMiscState` · `saveCurrentState` · `clearTimersAndIntervals` · `cleanupYouTubePlayer` · `gracefulDatabaseClose` · `cleanupBillboardAndGlobalLibrary` · `loadYouTubeApi`
 
 ### Song library
 

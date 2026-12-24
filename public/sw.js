@@ -189,6 +189,7 @@ async function cacheApp() {
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
+    if ((await getDataSaver()).offline) throw new Error("offline songs only is on");
     const previous = await getActiveCacheName();
     replacedVersion = previous ? await getStoredVersion(previous) : null;
     let version = "initial";
@@ -247,7 +248,8 @@ self.addEventListener("message", event => {
     event.waitUntil(setDataSaver({
       thumbs: data.thumbs === true,
       images: data.images === true,
-      updates: data.updates === true
+      updates: data.updates === true,
+      offline: data.offline === true
     }));
   } else if (data.type === "REFRESH_APP") {
     event.waitUntil(refreshApp().then(() => true, err => {
@@ -265,31 +267,48 @@ self.addEventListener("message", event => {
 });
 
 self.addEventListener("fetch", event => {
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) {
-    if (event.request.method !== "GET") return;
-    if (THUMB_HOSTS.includes(url.hostname) && url.pathname.startsWith("/vi/")) {
-      event.respondWith(handleThumbnailRequest(url, event.request.mode));
-    } else if (event.request.destination === "image" && dataSaver?.images) {
-      event.respondWith(handleBlockedImage(event.request));
-    }
+  if (dataSaver) {
+    const response = routeRequest(event);
+    if (response) event.respondWith(response);
     return;
+  }
+  event.respondWith(getDataSaver().then(() => routeRequest(event) || fetch(event.request)));
+});
+
+function routeRequest(event) {
+  const url = new URL(event.request.url);
+  if (dataSaver.offline && event.request.mode !== "navigate") {
+    return handleOfflineRequest(event.request, url);
+  }
+  if (url.origin !== self.location.origin) {
+    if (event.request.method !== "GET") return null;
+    if (THUMB_HOSTS.includes(url.hostname) && url.pathname.startsWith("/vi/")) {
+      return handleThumbnailRequest(url, event.request.mode);
+    }
+    return event.request.destination === "image" && dataSaver.images ? handleBlockedImage(event.request) : null;
   }
   if (NETWORK_ONLY_PREFIXES.some(prefix => url.pathname.startsWith(prefix))) {
-    return;
+    return null;
   }
   if (event.request.mode === "navigate" && APP_ROUTES.test(url.pathname)) {
-    event.respondWith(handleAppRoute(event.request));
-    return;
+    return handleAppRoute(event.request);
   }
   if (url.pathname === "/current-version.txt") {
-    event.respondWith(handleVersionRequest(event));
-    return;
+    return handleVersionRequest(event);
   }
-  if (event.request.method === "GET") {
-    event.respondWith(handleStaticRequest(event.request));
+  return event.request.method === "GET" ? handleStaticRequest(event.request) : null;
+}
+
+async function handleOfflineRequest(request, url) {
+  if (url.origin === self.location.origin && url.pathname === "/current-version.txt") return storedVersionResponse();
+  const cached = request.method === "GET" && await caches.match(request);
+  if (cached) return cached;
+  if (THUMB_HOSTS.includes(url.hostname)) {
+    const other = await cachedThumbnail(await caches.open(THUMB_CACHE), url.pathname.match(/^\/vi\/([^/]+)\//)?.[1]);
+    if (other) return other;
   }
-});
+  return request.destination === "image" ? placeholderImage() : Response.error();
+}
 
 function placeholderImage() {
   return new Response(PLACEHOLDER_SVG, {
@@ -412,16 +431,20 @@ async function handleVersionRequest(event) {
     }
     return res;
   } catch (err) {
-    const cacheName = await getActiveCacheName();
-    const stored = cacheName ? await getStoredVersion(cacheName) : null;
-    return new Response(stored || "", {
-      status: stored ? 200 : 503,
-      headers: {
-        "Content-Type": "text/plain",
-        "Cache-Control": "no-store"
-      }
-    });
+    return storedVersionResponse();
   }
+}
+
+async function storedVersionResponse() {
+  const cacheName = await getActiveCacheName();
+  const stored = cacheName ? await getStoredVersion(cacheName) : null;
+  return new Response(stored || "", {
+    status: stored ? 200 : 503,
+    headers: {
+      "Content-Type": "text/plain",
+      "Cache-Control": "no-store"
+    }
+  });
 }
 
 async function refreshIfOutdated(liveVersion) {

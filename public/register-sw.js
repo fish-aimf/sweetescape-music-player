@@ -3,7 +3,7 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch(err => {
       console.warn("Service worker registration failed:", err);
     });
-    fetch("/current-version.txt", {
+    if (localStorage.getItem("offlineOnly") !== "1") fetch("/current-version.txt", {
       cache: "no-store"
     }).catch(() => {});
   });
