@@ -4,6 +4,8 @@ const MAX_CODE = 32768;
 
 const MAX_BYTES = 262144;
 
+export const VIDEO_ID = /^[\w-]{11}$/;
+
 export const state = {
   busy: false
 };
@@ -34,8 +36,47 @@ export function supported() {
   return typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
 }
 
-export async function encode(data) {
-  const stream = new Blob([ JSON.stringify(data) ]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+export function text(value, limit = 200) {
+  return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, limit) : '';
+}
+
+export function song(entry) {
+  if (!Array.isArray(entry) || typeof entry[0] !== 'string' || !VIDEO_ID.test(entry[0])) {
+    return null;
+  }
+  return {
+    videoId: entry[0],
+    name: text(entry[1]) || entry[0],
+    author: text(entry[2])
+  };
+}
+
+export async function addToLibrary(player, songs) {
+  const used = new Set(player.songLibrary.map(item => item.id));
+  let id = Date.now();
+  const fresh = songs.filter(item => !player.songLibrary.some(owned => owned.videoId === item.videoId)).map(item => {
+    while (used.has(id)) {
+      id++;
+    }
+    used.add(id);
+    return {
+      id,
+      name: item.name,
+      author: item.author,
+      videoId: item.videoId,
+      favorite: false,
+      lyrics: '',
+      addedOn: new Date().toISOString()
+    };
+  });
+  if (fresh.length) {
+    await player.addImportedSongsOneByOne(fresh);
+  }
+  return fresh.length;
+}
+
+export async function encode(data, format = 'deflate-raw') {
+  const stream = new Blob([ JSON.stringify(data) ]).stream().pipeThrough(new CompressionStream(format));
   const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
   let binary = '';
   for (let i = 0; i < bytes.length; i += 32768) {
@@ -44,14 +85,14 @@ export async function encode(data) {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-export async function decode(code) {
+export async function decode(code, format = 'deflate-raw') {
   if (!code || code.length > MAX_CODE || !/^[\w-]+$/.test(code)) {
     return null;
   }
   try {
     const binary = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
     const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-    const reader = new Blob([ bytes ]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+    const reader = new Blob([ bytes ]).stream().pipeThrough(new DecompressionStream(format)).getReader();
     const chunks = [];
     let size = 0;
     for (;;) {
@@ -146,8 +187,8 @@ export async function run(player, task) {
   }
 }
 
-export async function showLink(player, { kind, data, title, icon, intro, before = [], after = [], shareTitle }) {
-  const url = `${location.origin}/${kind}/${await encode(data)}`;
+export async function showLink(player, { kind, data, code, title, icon, intro, before = [], after = [], shareTitle }) {
+  const url = `${location.origin}/${kind}/${code ?? await encode(data)}`;
   const view = modal({
     title,
     icon

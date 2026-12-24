@@ -77,7 +77,7 @@
       "id": "modify-library",
       "target": "#modifyLibraryBtn",
       "title": "Modify Library",
-      "body": "Add a song from a YouTube link. Paste the link and the name fills itself in, and Autofill tidies it into a song name and artist. The Import/Export tab backs up your whole library as plain text.",
+      "body": "Add a song from a YouTube link. Paste the link and the name fills itself in, and Autofill tidies it into a song name and artist. Share, import or back up songs at the bottom opens Settings, Share.",
       "tips": ["Hover Autofill to preview what it'll write before you click."]
     },
     {
@@ -447,7 +447,20 @@
       "id": "settings-button",
       "target": "#settingsButton",
       "title": "Settings",
-      "body": "Every setting, in seven tiles: Appearance (theme, background and visualizer), Library (layout, song order and Music Explorer), Controls (top bar, player bar and keyboard shortcuts), Power & data (battery saver, metered connection and offline playback), Privacy & stats, App (installing, sharing your settings and the access code) and Help & feedback. A tile with more than one part shows tabs along its top."
+      "body": "Every setting, in eight tiles: Appearance (theme, background and visualizer), Library (layout, song order and Music Explorer), Controls (top bar, player bar and keyboard shortcuts), Power & data (battery saver, metered connection and offline playback), Share (song, playlist, queue, mix, theme and settings links, and backups), Privacy & stats, App (installing and the access code) and Help & feedback. A tile with more than one part shows tabs along its top."
+    },
+    {
+      "id": "share-songs",
+      "target": "#shareSongsBtn",
+      "title": "Share songs",
+      "body": "Lists your playlists and songs with a search box. Tick whole playlists, single songs or both and press Get link for one /playlist link. Whoever opens it sees what is inside, how much is new to them, and adds it all with one press.",
+      "tips": ["Open a link or code, below it, takes any SweetEscape link, an old backup or theme code, or a plain song list."]
+    },
+    {
+      "id": "backup",
+      "target": "#backupSaveBtn",
+      "title": "Backup",
+      "body": "Saves one file with your library, playlists, themes, settings and listening history. Restore from file puts it all back on any device, replacing what was there."
     },
     {
       "id": "share-settings",

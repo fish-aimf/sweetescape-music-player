@@ -160,7 +160,7 @@
           <p><span class="tag">Tip</span> Hover over Autofill to preview what it will write before you click.</p>
         </div>
         <figure class="shot shot--small">
-          <img src="/learn/shots/add-song.jpg" width="560" height="390" loading="lazy" alt="The Add Song form with the song name filled in from a pasted YouTube URL.">
+          <img src="/learn/shots/add-song.jpg" width="560" height="382" loading="lazy" alt="The Add Song form with the song name filled in from a pasted YouTube URL.">
           <figcaption>Pasting a link fills in the name.</figcaption>
         </figure>
         <div class="prose">
@@ -200,7 +200,7 @@
         </figure>
         <div class="prose">
           <h3>5. Import a list</h3>
-          <p><strong>Modify Library, Import/Export, Import Songs</strong> takes plain text, one song per line, and whole playlists in braces. See <a href="#sharing">Sharing and backup</a> for the format.</p>
+          <p>To bring in a list of songs, paste it into <strong>Settings, Share, Open a link or code</strong>: plain text, one song per line, and whole playlists in braces. See <a href="#sharing">Sharing and backup</a> for the format.</p>
         </div>
       </section>
 
@@ -399,14 +399,14 @@
             <li><strong>Reorder</strong> by dragging a song. Hover a song to play the playlist from it, or to remove it with the cross.</li>
             <li><strong>Shuffle</strong>, <strong>Reverse</strong> and <strong>Sort</strong> (by title or by artist) change the saved order. If the playlist is playing, it carries on from the same song. If a song is listed more than once, a bar at the bottom of the list offers <strong>Remove duplicates</strong>, which keeps the first copy.</li>
             <li>For a playlist made with <strong>From artist</strong>, a bar offers to add any newer songs by that artist in your library.</li>
-            <li><strong>Duplicate</strong> makes a copy you can change without touching the original. <strong>Copy as text</strong> puts the playlist on your clipboard in the Import Songs format, to paste to a friend or keep as a backup.</li>
+            <li><strong>Duplicate</strong> makes a copy you can change without touching the original. <strong>Share</strong> makes a <code>/playlist/…</code> link that anyone can open to add the playlist to their own library.</li>
             <li><strong>Download</strong> sends every song in the playlist that isn't saved yet to the Download dialog. It converts two at a time, and if you've chosen a folder each song is saved there as soon as it's ready.</li>
             <li>To add the same song twice on purpose, turn on <strong>Let a song be added more than once</strong>.</li>
             <li>In <strong>Favorites</strong> the name stays fixed, and adding or removing a song stars or unstars it.</li>
           </ul>
         </div>
         <figure class="shot">
-          <img src="/learn/shots/playlist-edit.jpg" width="900" height="673" loading="lazy" alt="The playlist editor: the Name box and cover at the top, Road Trip's six songs with Shuffle, Reverse and Sort above them on the left, the library to add from on the right, and Duplicate, Copy as text, Play and Done along the bottom.">
+          <img src="/learn/shots/playlist-edit.jpg" width="900" height="673" loading="lazy" alt="The playlist editor: the Name box and cover at the top, Road Trip's six songs with Shuffle, Reverse and Sort above them on the left, the library to add from on the right, and Duplicate, Share, Download, Play and Done along the bottom.">
         </figure>
         <div class="prose">
           <h3 id="add-to-playlist">Adding a song to a playlist from anywhere</h3>
@@ -816,29 +816,31 @@
         <div class="prose">
           <h2>Sharing and backup</h2>
           <h3>Sharing a song</h3>
-          <p>The share button in a song's edit dialog copies a <code>/song/…</code> link. Pasted into Discord, X or most chat apps it shows a preview card with the cover. Playlist links from <strong>Share Link</strong> do the same, showing the playlist's name, how many songs it has, its first few artists and the first song's cover. Opening it shows a page that plays the song, with a form to add it to your own library.</p>
+          <p>The share button in a song's edit dialog copies a <code>/song/…</code> link. Pasted into Discord, X or most chat apps it shows a preview card with the cover. Playlist links from <strong>Share</strong> do the same, showing the playlist's name, how many songs it has, its first few artists and the first song's cover. Opening it shows a page that plays the song, with a form to add it to your own library.</p>
         </div>
         <figure class="shot">
           <img src="/learn/shots/song-page.jpg" width="1280" height="800" loading="lazy" alt="A shared song page with the player and an Add to Your Library form.">
         </figure>
         <div class="prose">
           <p>To share a song together with its timed lyrics, send a <a href="#karaoke">karaoke link</a> instead.</p>
-          <h3>Backing up your library</h3>
-          <p><strong>Modify Library, Import/Export</strong>. <strong>Export Songs</strong> can export the library, the library together with every playlist, or a single playlist. The result is plain text you can keep anywhere.</p>
-          <p><strong>Import Songs</strong> takes the same text: one song per line as <code>Name, YouTube URL</code> or <code>Name, YouTube URL, Artist</code>, and playlists in braces:</p>
+          <h3 id="share-songs">Sharing songs and playlists</h3>
+          <p>Everything to do with sharing lives in <strong>Settings, Share</strong> (<strong>Modify Library</strong> has a shortcut to it). Under <strong>Songs &amp; playlists</strong>, <strong>Choose songs to share</strong> lists your playlists and songs with a search box: tick whole playlists, single songs or both, press <strong>Get link</strong>, then copy the <code>/playlist/…</code> link or send it with your device's share sheet. Whoever opens it sees the songs and playlists inside, how many are new to them, and adds them all with one press. Songs they already have are not added twice, and a playlist with the same name as one of theirs gets the missing songs.</p>
+          <p><strong>Open a link or code</strong>, on the same page, takes anything someone sent you: a SweetEscape link, a backup code, a theme code, or a plain song list with one song per line as <code>Name, YouTube URL</code> or <code>Name, YouTube URL, Artist</code>, and playlists in braces:</p>
 <pre><code>Road Trip{
 Take On Me, https://www.youtube.com/watch?v=HzdD8kbDzZA, a-ha
 Dreams, https://www.youtube.com/watch?v=5oWyMakvQew, Fleetwood Mac
 }</code></pre>
           <p>Songs already in your library are skipped, and commas inside song names are handled.</p>
+          <h3 id="backup">Backing up your library</h3>
+          <p><strong>Settings, Share, Backup, Save backup file</strong> saves one file with your library, playlists, themes, settings and listening history. <strong>Restore from file</strong> on any device puts all of it back, replacing what was there. Backup codes from older versions still work: paste one into <strong>Open a link or code</strong>.</p>
           <h3 id="share-settings">Copying your settings to another device</h3>
-          <p><strong>Settings, App, Share settings</strong> makes a <code>/settings/…</code> link. Open it on another device and press <strong>Apply settings</strong>: the theme, background and glass, visualizer, keyboard shortcuts, toolbar and home layout, playback options, battery and data saver, and privacy settings are copied over, replacing what was there, and the page reloads. Songs, playlists, listening history, linked folders and the website you saved under Disguise stay where they are.</p>
+          <p><strong>Settings, Share, Theme &amp; settings, Share settings</strong> makes a <code>/settings/…</code> link. Open it on another device and press <strong>Apply settings</strong>: the theme, background and glass, visualizer, keyboard shortcuts, toolbar and home layout, playback options, battery and data saver, and privacy settings are copied over, replacing what was there, and the page reloads. Songs, playlists, listening history, linked folders and the website you saved under Disguise stay where they are.</p>
           <p>A background picture you chose yourself is not part of the link. The other device asks you to choose a picture of its own, keep the one it has, or go without.</p>
           <h3 id="share-theme">Sharing a theme</h3>
-          <p><strong>Settings, Theme, Share theme</strong> makes a <code>/theme/…</code> link with just your look: colours, background, glass and visualizer colour. Whoever opens it sees the app in that theme straight away, with <strong>Keep theme</strong> or <strong>Cancel</strong>. Cancel puts their own theme back, and keeping it leaves the rest of their settings alone.</p>
+          <p><strong>Settings, Share, Theme &amp; settings, Share theme</strong> makes a <code>/theme/…</code> link with just your look: colours, background, glass and visualizer colour. Whoever opens it sees the app in that theme straight away, with <strong>Keep theme</strong> or <strong>Cancel</strong>. Cancel puts their own theme back, and keeping it leaves the rest of their settings alone.</p>
           <h3 id="share-queue">Sharing the queue or a mix</h3>
-          <p>The share button at the top of the queue makes a <code>/queue/…</code> link with the songs in order, including repeats and stop or loop blocks. The person opening it can <strong>Play now</strong> or <strong>Add to queue</strong>, and nothing is added to their library.</p>
-          <p><strong>Share</strong> on a Mix Lab mix makes a <code>/mix/…</code> link with your picks. Opening it builds a fresh mix from the same songs and moods. Picked songs the other person does not have are added to their library first, because Mix Lab starts from library songs.</p>
+          <p>The share button at the top of the queue, or <strong>Share queue</strong> in Settings, Share, makes a <code>/queue/…</code> link with the songs in order, including repeats and stop or loop blocks. The person opening it can <strong>Play now</strong> or <strong>Add to queue</strong>, and nothing is added to their library.</p>
+          <p><strong>Share</strong> on a Mix Lab mix, or <strong>Share mix</strong> in Settings, Share, makes a <code>/mix/…</code> link with your picks. Opening it builds a fresh mix from the same songs and moods. Picked songs the other person does not have are added to their library first, because Mix Lab starts from library songs.</p>
           <h3 id="link-shortcuts">Links into the app</h3>
           <ul>
             <li><code>/add?url=…</code> opens the add card for a YouTube song, or the import for a YouTube playlist. It also finds the link inside longer text in <code>?text=…</code>, so it works as a bookmarklet.</li>
@@ -847,27 +849,28 @@ Dreams, https://www.youtube.com/watch?v=5oWyMakvQew, Fleetwood Mac
           </ul>
         </div>
         <figure class="shot shot--small">
-          <img src="/learn/shots/import-songs.jpg" width="560" height="688" loading="lazy" alt="The Import Songs dialog explaining the simple and playlist formats.">
+          <img src="/learn/shots/share-songs.jpg" width="560" height="589" loading="lazy" alt="The Share songs dialog with a search box and ticked playlists and songs.">
         </figure>
       </section>
 
       <section id="settings">
         <div class="prose">
           <h2>Other settings</h2>
-          <p>The cog at the top right opens Settings as a grid of seven tiles. Pick one to open it; a tile with more than one part shows tabs along its top, and <strong>All settings</strong> takes you back. Less-used options, like the theme code and the access code, sit folded under their own heading until you click it.</p>
+          <p>The cog at the top right opens Settings as a grid of eight tiles. Pick one to open it; a tile with more than one part shows tabs along its top, and <strong>All settings</strong> takes you back. Less-used options, like the access code, sit folded under their own heading until you click it.</p>
           <ul>
             <li><strong>Appearance</strong>: <strong>Theme &amp; background</strong> and <strong>Visualizer</strong>, both described above.</li>
             <li><strong>Library</strong>: <strong>Library page</strong> picks a layout and lists songs in the order you added them, or reverses the order. <strong>Music Explorer</strong> sets how many recently played songs to remember, and the order and size of each Music Explorer section.</li>
             <li><strong>Controls</strong>: <strong>Toolbar</strong> chooses which top bar buttons show and their order, and where the playback buttons sit. <strong>Keyboard shortcuts</strong> is described above.</li>
             <li><strong>Power &amp; data</strong>: <strong>Battery saver</strong>, <strong>Metered connection</strong> and <strong>Offline playback</strong>, which pairs a whole folder of audio files with your songs as described in <a href="#download">Downloads and local files</a>.</li>
+            <li><strong>Share</strong>: links for songs, playlists, the queue, a mix, your theme and your settings, the box that opens anything shared with you, and backups, all described in <a href="#sharing">Sharing and backup</a>.</li>
             <li><strong>Privacy &amp; stats</strong>: listening statistics and recent searches. None of it leaves your browser.</li>
-            <li><strong>App</strong>: whether to ask before the tab closes while music is playing, install SweetEscape as an app, share your settings, enter an access code, or open SweetEscape Lite.</li>
+            <li><strong>App</strong>: whether to ask before the tab closes while music is playing, install SweetEscape as an app, enter an access code, or open SweetEscape Lite.</li>
             <li><strong>Help &amp; feedback</strong>: send a note to the developer, plus links to this tutorial and the introduction.</li>
           </ul>
         </div>
         <div class="columns">
           <figure class="shot">
-            <img src="/learn/shots/settings-home.jpg" width="900" height="688" loading="lazy" alt="Settings as a grid of seven tiles, from Appearance to Help and feedback.">
+            <img src="/learn/shots/settings-home.jpg" width="900" height="688" loading="lazy" alt="Settings as a grid of eight tiles, from Appearance to Help and feedback.">
             <figcaption>Settings.</figcaption>
           </figure>
           <figure class="shot">

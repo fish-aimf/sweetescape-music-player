@@ -1,29 +1,12 @@
-import { state, isPlain, decode, note, chips, songList, modal, fail, readFailure, run, showLink } from './common.js';
+import { state, isPlain, decode, note, chips, songList, modal, fail, readFailure, run, showLink, text, song, addToLibrary, VIDEO_ID } from './common.js';
 
 const FORMAT = 1;
 
 const MAX_QUEUE = 500;
 
-const VIDEO_ID = /^[\w-]{11}$/;
-
 export function start(player, { kind, code = null } = {}) {
   const mix = kind === 'mix';
   return run(player, () => code === null ? (mix ? shareMix : shareQueue)(player) : (mix ? receiveMix : receiveQueue)(player, code));
-}
-
-function text(value, limit = 200) {
-  return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, limit) : '';
-}
-
-function song(entry) {
-  if (!Array.isArray(entry) || typeof entry[0] !== 'string' || !VIDEO_ID.test(entry[0])) {
-    return null;
-  }
-  return {
-    videoId: entry[0],
-    name: text(entry[1]) || entry[0],
-    author: text(entry[2])
-  };
 }
 
 async function shareQueue(player) {
@@ -238,24 +221,11 @@ async function receiveMix(player, code) {
 }
 
 async function openMix(player, m, missing) {
-  if (missing.length) {
-    const used = new Set(player.songLibrary.map(item => item.id));
-    let id = Date.now();
-    await player.addImportedSongsOneByOne(missing.map(([, videoId, name, author]) => {
-      while (used.has(id)) {
-        id++;
-      }
-      used.add(id);
-      return {
-        id,
-        name,
-        author,
-        videoId,
-        favorite: false,
-        lyrics: '',
-        addedOn: new Date().toISOString()
-      };
-    }));
+  if (await addToLibrary(player, missing.map(([, videoId, name, author]) => ({
+    videoId,
+    name,
+    author
+  })))) {
     player.renderSongLibrary();
   }
   const lab = player.mixLab;

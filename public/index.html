@@ -216,7 +216,7 @@
                            </button>
                            <div class="modify-library-container">
                               <button id="modifyLibraryBtn" class="action-button"
-                                 title="Click here to add songs via YouTube URL or import/export">
+                                 title="Add songs from a YouTube link, or share, import and back up songs">
                               <i class="fas fa-edit"></i><span>Modify Library</span>
                               </button>
                            </div>
@@ -460,11 +460,6 @@
                   <span id="closeLibraryModal" class="close-btn ui-modal__close" role="button" title="Close"><i class="fas fa-times"></i></span>
                </div>
                <div class="ui-modal__body ui-modal__body--stack">
-               <div class="library-modification-tab-navigation ui-tabs">
-                  <button id="libraryModificationTabAddSong" class="library-modification-tab-btn ui-tab active">Add Song</button>
-                  <button id="libraryModificationTabImportExport" class="library-modification-tab-btn ui-tab">Import/Export</button>
-               </div>
-
                <div class="add-song-section">
                   <div class="input-group">
                      <input type="text" id="songName" class="ui-input" placeholder="Song Name">
@@ -478,62 +473,7 @@
                      <button id="addSongBtn" class="ui-btn ui-btn--primary"><i class="fas fa-plus"></i> Add to Library</button>
                   </div>
                </div>
-               <div class="import-export-section">
-                  <div class="bulk-actions">
-                     <button id="importLibraryBtn" class="ui-btn" title="Import songs from text">
-                     <i class="fas fa-file-import"></i> Import Songs
-                     </button>
-                     <button id="exportLibraryBtn" class="ui-btn" title="Export library to text">
-                     <i class="fas fa-file-export"></i> Export Songs
-                     </button>
-                  </div>
-               </div>
-               </div>
-            </div>
-         </div>
-         <div id="importModal" class="modal ui-overlay" style="display: none;">
-            <div class="modal-content ui-modal ui-modal--md">
-               <div class="ui-modal__header">
-                  <h2 class="ui-modal__title"><i class="fas fa-file-import"></i> Import Songs</h2>
-                  <span class="close-btn ui-modal__close" id="closeImportModal" role="button" title="Close"><i class="fas fa-times"></i></span>
-               </div>
-               <div class="ui-modal__body ui-modal__body--stack">
-               <div class="import-instructions">
-                  <h3>Import Format Options:</h3>
-                  <p><strong>Simple format (one song per line):</strong></p>
-                  <ul>
-                     <li>Song Name, YouTube URL</li>
-                     <li>Song Name, YouTube URL, Author Name</li>
-                  </ul>
-                  <p><strong>Playlist format:</strong></p>
-                  <pre>Playlist Name{
-    Song Name, YouTube URL
-    Another Song, YouTube URL, Author Name
-}
-Another Playlist{
-    Song Name, YouTube URL
-}</pre>
-                  <p><strong>Notes:</strong></p>
-                  <ul>
-                     <li>Author/Artist name is optional</li>
-                     <li>Duplicate songs (same YouTube video) are automatically skipped</li>
-                     <li>Songs with commas in the title are supported</li>
-                  </ul>
-               </div>
-               <textarea
-                  id="importSongsTextarea"
-                  placeholder="Example formats:
-                  Song Name, https://youtube.com/...
-                  Another Song, https://youtube.com/...
-                  Song, with, commas, https://youtube.com/...
-                  Or playlist format:
-                  My Playlist{
-                  Song Name, https://youtube.com/...
-                  Another Song, https://youtube.com/...
-                  }"></textarea>
-               </div>
-               <div class="ui-modal__footer">
-                  <button id="importSongsBtn" class="import-btn ui-btn ui-btn--primary"><i class="fas fa-file-import"></i> Import Songs</button>
+               <button type="button" id="libraryShareBtn" class="ui-btn ui-btn--ghost ui-btn--sm"><i class="fas fa-share-nodes"></i> Share, import or back up songs</button>
                </div>
             </div>
          </div>
@@ -690,6 +630,7 @@ Another Playlist{
                   <button type="button" class="settings-tile" data-tab="library"><i class="fas fa-list"></i><span class="settings-tile__name">Library</span><span class="settings-tile__hint">Layout, song order and Music Explorer</span></button>
                   <button type="button" class="settings-tile" data-tab="controls"><i class="fas fa-sliders"></i><span class="settings-tile__name">Controls</span><span class="settings-tile__hint">Top bar, player bar and keyboard shortcuts</span></button>
                   <button type="button" class="settings-tile" data-tab="power"><i class="fas fa-battery-half"></i><span class="settings-tile__name">Power &amp; data</span><span class="settings-tile__hint">Battery saver, mobile data and offline files</span></button>
+                  <button type="button" class="settings-tile" data-tab="share"><i class="fas fa-share-nodes"></i><span class="settings-tile__name">Share</span><span class="settings-tile__hint">Song, playlist, theme and settings links, and backups</span></button>
                   <button type="button" class="settings-tile" data-tab="privacy"><i class="fas fa-user-shield"></i><span class="settings-tile__name">Privacy &amp; stats</span><span class="settings-tile__hint">Everything stays on this device</span></button>
                   <button type="button" class="settings-tile" data-tab="app"><i class="fas fa-download"></i><span class="settings-tile__name">App</span><span class="settings-tile__hint">Install SweetEscape, or use Lite</span></button>
                   <button type="button" class="settings-tile" data-tab="feedback"><i class="fas fa-comment"></i><span class="settings-tile__name">Help &amp; feedback</span><span class="settings-tile__hint">Guides, and a note to the developer</span></button>
@@ -874,22 +815,6 @@ Another Playlist{
                            <p class="setting-description">Raise Dim if text is hard to read. Images stay on this device.</p>
                         </div>
                      </div>
-                     <div class="setting-group">
-                        <label>Share Theme:</label>
-                        <p class="setting-description">Get a link that lets anyone preview your colours, background and glass style, then keep them.</p>
-                        <button type="button" id="shareThemeBtn" class="ui-btn"><i class="fas fa-palette"></i> Share theme</button>
-                     </div>
-                     <details class="setting-group settings-more">
-                        <summary>Theme code</summary>
-                        <div class="import-export-group">
-                           <button data-call="exportTheme">Export Theme to Clipboard</button>
-                           <button data-call="importTheme">Import Theme</button>
-                        </div>
-                        <div class="theme-input-group">
-                           <label for="themeImportText">Paste Theme Code:</label>
-                           <textarea id="themeImportText" placeholder="Paste your theme code here..." rows="4"></textarea>
-                        </div>
-                     </details>
                   </div>
                   <div class="tab-panel" id="visualizerPanel" data-group="appearance" data-label="Visualizer">
                      <div class="setting-group">
@@ -1086,7 +1011,7 @@ Another Playlist{
                         <label>Music Folder:</label>
                         <p class="setting-description">Link the folder your downloads are in. Matched songs play from the file instead of YouTube, here and in SweetEscape Lite. Keep file names like <strong>Lush Life [8BmMB3i--FM]</strong>: the video ID in brackets matches each file to exactly the right song.</p>
                         <p class="setting-description" id="offlineFolderName"></p>
-                        <div class="offline-folder-actions">
+                        <div class="settings-actions">
                            <button type="button" id="offlineLinkBtn" class="ui-btn ui-btn--primary"><i class="fas fa-folder-open"></i> <span id="offlineLinkLabel">Link music folder</span></button>
                            <button type="button" id="offlineCheckBtn" class="ui-btn ui-btn--ghost" hidden>Check for new files</button>
                            <button type="button" id="offlineForgetBtn" class="ui-btn ui-btn--ghost" hidden>Forget folder</button>
@@ -1102,6 +1027,52 @@ Another Playlist{
                            </label>
                         </div>
                         <p class="setting-description">Links new files to their songs by video ID when you open or return to SweetEscape, and relinks a file that stops opening.</p>
+                     </div>
+                  </div>
+                  <div class="tab-panel" id="sharePanel" data-group="share" data-label="Songs &amp; playlists">
+                     <div class="setting-group">
+                        <label>Share Songs:</label>
+                        <p class="setting-description">Tick whole playlists or single songs and get one short link. Whoever opens it sees what is inside and can add it all to their library.</p>
+                        <button type="button" id="shareSongsBtn" class="ui-btn ui-btn--primary"><i class="fas fa-link"></i> Choose songs to share</button>
+                     </div>
+                     <div class="setting-group">
+                        <label>Share What's Playing:</label>
+                        <p class="setting-description">A queue link plays the same songs in the same order, without adding them to a library. A mix link rebuilds your Mix Lab picks.</p>
+                        <div class="settings-actions">
+                           <button type="button" id="shareQueueBtn" class="ui-btn"><i class="fas fa-list-ol"></i> Share queue</button>
+                           <button type="button" id="shareMixBtn" class="ui-btn"><i class="fas fa-shuffle"></i> Share mix</button>
+                        </div>
+                     </div>
+                     <div class="setting-group">
+                        <label for="shareOpenInput">Open a Link or Code:</label>
+                        <p class="setting-description">Paste a SweetEscape link, a backup or theme code, or a song list with one <strong>Song name, YouTube link</strong> per line.</p>
+                        <textarea id="shareOpenInput" class="ui-textarea" rows="3" spellcheck="false" placeholder="https://sweetescape.vercel.app/playlist/…"></textarea>
+                        <button type="button" id="shareOpenBtn" class="ui-btn"><i class="fas fa-arrow-right"></i> Open</button>
+                     </div>
+                  </div>
+                  <div class="tab-panel" id="shareLookPanel" data-group="share" data-label="Theme &amp; settings">
+                     <div class="setting-group">
+                        <label>Share Theme:</label>
+                        <p class="setting-description">Get a link that lets anyone preview your colours, background and glass style, then keep them.</p>
+                        <button type="button" id="shareThemeBtn" class="ui-btn"><i class="fas fa-palette"></i> Share theme</button>
+                     </div>
+                     <div class="setting-group">
+                        <label>Share Settings:</label>
+                        <p class="setting-description">Get a link that copies your theme, visualizer, keyboard shortcuts and other settings to another device. Songs, playlists and linked folders are not included.</p>
+                        <button type="button" id="shareSettingsBtn" class="ui-btn"><i class="fas fa-sliders"></i> Share settings</button>
+                     </div>
+                  </div>
+                  <div class="tab-panel" id="backupPanel" data-group="share" data-label="Backup">
+                     <div class="setting-group">
+                        <label>Save a Backup:</label>
+                        <p class="setting-description">One file with your library, playlists, themes, settings and listening history. Keep it somewhere safe, or open it on another device to move everything there.</p>
+                        <button type="button" id="backupSaveBtn" class="ui-btn ui-btn--primary"><i class="fas fa-file-arrow-down"></i> Save backup file</button>
+                     </div>
+                     <div class="setting-group">
+                        <label>Restore a Backup:</label>
+                        <p class="setting-description">Replaces the library, playlists and settings on this device with the ones in the file. A backup code from an older version can be pasted into <strong>Open a link or code</strong> instead.</p>
+                        <button type="button" id="backupRestoreBtn" class="ui-btn"><i class="fas fa-file-arrow-up"></i> Restore from file</button>
+                        <input type="file" id="backupFileInput" accept=".txt,text/plain" hidden>
                      </div>
                   </div>
                   <div class="tab-panel" id="privacyPanel" data-group="privacy" data-label="Privacy &amp; stats">
@@ -1142,11 +1113,6 @@ Another Playlist{
                         <label>Install SweetEscape:</label>
                         <p class="setting-description">Runs in its own window with a taskbar icon, and opens offline.</p>
                         <button type="button" id="installAppBtn" class="ui-btn ui-btn--primary"><i class="fas fa-desktop"></i> Install</button>
-                     </div>
-                     <div class="setting-group">
-                        <label>Share Settings:</label>
-                        <p class="setting-description">Get a link that copies your theme, visualizer, keyboard shortcuts and other settings to another device. Songs, playlists and linked folders are not included.</p>
-                        <button type="button" id="shareSettingsBtn" class="ui-btn"><i class="fas fa-share-nodes"></i> Share settings</button>
                      </div>
                      <details class="setting-group settings-more">
                         <summary>Access code</summary>

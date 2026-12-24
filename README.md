@@ -44,13 +44,13 @@ SweetEscape is a **self-contained static website** that:
 * **Preceise transcription** of songs to your liking.
 * **Find lyrics** from several lyrics libraries at once, already timed when available.
 * **Share** your Songs and Karaoke with a URL with your friends.
-* **Import and Export** your playlists, or even whole song library to share.
+* **Share** chosen songs and playlists with one link, and save or restore a **backup file** of everything.
 * **Looping** (Playlist or single), and **speed and volume** controls.
 * App **Timer** to perform actions.
 * **Listening time** Display.
 * Connect to your **Discord Rich Presence** to share your activity with friends.
 * **Dark/Light/Custom theme Mode Toggle**
-* **Import/Export themes**
+* **Share themes** and settings by link
 * Customizable **Hotkeys** for fast navigation
 * **Billboard hot 100 updated and synced daily**
 * **picture in picture** mode

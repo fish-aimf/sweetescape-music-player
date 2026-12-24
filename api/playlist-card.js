@@ -14,7 +14,7 @@ const decodePlaylist = code => {
     const data = JSON.parse(inflateSync(Buffer.from(code, 'base64url'), { maxOutputLength: MAX_JSON }).toString('utf8'));
     if (!data || data.v !== 1 || !Array.isArray(data.s)) return null;
     return {
-      name: typeof data.n === 'string' ? data.n.trim().slice(0, 120) : '',
+      name: typeof data.n === 'string' ? data.n.trim().slice(0, 120) || 'Shared playlist' : 'Shared songs',
       songs: data.s.filter(row => Array.isArray(row) && VIDEO_ID.test(row[0]))
     };
   } catch {
@@ -33,7 +33,7 @@ const summarize = songs => {
 export default function handler(req, res) {
   const code = String(req.query.code || '');
   const playlist = decodePlaylist(code);
-  const title = escapeHtml(playlist ? playlist.name || 'Shared playlist' : 'SweetEscape playlist');
+  const title = escapeHtml(playlist ? playlist.name : 'SweetEscape playlist');
   const summary = playlist ? summarize(playlist.songs) : 'A playlist shared from SweetEscape';
   const description = escapeHtml(`${summary}. Open the link to add it to your SweetEscape library.`);
   const cover = playlist?.songs.length ? playlist.songs[0][0] : null;

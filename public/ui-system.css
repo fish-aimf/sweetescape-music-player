@@ -822,7 +822,6 @@ a.ui-btn--block {
 }
 
 .welcome-modal .ui-modal__header .close-btn,
-.playlist-export-modal .ui-modal__header .close-btn,
 .song-edit-modal-header.ui-modal__header .close-btn {
   position: static;
   float: none;
@@ -870,10 +869,8 @@ a.ui-btn--block {
 .sz-btn,
 .action-btn,
 .theme-buttons button,
-.import-export-group button,
 .save-theme-row button,
-.save-settings-btn,
-.import-btn {
+.save-settings-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -912,7 +909,6 @@ a.ui-btn--block {
 .modal button:where(:not(.ui-modal__close)):where(:not(.ui-btn)):where(:not(.ui-tab)):hover,
 .welcome-skip-btn:hover,
 .sz-btn:hover:not(:disabled),
-.import-export-group button:hover,
 .action-btn:hover {
   border-color: var(--accent-color);
   transform: none;
@@ -927,31 +923,25 @@ a.ui-btn--block {
   border-color: var(--border-color);
 }
 
-.modal button.copy-btn,
 #autofillBtn:not(:disabled),
 .dl-download-all-btn,
 .dl-add-url-btn,
 .sz-btn-primary,
 .action-btn.active,
-.import-btn,
 .save-theme-row button,
 .save-settings-btn,
-#addSongBtn,
-#importSongsBtn {
+#addSongBtn {
   background: var(--accent-color);
   border-color: var(--accent-color);
   color: var(--button-text-color);
 }
 
-.modal button.copy-btn:hover,
 .dl-download-all-btn:hover,
 .dl-add-url-btn:hover,
 .sz-btn-primary:hover:not(:disabled),
-.import-btn:hover,
 .save-theme-row button:hover,
 .save-settings-btn:hover,
-#addSongBtn:hover,
-#importSongsBtn:hover {
+#addSongBtn:hover {
   background: var(--hover-color);
   border-color: var(--hover-color);
   color: var(--button-text-color);
@@ -1021,13 +1011,6 @@ a.ui-btn--block {
   border-color: var(--accent-color);
 }
 
-.modal p.instructions,
-.import-instructions {
-  font-size: var(--ui-font-md);
-  line-height: var(--ui-line);
-  color: var(--text-secondary);
-}
-
 .dl-queue-label {
   display: block;
   margin: 0 0 var(--ui-space-2);
@@ -1049,8 +1032,7 @@ a.ui-btn--block {
 }
 
 .dl-mode-btn,
-.sz-source-btn,
-.library-modification-tab-btn {
+.sz-source-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1072,11 +1054,6 @@ a.ui-btn--block {
   transition:
     color var(--ui-motion-fast),
     background-color var(--ui-motion-fast);
-}
-
-.library-modification-tab-btn i {
-  font-size: 0.95em;
-  opacity: 0.85;
 }
 
 .dl-mode-btn,
@@ -1105,14 +1082,12 @@ a.ui-btn--block {
   background: none;
 }
 
-.dl-mode-btn:hover:not(.active),
-.library-modification-tab-btn:hover:not(.active) {
+.dl-mode-btn:hover:not(.active) {
   color: var(--text-primary);
   background: var(--ui-surface);
 }
 
-.dl-mode-btn.active,
-.library-modification-tab-btn.active {
+.dl-mode-btn.active {
   background: var(--accent-color);
   border-color: var(--accent-color);
   color: var(--button-text-color);
@@ -1325,7 +1300,7 @@ button.theme-gallery-cta {
   min-width: 0;
 }
 
-.offline-folder-actions {
+.settings-actions {
   display: flex;
   flex-wrap: wrap;
   flex-basis: 100%;
@@ -1638,7 +1613,6 @@ button.theme-gallery-cta {
   color: var(--text-primary);
 }
 
-.library-modification-tab-navigation,
 .dl-modes {
   display: flex;
   align-items: stretch;
@@ -1655,7 +1629,6 @@ button.theme-gallery-cta {
   background: var(--ui-surface-sunken);
 }
 
-.library-modification-tab-navigation::-webkit-scrollbar,
 .dl-modes::-webkit-scrollbar {
   height: 0;
   width: 0;
@@ -1996,43 +1969,6 @@ button.theme-gallery-cta {
   text-decoration-color: var(--accent-color);
   text-decoration-thickness: 2px;
   text-underline-offset: 2px;
-}
-
-.playlist-selection-container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-2);
-}
-
-.playlist-selection-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.125rem;
-  width: 100%;
-  padding: var(--ui-space-3);
-  border: var(--ui-border);
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-surface-sunken);
-  color: var(--text-primary);
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--ui-motion-fast);
-}
-
-.playlist-selection-btn:hover {
-  border-color: var(--accent-color);
-}
-
-.playlist-selection-btn .playlist-name {
-  font-size: var(--ui-font-md);
-  font-weight: var(--ui-weight-semibold);
-}
-
-.playlist-selection-btn .playlist-info {
-  font-size: var(--ui-font-xs);
-  color: var(--text-secondary);
 }
 
 .song-edit-form.ui-modal__body {
@@ -2405,7 +2341,6 @@ button.theme-gallery-cta {
 [data-surface="glass"] .paste-card,
 [data-surface="glass"] .search-history,
 [data-surface="glass"] .float-panel,
-[data-surface="glass"] .export-dropdown,
 [data-surface="glass"] .update-toast {
   --glass-blur: 0px;
   --glass-sat: 100%;
@@ -2465,19 +2400,14 @@ button.theme-gallery-cta {
 [data-surface="glass"] #modifyLibraryBtn,
 [data-surface="glass"] .welcome-modal textarea,
 [data-surface="glass"] .welcome-skip-btn,
-[data-surface="glass"] .playlist-selection-btn,
-[data-surface="glass"] .theme-input-group textarea,
 [data-surface="glass"] .number-input-group input,
 [data-surface="glass"] .number-input-group input[type="number"],
 [data-surface="glass"] .find-songs-btn,
 [data-surface="glass"] .playlist-tool-btn,
-[data-surface="glass"] #importSongsTextarea,
 [data-surface="glass"] .keybind-chip,
 [data-surface="glass"] .discord-retry-btn,
 [data-surface="glass"] .discord-field-group input,
 [data-surface="glass"] .discord-btn-ghost,
-[data-surface="glass"] .library-modification-tab-btn,
-[data-surface="glass"] .import-export-group button,
 [data-surface="glass"] .save-theme-row input[type="text"],
 [data-surface="glass"] .section-limit-input,
 [data-surface="glass"] .qv2-search-wrap,

@@ -297,11 +297,15 @@ const scenes = {
     await page.fill('#songUrl', 'https://www.youtube.com/watch?v=1UjLFMg18cY');
     await sleep(2500);
     await save(page, 'add-song', '#libraryModificationModal .ui-modal', 0);
-    await page.click('#libraryModificationTabImportExport');
-    await sleep(500);
-    await page.click('#importLibraryBtn');
-    await sleep(800);
-    await save(page, 'import-songs', '#importModal .ui-modal', 0);
+    await page.click('#closeLibraryModal');
+    await page.evaluate(() => musicPlayer.openShareLink('songs'));
+    await sleep(1200);
+    await page.evaluate(() => document.querySelectorAll('.share-pick input').forEach((box, i) => {
+      box.checked = i === 0 || i === 3 || i === 5;
+    }));
+    await page.dispatchEvent('.share-picks', 'change');
+    await sleep(400);
+    await save(page, 'share-songs', '.ui-overlay:last-of-type .ui-modal', 0);
   },
   async global(ctx) {
     const page = await boot(ctx);
