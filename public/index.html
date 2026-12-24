@@ -92,33 +92,36 @@
       <div class="app-container">
          <div class="theme-toggle">
             <button id="themeToggle" title="[P]click to cycle through light, dark, custom themes.">
-            <i class="fas fa-moon"></i>
+            <i class="tool-icon ti-moon"></i>
             </button>
             <button id="disguiseButton" class="timer-button" title="Disguise">
-                <i class="fas fa-user-secret"></i>
+                <i class="tool-icon ti-disguise"></i>
             </button>
             <button id="statsButton" class="timer-button" title="Listening Statistics">
-                <i class="fas fa-chart-bar"></i>
+                <i class="tool-icon ti-stats"></i>
             </button>
             <button id="timerButton" class="timer-button" title="[T]Set timer to close app">
-            <i class="fas fa-clock"></i>
+            <i class="tool-icon ti-timer"></i>
             <span id="timerDisplay" class="timer-display"></span>
             </button>
             <button id="batteryButton" class="timer-button" title="Battery saver" aria-pressed="false">
-                <i class="fas fa-battery-half"></i>
+                <i class="tool-icon ti-battery"></i>
+            </button>
+            <button id="dataSaverButton" class="timer-button" title="Metered connection" aria-pressed="false">
+                <i class="tool-icon ti-signal"></i>
             </button>
             <button id="discordButton" class="timer-button" title="Discord Rich Presence">
                 <i class="fab fa-discord"></i>
                 <span class="discord-status-dot" id="discordStatusDot"></span>
             </button>
             <button id="shazamButton" class="timer-button" title="Identify Song">
-                <i class="icon-shazam" aria-hidden="true"></i>
+                <i class="tool-icon ti-shazam" aria-hidden="true"></i>
             </button>
             <button id="downloadButton" class="timer-button" title="Download Song">
-                <i class="fas fa-download"></i>
+                <i class="tool-icon ti-download"></i>
             </button>
             <button id="settingsButton" class="settings-button" title="Open Settings">
-            <i class="fas fa-cog"></i>
+            <i class="tool-icon ti-settings"></i>
             </button>
          </div>
          <div class="listening-stats" title="Your listening time">
@@ -1343,7 +1346,7 @@ Another Playlist{
         <div class="sz-modal ui-modal ui-modal--lg">
 
           <div class="sz-header ui-modal__header">
-            <span class="sz-title ui-modal__title"><i class="icon-shazam" aria-hidden="true"></i> Identify Song</span>
+            <span class="sz-title ui-modal__title"><i class="tool-icon ti-shazam" aria-hidden="true"></i> Identify Song</span>
             <button class="sz-close ui-modal__close" id="szCloseBtn" title="Close"><i class="fas fa-times"></i></button>
           </div>
 

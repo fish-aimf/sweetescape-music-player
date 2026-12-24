@@ -797,6 +797,10 @@ class AdvancedMusicPlayer {
     name: 'Battery Saver',
     section: 'battery'
   }, {
+    id: 'dataSaverButton',
+    name: 'Metered Connection',
+    section: 'data'
+  }, {
     id: 'discordButton',
     name: 'Discord',
     follows: 'discordEnabled'
@@ -1350,6 +1354,7 @@ class AdvancedMusicPlayer {
       statsButton: document.getElementById('statsButton'),
       disguiseButton: document.getElementById('disguiseButton'),
       batteryButton: document.getElementById('batteryButton'),
+      dataSaverButton: document.getElementById('dataSaverButton'),
       batteryLevel: document.getElementById('batteryLevel'),
       batteryLevelValue: document.getElementById('batteryLevelValue'),
       batteryFeatures: document.getElementById('batteryFeatures'),
@@ -13935,12 +13940,7 @@ class AdvancedMusicPlayer {
   }
   updateThemeIcon(theme) {
     const icon = this.elements.themeToggle.querySelector('i');
-    icon.classList.remove('fa-moon', 'fa-sun', 'fa-palette');
-    if (theme === 'custom') {
-      icon.classList.add('fa-palette');
-    } else {
-      icon.classList.add(theme === 'light' ? 'fa-moon' : 'fa-sun');
-    }
+    icon.className = 'tool-icon ' + (theme === 'custom' ? 'ti-palette' : theme === 'light' ? 'ti-moon' : 'ti-sun');
   }
   showNotification(message, type = 'info') {
     const notification = document.createElement('div');
@@ -15306,7 +15306,7 @@ class AdvancedMusicPlayer {
     const name = this.getBatteryLevelName();
     if (els.batteryButton) {
       els.batteryButton.setAttribute('aria-pressed', String(on));
-      els.batteryButton.firstElementChild.className = on ? 'fas fa-leaf' : 'fas fa-battery-half';
+      els.batteryButton.firstElementChild.className = on ? 'tool-icon ti-leaf' : 'tool-icon ti-battery';
       els.batteryButton.title = on ? `Battery saver on: ${name}` : 'Battery saver';
     }
     if (!els.batteryFeatures) {
@@ -15382,11 +15382,8 @@ class AdvancedMusicPlayer {
         }
       });
     }
-    els.dataSaverToggle?.addEventListener('change', event => {
-      this.dataSaver.on = event.target.checked;
-      this.applyDataSaver();
-      this.showNotification(this.dataSaver.on ? `Saving mobile data: ${this.getDataSaverLevelName()}` : 'Mobile data saving off', 'success');
-    });
+    els.dataSaverToggle?.addEventListener('change', event => this.setDataSaverOn(event.target.checked));
+    els.dataSaverButton?.addEventListener('click', () => this.setDataSaverOn(!this.dataSaver.on));
     els.dataSaverLevel?.addEventListener('input', event => {
       const level = Math.min(4, Math.max(1, Math.round(Number(event.target.value)) || 1));
       this.dataSaver.level = level;
@@ -15397,6 +15394,11 @@ class AdvancedMusicPlayer {
     els.cacheEverythingBtn?.addEventListener('click', () => this.cacheEverything());
     this.renderDataSaverControls();
     this.syncDataSaverWorker();
+  }
+  setDataSaverOn(on) {
+    this.dataSaver.on = on;
+    this.applyDataSaver();
+    this.showNotification(on ? `Metered connection on: ${this.getDataSaverLevelName()}` : 'Metered connection off', 'success');
   }
   applyDataSaver() {
     this.renderDataSaverControls();
@@ -15443,10 +15445,15 @@ class AdvancedMusicPlayer {
   }
   renderDataSaverControls() {
     const els = this.elements;
+    const { on, level, features } = this.dataSaver;
+    if (els.dataSaverButton) {
+      els.dataSaverButton.setAttribute('aria-pressed', String(on));
+      els.dataSaverButton.firstElementChild.className = on ? 'tool-icon ti-signal-saver' : 'tool-icon ti-signal';
+      els.dataSaverButton.title = on ? `Metered connection on: ${this.getDataSaverLevelName()}` : 'Metered connection';
+    }
     if (!els.dataSaverFeatures) {
       return;
     }
-    const { on, level, features } = this.dataSaver;
     els.dataSaverToggle.checked = on;
     els.dataSaverLevel.value = level;
     els.dataSaverLevelValue.textContent = this.getDataSaverLevelName();
@@ -18008,8 +18015,13 @@ class AdvancedMusicPlayer {
     const layout = this._defaultToolbarLayout();
     if (saved && typeof saved === 'object') {
       const items = new Map(AdvancedMusicPlayer.TOOLBAR_ITEMS.map(item => [ item.id, item ]));
-      const order = Array.isArray(saved.order) ? saved.order.filter(id => items.has(id)) : [];
-      layout.order = [ ...new Set([ ...order, ...layout.order ]) ];
+      const order = Array.isArray(saved.order) ? [ ...new Set(saved.order.filter(id => items.has(id))) ] : [];
+      layout.order.forEach((id, i) => {
+        if (!order.includes(id)) {
+          order.splice(i ? order.indexOf(layout.order[i - 1]) + 1 : 0, 0, id);
+        }
+      });
+      layout.order = order;
       Object.entries(saved.visibility || {}).forEach(([ id, mode ]) => {
         const item = items.get(id);
         if (item && (mode === 'show' || mode === 'hide' || mode === 'auto' && (item.when || item.follows))) {
