@@ -15063,7 +15063,7 @@ class AdvancedMusicPlayer {
     const { on, level, features } = this.dataSaver;
     if (els.dataSaverButton) {
       els.dataSaverButton.setAttribute('aria-pressed', String(on));
-      els.dataSaverButton.firstElementChild.className = on ? 'fas fa-gauge-simple' : 'fas fa-signal';
+      els.dataSaverButton.firstElementChild.className = on ? 'fas fa-wifi wifi-off' : 'fas fa-signal';
       els.dataSaverButton.title = on ? `Metered connection on: ${this.getDataSaverLevelName()}` : 'Metered connection';
     }
     if (!els.dataSaverFeatures) {

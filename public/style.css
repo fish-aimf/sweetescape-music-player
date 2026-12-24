@@ -131,26 +131,24 @@ body {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.125rem;
-  margin: -0.34375rem -0.34375rem -0.34375rem 0;
+  gap: 0.4375rem;
+  margin-bottom: 0;
 }
 
 .theme-toggle button {
   background: none;
   border: none;
-  border-radius: var(--ui-radius-sm);
   cursor: pointer;
-  color: var(--text-secondary);
-  padding: 0 0.34375rem;
+  color: var(--text-primary);
+  padding: 0;
   margin: 0;
-  transition:
-    color var(--ui-motion-fast),
-    background-color var(--ui-motion-fast);
+  opacity: 0.8;
+  transition: opacity 0.3s;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 1.875rem;
-  min-width: 1.875rem;
+  height: 1.1875rem;
+  min-width: 1.1875rem;
   flex-shrink: 0;
   position: relative;
   overflow: visible;
@@ -162,11 +160,8 @@ body {
   display: block;
   flex-shrink: 0;
 }
-.theme-toggle button:hover,
-.theme-toggle button:focus-visible,
-.theme-toggle button[aria-pressed="true"] {
-  color: var(--text-primary);
-  background: var(--ui-surface-sunken);
+.theme-toggle button:hover {
+  opacity: 1;
 }
 
 .tabs {
@@ -1936,7 +1931,8 @@ body.video-fullscreen {
   cursor: pointer;
   line-height: 1;
 }
-.changelog-close:hover {
+.changelog-close:hover,
+.settings-button:hover {
   opacity: 0.7;
 }
 .changelog-modal-body {
@@ -3025,8 +3021,8 @@ body.video-fullscreen {
 }
 .discord-status-dot {
   position: absolute;
-  bottom: 0.25rem;
-  right: 0.25rem;
+  bottom: -0.125rem;
+  right: -0.125rem;
   width: 0.4375rem;
   height: 0.4375rem;
   border-radius: 50%;
