@@ -1142,8 +1142,21 @@ a.ui-btn--block {
 
 .settings-modal-body[data-section] .settings-home,
 .settings-modal-body:not([data-section]) .settings-section-bar,
-.settings-modal-body:not([data-section]) .settings-tab-content {
+.settings-modal-body:not([data-section]) .settings-subtabs,
+.settings-modal-body:not([data-section]) .settings-tab-content,
+.settings-subtabs:empty {
   display: none;
+}
+
+.settings-more > summary {
+  cursor: pointer;
+  font-size: var(--ui-font-md);
+  font-weight: var(--ui-weight-semibold);
+  color: var(--text-primary);
+}
+
+.settings-more[open] > summary {
+  margin-bottom: var(--ui-space-2);
 }
 
 .settings-home {

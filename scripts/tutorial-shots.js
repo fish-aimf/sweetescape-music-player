@@ -495,7 +495,7 @@ const scenes = {
     await sleep(1500);
     await save(page, 'settings-home', '#settingsModal .ui-modal', 0);
     const open = async tab => {
-      await page.click(`.settings-tile[data-tab="${tab}"]`);
+      await page.evaluate(name => musicPlayer.showSettingsSection(name), tab);
       await sleep(900);
     };
     const back = async () => {

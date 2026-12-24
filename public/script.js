@@ -1609,6 +1609,10 @@ class AdvancedMusicPlayer {
       if (settingsTile) {
         this.showSettingsSection(settingsTile.dataset.tab);
       }
+      const settingsSub = e.target.closest('#settingsSubtabs [data-sub]');
+      if (settingsSub) {
+        this.showSettingsSection(settingsSub.dataset.sub);
+      }
       if (e.target.closest('#settingsBackBtn')) {
         this.showSettingsSection(null);
       }
@@ -10253,7 +10257,7 @@ class AdvancedMusicPlayer {
   }
   lyricsNetworkBlock() {
     if (this.dataSaverActive('offline')) {
-      return "Offline songs only is on, so SweetEscape isn't allowed to send network requests. Turn it off in Settings, Metered connection.";
+      return "Offline songs only is on, so SweetEscape isn't allowed to send network requests. Turn it off in Settings, Power & data, Metered connection.";
     }
     if (navigator.onLine === false) {
       return "You're offline. Type or paste the lyrics, or open a lyrics file.";
@@ -12795,9 +12799,23 @@ class AdvancedMusicPlayer {
       return;
     }
     const previous = body.dataset.section;
-    const tile = name ? body.querySelector(`.settings-tile[data-tab="${name}"]`) : null;
-    body.querySelectorAll('.tab-panel').forEach(panel => panel.classList.toggle('active', Boolean(tile) && panel.id === name + 'Panel'));
+    const target = name ? body.querySelector(`.tab-panel[id="${name}Panel"]`) : null;
+    const group = name && body.querySelector(`.settings-tile[data-tab="${name}"]`) ? name : target?.dataset.group;
+    const panels = group ? [ ...body.querySelectorAll(`.tab-panel[data-group="${group}"]`) ] : [];
+    const panel = target?.dataset.group === group ? target : panels[0];
+    const tile = panel && body.querySelector(`.settings-tile[data-tab="${group}"]`);
+    body.querySelectorAll('.tab-panel').forEach(item => item.classList.toggle('active', Boolean(tile) && item === panel));
     body.scrollTop = 0;
+    const subtabs = document.getElementById('settingsSubtabs');
+    subtabs.replaceChildren(...(panels.length > 1 ? panels.map(item => {
+      const tab = UI.el('button', 'ui-tab' + (item === panel ? ' active' : ''));
+      tab.type = 'button';
+      tab.setAttribute('role', 'tab');
+      tab.dataset.sub = item.id.slice(0, -5);
+      tab.setAttribute('aria-selected', String(item === panel));
+      tab.textContent = item.dataset.label;
+      return tab;
+    }) : []));
     if (!tile) {
       delete body.dataset.section;
       if (previous) {
@@ -12807,9 +12825,10 @@ class AdvancedMusicPlayer {
       }
       return;
     }
-    body.dataset.section = name;
+    name = panel.id.slice(0, -5);
+    body.dataset.section = group;
     document.getElementById('settingsSectionTitle').textContent = tile.querySelector('.settings-tile__name').textContent;
-    document.getElementById('settingsBackBtn')?.focus({
+    (previous === group ? subtabs.querySelector('.active') : document.getElementById('settingsBackBtn'))?.focus({
       preventScroll: true
     });
     if (name === 'offline') {
@@ -15420,7 +15439,7 @@ class AdvancedMusicPlayer {
     }
   }
   showStreamingBlocked() {
-    this.showNotification('Offline songs only is on, so YouTube songs don\'t play. Change it in Settings, Metered connection.', 'error');
+    this.showNotification('Offline songs only is on, so YouTube songs don\'t play. Change it in Settings, Power & data, Metered connection.', 'error');
   }
   syncDataSaverWorker() {
     const offline = this.dataSaverActive('offline');

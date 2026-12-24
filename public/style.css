@@ -2235,19 +2235,6 @@ body.video-fullscreen {
   letter-spacing: 0.05em;
   color: var(--text-secondary);
 }
-.theme-import-export {
-  margin-top: var(--ui-space-4);
-  padding-top: var(--ui-space-4);
-  border-top: 1px solid var(--border-color);
-}
-.theme-import-export > h4 {
-  margin: 0 0 var(--ui-space-3);
-  font-size: var(--ui-font-xs);
-  font-weight: var(--ui-weight-semibold);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
-}
 .import-export-group {
   display: flex;
   gap: var(--ui-space-2);

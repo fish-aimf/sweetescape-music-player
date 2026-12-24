@@ -155,7 +155,7 @@
         "Right-click any song here to queue it.",
         "Click the \"Recently Listened To\" heading for your full history.",
         "Click \"Suggested\" or \"Your Picks\" to reshuffle them.",
-        "Section sizes and order live in Settings, Music Explorer."
+        "Section sizes and order live in Settings, Library, Music Explorer."
       ]
     },
     {
@@ -396,7 +396,7 @@
       "id": "theme-button",
       "target": "#themeToggle",
       "title": "Theme",
-      "body": "Cycles light, dark and your custom theme. Settings, Theme & background opens a floating panel for your own colours, glass mode and backgrounds, with the app updating live behind it.",
+      "body": "Cycles light, dark and your custom theme. Settings, Appearance opens a floating panel for your own colours, glass mode and backgrounds, with the app updating live behind it.",
       "keys": [["P", ""]]
     },
     {
@@ -416,7 +416,7 @@
       "target": "#batteryButton",
       "title": "Battery saver",
       "body": "Turns off the effects that drain a laptop battery, like the visualizer, glass and moving backgrounds, while playback keeps working. Click again and everything comes back as it was.",
-      "tips": ["Settings, Battery saver sets how far it goes, from Normal to Extreme, with an estimated saving next to each option."]
+      "tips": ["Settings, Power & data, Battery saver sets how far it goes, from Normal to Extreme, with an estimated saving next to each option."]
     },
     {
       "id": "timer-button",
@@ -447,7 +447,7 @@
       "id": "settings-button",
       "target": "#settingsButton",
       "title": "Settings",
-      "body": "Every setting, as a grid of tiles: theme and background, visualizer, library, offline playback for linking a folder of audio files, Music Explorer, shortcuts, battery saver, metered connection for saving mobile data, privacy and stats, installing the app, sharing your settings with another device, and help."
+      "body": "Every setting, in seven tiles: Appearance (theme, background and visualizer), Library (layout, song order and Music Explorer), Controls (top bar, player bar and keyboard shortcuts), Power & data (battery saver, metered connection and offline playback), Privacy & stats, App (installing, sharing your settings and the access code) and Help & feedback. A tile with more than one part shows tabs along its top."
     },
     {
       "id": "share-settings",
@@ -495,7 +495,7 @@
     {
       "id": "keys",
       "title": "A few more keys",
-      "body": "In Settings, Keyboard shortcuts, any action can have several keys, combinations like Ctrl + K, or sequences like G then T. A few worth learning first:",
+      "body": "In Settings, Controls, Keyboard shortcuts, any action can have several keys, combinations like Ctrl + K, or sequences like G then T. A few worth learning first:",
       "keys": [["Y", "queue"], ["U", "video mode"], ["I", "miniplayer (Chrome, Edge)"], ["O", "hide Music Explorer"], ["Q", "next tab"], ["F / G", "seek 5s"], ["0 9 8 7", "volume 100% to 70%"], ["Esc", "close the window on top and clear notifications"]]
     },
     {

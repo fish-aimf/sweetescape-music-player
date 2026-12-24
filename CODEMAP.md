@@ -12,8 +12,8 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 | Source | sha256 (first 12) | Lines |
 |---|---|---|
-| `public/script.js` | `fb069c5e8219` | 23964 |
-| `public/index.html` | `d0deb5c91513` | 1419 |
+| `public/script.js` | `78ac635ca3b5` | 23983 |
+| `public/index.html` | `91d830c257e3` | 1411 |
 | `public/lite.js` | `03de4081af73` | 486 |
 | `public/karaoke-player.js` | `4b518f845ba5` | 678 |
 | `public/karaoke-encoder.js` | `660c82900e77` | 147 |
@@ -120,10 +120,10 @@ The rest match their id exactly.
 | `timerModal` | 540 | `modal ui-overlay` |
 | `changelogModal` | 670 | `changelog-modal ui-overlay` |
 | `settingsModal` | 679 | `settings-modal ui-overlay` |
-| `recentlyPlayedModal` | 1182 | `recently-played-modal-bg ui-overlay` |
-| `downloadModal` | 1253 | `dl-overlay ui-overlay` |
-| `shazamModal` | 1345 | `sz-overlay ui-overlay` |
-| `statsModal` | 1396 | `ls-overlay ui-overlay` |
+| `recentlyPlayedModal` | 1174 | `recently-played-modal-bg ui-overlay` |
+| `downloadModal` | 1245 | `dl-overlay ui-overlay` |
+| `shazamModal` | 1337 | `sz-overlay ui-overlay` |
+| `statsModal` | 1388 | `ls-overlay ui-overlay` |
 
 ---
 
