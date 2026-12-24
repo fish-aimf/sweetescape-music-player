@@ -999,3 +999,4 @@ Songs loop by default: playing a song from your library, search or anywhere else
 Quieter console: the version check no longer throws errors when the site can't be reached (it shows the version you already have), the visitor counter fails silently, and the share target in the app manifest names its form type. v89.5.0
 Faster offline: with Offline songs only on, or no connection, YouTube search answers straight away instead of retrying five times, so the loading spinner no longer keeps spinning. v89.6.0
 New toolbar: every button at the top right has a fresh icon in one matching outline style, with a hover highlight and a clearer Identify Song mark, and a new signal-bars button turns Metered connection on or off in one click (Settings, Toolbar can move or hide it). v90.0.0
+Quick Discord switch: right-click the Discord button at the top right to turn Rich Presence on or off without opening its window. v90.1.0

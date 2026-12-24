@@ -1578,11 +1578,11 @@ class AdvancedMusicPlayer {
       this.initDiscordConnection();
       this._discordRefreshModal();
     });
-    document.getElementById('discordEnabledToggle')?.addEventListener('change', e => {
-      this.discordEnabled = e.target.checked;
-      this.saveDiscordSettings();
-      this.discordEnabled ? this.initDiscordConnection() : this.closeDiscordConnection();
-      this._discordRefreshModal();
+    document.getElementById('discordEnabledToggle')?.addEventListener('change', e => this.setDiscordEnabled(e.target.checked));
+    this.elements.discordButton?.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      this.setDiscordEnabled(!this.discordEnabled);
+      this.showNotification(this.discordEnabled ? 'Discord Rich Presence on' : 'Discord Rich Presence off', 'success');
     });
     document.getElementById('discordResetBtn')?.addEventListener('click', () => this._discordResetFields());
     document.getElementById('discordSendNowBtn')?.addEventListener('click', () => this._discordSendNow());
@@ -20798,6 +20798,12 @@ class AdvancedMusicPlayer {
       });
     } catch (error) {}
   }
+  setDiscordEnabled(on) {
+    this.discordEnabled = on;
+    this.saveDiscordSettings();
+    on ? this._discordRetry() : this.closeDiscordConnection();
+    this._discordRefreshModal();
+  }
   async openDiscordModal() {
     document.getElementById('discordRpcModal')?.classList.add('active');
     await this._discordSyncFields();
@@ -20976,6 +20982,7 @@ class AdvancedMusicPlayer {
       return;
     }
     dot.classList.remove('is-connected', 'is-error', 'is-connecting');
+    this.elements.discordButton.title = `Discord Rich Presence ${this.discordEnabled ? 'on' : 'off'}. Right-click to turn it ${this.discordEnabled ? 'off' : 'on'}`;
     if (this._discordConnecting) {
       dot.classList.add('is-connecting');
     } else if (this.discordConnected) {
