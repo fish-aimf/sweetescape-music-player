@@ -2419,6 +2419,10 @@ body.video-fullscreen {
   transform: translateX(1.125rem);
   background-color: var(--button-text-color);
 }
+.toggle-switch .toggle-input:disabled + .toggle-label {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .toggle-switch .toggle-input:focus-visible + .toggle-label {
   outline: 2px solid var(--accent-color);
   outline-offset: 2px;

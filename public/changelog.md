@@ -1012,3 +1012,4 @@ Speed menu the right way up: the playback speed list reads 2x at the top down to
 Fewer surprises: a new automatic check opens the app before each change and confirms the speed list matches its slider, every icon draws properly and the toolbar shows all its buttons, so bugs like the upside-down speed list and the boxed dialog icons are caught before they ship. v90.11.0
 Icons that look the part: Identify Song now shows the official Shazam logo, and the Metered connection button shows a plain wifi sign that sits level with its neighbours, crossed out when metered mode is on. v90.12.0
 Notifications out of the way: messages now appear just below the toolbar instead of over its icons, and a new one pushes the earlier ones down so you can read them all. v90.13.0
+Battery saver by itself: turn on "Turn On When Unplugged" in Settings, Power & data, and battery saver switches on when your device is unplugged and off when it is plugged in (Chrome and Edge). v90.14.0

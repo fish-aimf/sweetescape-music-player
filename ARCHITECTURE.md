@@ -268,6 +268,8 @@ Battery saver never writes to these settings. It overrides them where they are r
 `isGlassSurface()`, `isVisualizerShown()` and `batteryActive(key)` decide what runs, and
 `data-battery` on `<html>` drives the CSS-only parts (still animations, dim). Switching it
 off therefore restores the exact previous state. Its own state is one `batterySaver` row.
+With `batterySaver.auto`, `watchCharging()` follows `navigator.getBattery()` (Chromium only)
+and only acts on a change, so the toolbar button holds until the next plug or unplug.
 
 ---
 

@@ -1341,6 +1341,9 @@ class AdvancedMusicPlayer {
       disguiseButton: document.getElementById('disguiseButton'),
       batteryButton: document.getElementById('batteryButton'),
       dataSaverButton: document.getElementById('dataSaverButton'),
+      batteryAutoToggle: document.getElementById('batteryAutoToggle'),
+      batteryAutoHint: document.getElementById('batteryAutoHint'),
+      batteryAutoStatus: document.getElementById('batteryAutoStatus'),
       batteryLevel: document.getElementById('batteryLevel'),
       batteryLevelValue: document.getElementById('batteryLevelValue'),
       batteryFeatures: document.getElementById('batteryFeatures'),
@@ -14780,6 +14783,7 @@ class AdvancedMusicPlayer {
   getBatterySaverDefaults() {
     return {
       on: false,
+      auto: false,
       level: 2,
       features: this.getBatteryLevelFeatures(2)
     };
@@ -14801,16 +14805,18 @@ class AdvancedMusicPlayer {
     });
     this.batterySaver = {
       on: saved.on === true,
+      auto: saved.auto === true,
       level,
       features
     };
   }
   saveBatterySaver() {
-    const { on, level, features } = this.batterySaver;
+    const { on, auto, level, features } = this.batterySaver;
     clearTimeout(this._batterySaveTimer);
     this._batterySaveTimer = setTimeout(() => {
       this.saveSetting('batterySaver', {
         on,
+        auto,
         level,
         features: { ...features }
       }).catch(error => console.error('Error saving battery saver:', error));
@@ -14837,10 +14843,12 @@ class AdvancedMusicPlayer {
       });
     }
     els.batteryButton?.addEventListener('click', () => this.toggleBatterySaver());
+    els.batteryAutoToggle?.addEventListener('change', event => this.setBatteryAuto(event.target.checked));
     els.batteryLevel?.addEventListener('input', event => this.setBatteryLevel(event.target.value));
     window.addEventListener('focus', () => this.syncBatteryFocus());
     window.addEventListener('blur', () => setTimeout(() => this.syncBatteryFocus(), 0));
     this.applyBatterySaver();
+    this.watchCharging(false);
   }
   buildSaverOption(feature, keyName) {
     const row = UI.el('label', 'battery-option');
@@ -14863,6 +14871,42 @@ class AdvancedMusicPlayer {
     this.applyBatterySaver();
     this.saveBatterySaver();
     this.showNotification(this.batterySaver.on ? `Battery saver on: ${this.getBatteryLevelName()}` : 'Battery saver off', 'success');
+  }
+  setBatteryAuto(auto) {
+    this.batterySaver.auto = auto;
+    this.renderBatterySaverControls();
+    this.saveBatterySaver();
+    this.watchCharging(true);
+  }
+  async watchCharging(notify) {
+    if (!this.batterySaver.auto || typeof navigator.getBattery !== 'function') {
+      return;
+    }
+    try {
+      this._batteryManagerRequest ??= navigator.getBattery();
+      const manager = await this._batteryManagerRequest;
+      if (this._batteryManager !== manager) {
+        manager.addEventListener('chargingchange', () => this.syncBatteryToCharging(true));
+        this._batteryManager = manager;
+      }
+    } catch {
+      this._batteryManagerBlocked = true;
+      this.renderBatterySaverControls();
+      return;
+    }
+    this.syncBatteryToCharging(notify);
+  }
+  syncBatteryToCharging(notify) {
+    const charging = this._batteryManager?.charging;
+    if (!this.batterySaver.auto || typeof charging !== 'boolean' || this.batterySaver.on === !charging) {
+      return;
+    }
+    this.batterySaver.on = !charging;
+    this.applyBatterySaver();
+    this.saveBatterySaver();
+    if (notify) {
+      this.showNotification(charging ? 'Plugged in: battery saver off' : `Unplugged: battery saver on (${this.getBatteryLevelName()})`, 'success');
+    }
   }
   setBatteryLevel(value) {
     const level = Math.min(4, Math.max(1, Math.round(Number(value)) || 1));
@@ -14931,7 +14975,7 @@ class AdvancedMusicPlayer {
   }
   renderBatterySaverControls() {
     const els = this.elements;
-    const { on, level, features } = this.batterySaver;
+    const { on, auto, level, features } = this.batterySaver;
     const name = this.getBatteryLevelName();
     if (els.batteryButton) {
       els.batteryButton.setAttribute('aria-pressed', String(on));
@@ -14941,6 +14985,13 @@ class AdvancedMusicPlayer {
     if (!els.batteryFeatures) {
       return;
     }
+    const supported = typeof navigator.getBattery === 'function';
+    const available = supported && !this._batteryManagerBlocked;
+    els.batteryAutoToggle.disabled = !available;
+    els.batteryAutoToggle.checked = available && auto === true;
+    els.batteryAutoHint.hidden = !available;
+    els.batteryAutoStatus.hidden = available;
+    els.batteryAutoStatus.textContent = available ? '' : supported ? "Not available: your browser wouldn't say whether this device is plugged in. Reload the page to try again." : "Not available: this browser can't tell whether a device is plugged in. Chrome and Edge can.";
     els.batteryLevel.value = level;
     els.batteryLevelValue.textContent = name;
     els.batteryFeatures.querySelectorAll('.battery-option').forEach(row => {

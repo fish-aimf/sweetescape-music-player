@@ -416,7 +416,7 @@
       "target": "#batteryButton",
       "title": "Battery saver",
       "body": "Turns off the effects that drain a laptop battery, like the visualizer, glass and moving backgrounds, while playback keeps working. Click again and everything comes back as it was.",
-      "tips": ["Settings, Power & data, Battery saver sets how far it goes, from Normal to Extreme, with an estimated saving next to each option."]
+      "tips": ["Settings, Power & data, Battery saver sets how far it goes, from Normal to Extreme, with an estimated saving next to each option.", "Turn On When Unplugged, in the same place, switches it on and off for you as you unplug and plug in. It needs Chrome, Edge or another Chromium browser."]
     },
     {
       "id": "timer-button",
