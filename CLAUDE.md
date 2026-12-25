@@ -7,8 +7,8 @@ There is no bundler, no package.json, no test suite. Edit the file, reload the p
 
 | Path | What it is |
 |---|---|
-| `public/index.html` | The whole app's markup, including every modal (~1.5k lines) |
-| `public/script.js` | One class, `AdvancedMusicPlayer`, plus a module-level `UI` factory (~15k lines, 600 KB) |
+| `public/index.html` | The whole app's markup, including every modal (~1.4k lines) |
+| `public/script.js` | One class, `AdvancedMusicPlayer`, plus a module-level `UI` factory (~24k lines, 1 MB) |
 | `public/style.css` | Feature styles. Machine-formatted: selectors are merged into shared groups, so one class's rules are scattered across many blocks |
 | `public/ui-system.css` | Design system. Loads **after** style.css and is authoritative for shared chrome |
 | `public/karaoke.html` + `karaoke-styles.css` + `karaoke-player.js` + `karaoke-encoder.js` | Standalone karaoke share page |
@@ -26,21 +26,65 @@ There is no bundler, no package.json, no test suite. Edit the file, reload the p
 | `vercel.json` | Rewrites + `Cache-Control`. `script.js`, the CSS and the favicon keep fixed names, so they are sent `max-age=0, must-revalidate`; never mark them `immutable` or clients stay stale. New versions reach open tabs through `SW_UPDATED` and the Refresh prompt (`showUpdatePrompt`) |
 | `CODEMAP.md` | **Generated** index of every method, element alias and dialog — read this before searching `script.js` |
 | `ARCHITECTURE.md` | Class overview and the full UI design system reference |
+| `FUTURE.md` | Planned work that has not started, with reasons, pointers and done-when checks. Read the matching entry before starting one, remove it when it ships, and add worthwhile ideas you decide not to build now |
 | `scripts/` | Dev tooling (below) + `update-billboard.js`, run by a GitHub Action |
 | `archive/` | Outdated reference copies, not deployed. `scriptforcoding.js` is an old commented `script.js` — don't edit it or treat it as current |
 
-## Finding things without burning tokens
+## Working in parallel
 
-`public/script.js` is 600 KB across ~15k lines, and 54 of those lines are longer than
-300 characters (the machine-formatted `innerHTML` template literals — the longest is
-3.9 KB). **A single `grep -n` that hits a few of them dumps tens of kilobytes.**
+The user wants independent features built at the same time by separate agents and shipped as each one is ready. This
+is a standing request to delegate; do not wait to be asked again.
 
-- Start from `CODEMAP.md`: 567 methods grouped by topic, the `this.elements` keys whose
-  names differ from their DOM id, and every dialog id with its line in `index.html`.
-  Regenerate with `node scripts/codemap.js` (<1s) if it looks stale.
-- Search with `grep -o`, or pipe through `cut -c1-200`, and only widen once you know
-  which line you want.
-- Read by range — `sed -n '1200,1260p'` — rather than opening the whole file.
+**When:** two or more features or fixes that can be built independently, including ones that arrive while others are
+running. Do a single small change yourself: starting an agent costs more than the edit. Agents you start do their own
+task and do not start more agents.
+
+**The main session coordinates**
+
+1. Look at the code briefly first, so each brief names the files, methods and cause instead of making the agent search.
+2. Give each agent its own worktree and branch, made with plain git in the scratchpad:
+   `git worktree add -b <branch> "$SCRATCHPAD/wt-<name>" main`. The Agent tool's `isolation: "worktree"` has failed here
+   with "Could not read the repository git config".
+3. Group by the code touched, not by request: two icon fixes in one CSS block are one agent. If one feature builds on
+   another, tell both agents, name the shared methods, and have the second merge the first's branch.
+4. Choose the model and effort by risk: Sonnet at medium for small visual fixes, Opus at medium for features, Opus at high
+   for security, releases and measurements.
+
+**Each brief says:** the user's own words, where the code is, the wanted behaviour, what is out of scope and who has
+it, its worktree path, its own dev server port (`node scripts/dev-server.js 4181`), the checks to run, and what to report.
+Agents commit to their branch and never push. They leave `public/changelog.md`, `current-version.txt` and `CODEMAP.md`
+alone, because every branch would conflict there.
+
+**Merging, one feature at a time as it finishes**
+
+1. Read the diff and look at the screenshots; do not rely on the report alone.
+2. `git merge --squash <branch>`, add the changelog line, run `node scripts/codemap.js`, then the checks in "Verifying a
+   change" on the merged code. After combining branches that touch the same code, rerun those features' own tests too.
+3. Commit as `vX.Y.Z`, `git pull --rebase` (the version workflow pushes a commit after each release), and push.
+4. Remove the worktree and branch once pushed, after checking that nothing in it is uncommitted.
+
+A desktop app release (an `rpc-v*` tag) is public and always needs the user's go-ahead.
+
+## Saving tokens
+
+Everything an agent reads stays in its context and is paid for again on later turns, so read less and return less.
+Parallel agents save time, not tokens: each starts from nothing and used 60k to 200k tokens in past sessions.
+
+- **Never open `public/script.js` whole.** It is 1 MB, and about 95 of its lines are longer than 300 characters (up to
+  6.6 KB), so one careless `grep -n` can dump tens of kilobytes. Use `grep -o` or pipe through `cut -c1-200`, then read a
+  range: `sed -n '1200,1260p'`. The same goes for `style.css` (240 KB).
+- **Search `CODEMAP.md`, don't read it all** (29 KB): `grep -i -o '.\{0,60\}download.\{0,60\}' CODEMAP.md`. It indexes every method by
+  topic, the `this.elements` keys whose names differ from their DOM id, and every dialog id with its line in
+  `index.html`. Regenerate it with `node scripts/codemap.js` (<1s) if it looks stale.
+- **Read only the section you need** of `ARCHITECTURE.md` and `rpc/README.md`: list the headings with `grep -n '^##'` first.
+- **Batch and trim:** put related lookups in one command, run independent calls together, and end noisy commands with
+  `| tail -5`, `--stat` or a count. Print failures, not every pass.
+- **Keep images few.** Join screenshots into one contact sheet, and open a full-size one only when a detail matters.
+- **Put facts in the brief.** A cause and line numbers found once by the coordinator save every agent the same search. Tell an
+  agent which part of a doc to read, and ask for a short report.
+- **Continue an agent** with `SendMessage` for follow-ups on its own work instead of starting a new one.
+- **Don't poll.** Background commands and agents announce when they finish.
+- **Keep this file short.** It is loaded in every session: put detail in `ARCHITECTURE.md` and leave a pointer here.
 
 ## House rules
 
@@ -119,6 +163,8 @@ const cr = t => t.split('\r\n').join('\n').split('\n').join('\r\n');
 ```
 
 The same applies to heredocs and `printf` when appending to `changelog.md`.
+Do not add line endings back with `sed -i 's/$/\r/'` on a file without a final newline, such as `script.js`: the stray `\r` at
+the end makes git show every line as changed. Check with `git diff --stat` and `git ls-files --eol`.
 Note that a `\n` inside a template literal in `script.js` is a **literal two-character
 `\n`** in the file, not a newline — those single-line `innerHTML` strings are full of
 `\n\t` sequences that must be matched verbatim.
@@ -199,8 +245,8 @@ PLAYWRIGHT_PATH="$SCRATCHPAD/node_modules/playwright" node scripts/ui-check.js  
 
 `scripts/ui-check.js` asserts UI rules that broke before without anyone noticing: paired controls for one
 value run the same way (the speed list reads 2x at the top, like the slider beside it), no Font Awesome icon is
-painted as a box (a mask or a background the colour of the icon), every visible toolbar button shows an icon, and
-the page loads without errors, in dark and light. When a bug like these is fixed, add a check for it there. Pass a
+painted as a box (a mask or a background the colour of the icon), every visible toolbar button shows an icon,
+notifications stack without covering the toolbar, and the page loads without errors, in dark and light. When a bug like these is fixed, add a check for it there. Pass a
 URL to check another server, e.g. a worktree of an older commit, to confirm a new check fails before the fix.
 
 Then drive the page with Playwright — the only way to catch cascade regressions.
@@ -221,6 +267,8 @@ Notes when driving the page:
   `document.querySelectorAll('.welcome-modal').forEach(m => m.remove())`
 - `musicPlayer` and `UI` are top-level `const`s, so `typeof window.musicPlayer` is
   `undefined` but `page.evaluate(() => musicPlayer.foo())` works.
+- A "Target crashed" or "Page crashed" error from a run that `timeout` cut off means the limit was too short. Rerun it with a
+  longer one, or split the script, before suspecting the page.
 - A `/api/count` 404 and its `"not found" is not valid JSON` page error are expected
   locally — the serverless functions in `api/` do not run under the static dev server.
 - Check both `data-theme="dark"` (default) and `"light"`, and 400px width for overflow.
