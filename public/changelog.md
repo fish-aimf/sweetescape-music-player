@@ -1018,3 +1018,4 @@ Sharper covers offline: tick "Highest quality artwork" above Cache everything to
 Leaner Discord app code: the next Windows version leaves out an image library it did not need, and its parts are now checked for known security problems twice a week and before every release. v90.17.0
 Covers in long lists: turn on "Show Covers in Long Lists" in Settings, Library to see a small cover beside every song in the full library list. Only covers near the screen load, and it is off by default. v90.18.0
 Discord app 2.2.2: a smaller Windows download with fewer bundled parts. If you use an older version, the Discord window now offers the update. v90.19.0
+Tutorial pictures up to date: the screenshots now show the new toolbar icons and the automatic battery saver setting. v90.20.0
