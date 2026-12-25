@@ -133,7 +133,7 @@
       "target": "[data-library-section=\"songs\"]",
       "title": "From your library",
       "body": "A shuffled set of your own songs, for when you don't know what to play. Shuffle deals a new set, Show all lists everything. Customize this page can show it as a row, a grid or a list, fill the page or show every song, and order it newest first, A to Z or like your library.",
-      "tips": ["Right-click a cover to queue it."]
+      "tips": ["Right-click a cover to queue it.", "Settings, Library, Show Covers in Long Lists adds a small cover to every song under Show all."]
     },
     {
       "id": "song-row",

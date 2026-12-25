@@ -1034,6 +1034,7 @@ class AdvancedMusicPlayer {
     this._discordSendTimer = null;
     this.librarySortAlphabetically = false;
     this.libraryReverseOrder = true;
+    this.libraryListArtwork = false;
     this.isTabVisible = !document.hidden;
     this.handleVisibilityChange = null;
     this.dlQueue = [];
@@ -1052,7 +1053,7 @@ class AdvancedMusicPlayer {
   async _initialize() {
     try {
       await this.initDatabase();
-      await Promise.all([ this.loadSongLibrary(), this.loadPlaylists(), this.loadSettings(), this.loadRecentlyPlayed(), this.loadDiscoverMoreSettingsOnStartup(), this.loadKeybinds(), this.loadBatterySaver(), this.loadDataSaver(), this.loadOfflineFolder(), this.loadLeaveGuard(), this.loadSearchHistory(), this.loadToolbarLayout(), this.loadLibraryLayout(), this.loadDiscordSettings(), this.loadLibrarySortValue(), this.loadLibraryReverseValue(), this.loadVisualizerValue() ]);
+      await Promise.all([ this.loadSongLibrary(), this.loadPlaylists(), this.loadSettings(), this.loadRecentlyPlayed(), this.loadDiscoverMoreSettingsOnStartup(), this.loadKeybinds(), this.loadBatterySaver(), this.loadDataSaver(), this.loadOfflineFolder(), this.loadLeaveGuard(), this.loadSearchHistory(), this.loadToolbarLayout(), this.loadLibraryLayout(), this.loadDiscordSettings(), this.loadLibrarySortValue(), this.loadLibraryReverseValue(), this.loadLibraryListArtwork(), this.loadVisualizerValue() ]);
       await this.repairEncodedStoredText();
       const shouldShowWelcome = this.songLibrary.length === 0;
       this.initializeElements();
@@ -1075,6 +1076,9 @@ class AdvancedMusicPlayer {
     }
     if (this.elements.libraryReverseToggle) {
       this.elements.libraryReverseToggle.checked = this.libraryReverseOrder;
+    }
+    if (this.elements.libraryArtworkToggle) {
+      this.elements.libraryArtworkToggle.checked = this.libraryListArtwork;
     }
     if (this.elements.loopBtn) {
       this.elements.loopBtn.classList.toggle('active', this.isLooping);
@@ -1332,6 +1336,7 @@ class AdvancedMusicPlayer {
       findSongsDiv: document.getElementById('findSongsDiv'),
       librarySortToggle: document.getElementById('librarySortToggle'),
       libraryReverseToggle: document.getElementById('libraryReverseToggle'),
+      libraryArtworkToggle: document.getElementById('libraryArtworkToggle'),
       playlistSearch: document.getElementById('playlistSearch'),
       newPlaylistBtn: document.getElementById('newPlaylistBtn'),
       artistPlaylistBtn: document.getElementById('artistPlaylistBtn'),
@@ -1412,6 +1417,7 @@ class AdvancedMusicPlayer {
       discordClick: () => this.openDiscordModal(),
       librarySortToggle: this.handleLibrarySortToggle.bind(this),
       libraryReverseToggle: this.handleLibraryReverseToggle.bind(this),
+      libraryArtworkToggle: this.handleLibraryArtworkToggle.bind(this),
       filterPlaylists: this.debounce(() => this.renderPlaylists(), 96),
       playlistSearchEnter: e => {
         if (e.key === 'Enter') {
@@ -1453,7 +1459,7 @@ class AdvancedMusicPlayer {
       refreshRandomRecommendations: () => this.refreshRandomRecommendations(),
       visualizerToggle: e => this.handleVisualizerToggle(e)
     };
-    const simpleBindings = [ [ this.elements.addSongBtn, 'click', handlers.addSong ], [ this.elements.addSongToPlaylistBtn, 'click', handlers.addSongToPlaylist ], [ this.elements.playPauseBtn, 'click', handlers.togglePlayPause ], [ this.elements.prevBtn, 'click', handlers.playPrevious ], [ this.elements.nextBtn, 'click', handlers.playNext ], [ this.elements.loopBtn, 'click', handlers.toggleLoop ], [ this.elements.showPlaylistBtn, 'click', handlers.toggleSidebar ], [ this.elements.closeSidebarBtn, 'click', handlers.toggleSidebar ], [ this.elements.themeToggle, 'click', handlers.toggleTheme ], [ this.elements.autoplayBtn, 'click', handlers.toggleAutoplay ], [ this.elements.speedBtn, 'click', handlers.toggleSpeedOptions ], [ this.elements.volumeSlider, 'input', handlers.volumeChange ], [ this.elements.progressBar, 'click', handlers.seekMusic ], [ this.elements.currentSongName, 'contextmenu', handlers.songNameRightClick ], [ this.elements.modifyLibraryBtn, 'click', handlers.openLibraryModal ], [ this.elements.closeLibraryModalBtn, 'click', handlers.closeLibraryModal ], [ this.elements.loopPlaylistBtn, 'click', handlers.togglePlaylistLoop ], [ this.elements.discordButton, 'click', handlers.discordClick ], [ this.elements.librarySortToggle, 'change', handlers.librarySortToggle ], [ this.elements.libraryReverseToggle, 'change', handlers.libraryReverseToggle ], [ this.elements.playlistSearch, 'input', handlers.filterPlaylists ], [ this.elements.playlistSearch, 'keypress', handlers.playlistSearchEnter ], [ this.elements.newPlaylistBtn, 'click', handlers.newPlaylist ], [ this.elements.artistPlaylistBtn, 'click', handlers.artistPlaylist ], [ this.elements.youtubePlaylistBtn, 'click', handlers.youtubePlaylist ], [ this.elements.songUrlPlaylistHint, 'click', handlers.songUrlPlaylistHint ], [ this.elements.settingsButton, 'click', handlers.openSettings ], [ this.elements.settingsCloseBtn, 'click', handlers.closeSettings ], [ this.elements.settingsModal, 'click', handlers.settingsModalClick ], [ this.elements.themeMode, 'change', handlers.themeModeChange ], [ this.elements.saveDiscoverMoreSettings, 'click', handlers.saveDiscoverMoreSettings ], [ this.elements.visualizerToggle, 'change', handlers.visualizerToggle ], [ this.elements.visualizerStyleGrid, 'click', this.handleVisualizerStyleClick.bind(this) ], [ this.elements.visualizerGain, 'input', this.handleVisualizerGainInput.bind(this) ], [ this.elements.findSongsBtn, 'click', handlers.findSongsOpen ], [ this.elements.closeFindSongs, 'click', handlers.findSongsClose ], [ this.elements.statsButton, 'click', this.openStatsModal.bind(this) ], [ this.elements.disguiseButton, 'click', this.openDisguiseModal.bind(this) ], [ this.elements.lsPanel, 'click', this._handleStatsShowAllClick.bind(this) ], [ this.elements.lsPanel, 'input', this._handleStatsSearchInput.bind(this) ], [ this.elements.lsPanel, 'keydown', this._handleStatsRowKeydown.bind(this) ], [ document.getElementById('lsCloseBtn'), 'click', this.closeStatsModal.bind(this) ], [ this.elements.lsRangeTabs, 'click', this._handleStatsRangeToggle.bind(this) ], [ this.elements.listeningStatsToggle, 'change', this.handleListeningStatsToggle.bind(this) ], [ this.elements.libTopicBtn, 'click', handlers.toggleTopicKeyword ] ];
+    const simpleBindings = [ [ this.elements.addSongBtn, 'click', handlers.addSong ], [ this.elements.addSongToPlaylistBtn, 'click', handlers.addSongToPlaylist ], [ this.elements.playPauseBtn, 'click', handlers.togglePlayPause ], [ this.elements.prevBtn, 'click', handlers.playPrevious ], [ this.elements.nextBtn, 'click', handlers.playNext ], [ this.elements.loopBtn, 'click', handlers.toggleLoop ], [ this.elements.showPlaylistBtn, 'click', handlers.toggleSidebar ], [ this.elements.closeSidebarBtn, 'click', handlers.toggleSidebar ], [ this.elements.themeToggle, 'click', handlers.toggleTheme ], [ this.elements.autoplayBtn, 'click', handlers.toggleAutoplay ], [ this.elements.speedBtn, 'click', handlers.toggleSpeedOptions ], [ this.elements.volumeSlider, 'input', handlers.volumeChange ], [ this.elements.progressBar, 'click', handlers.seekMusic ], [ this.elements.currentSongName, 'contextmenu', handlers.songNameRightClick ], [ this.elements.modifyLibraryBtn, 'click', handlers.openLibraryModal ], [ this.elements.closeLibraryModalBtn, 'click', handlers.closeLibraryModal ], [ this.elements.loopPlaylistBtn, 'click', handlers.togglePlaylistLoop ], [ this.elements.discordButton, 'click', handlers.discordClick ], [ this.elements.librarySortToggle, 'change', handlers.librarySortToggle ], [ this.elements.libraryReverseToggle, 'change', handlers.libraryReverseToggle ], [ this.elements.libraryArtworkToggle, 'change', handlers.libraryArtworkToggle ], [ this.elements.playlistSearch, 'input', handlers.filterPlaylists ], [ this.elements.playlistSearch, 'keypress', handlers.playlistSearchEnter ], [ this.elements.newPlaylistBtn, 'click', handlers.newPlaylist ], [ this.elements.artistPlaylistBtn, 'click', handlers.artistPlaylist ], [ this.elements.youtubePlaylistBtn, 'click', handlers.youtubePlaylist ], [ this.elements.songUrlPlaylistHint, 'click', handlers.songUrlPlaylistHint ], [ this.elements.settingsButton, 'click', handlers.openSettings ], [ this.elements.settingsCloseBtn, 'click', handlers.closeSettings ], [ this.elements.settingsModal, 'click', handlers.settingsModalClick ], [ this.elements.themeMode, 'change', handlers.themeModeChange ], [ this.elements.saveDiscoverMoreSettings, 'click', handlers.saveDiscoverMoreSettings ], [ this.elements.visualizerToggle, 'change', handlers.visualizerToggle ], [ this.elements.visualizerStyleGrid, 'click', this.handleVisualizerStyleClick.bind(this) ], [ this.elements.visualizerGain, 'input', this.handleVisualizerGainInput.bind(this) ], [ this.elements.findSongsBtn, 'click', handlers.findSongsOpen ], [ this.elements.closeFindSongs, 'click', handlers.findSongsClose ], [ this.elements.statsButton, 'click', this.openStatsModal.bind(this) ], [ this.elements.disguiseButton, 'click', this.openDisguiseModal.bind(this) ], [ this.elements.lsPanel, 'click', this._handleStatsShowAllClick.bind(this) ], [ this.elements.lsPanel, 'input', this._handleStatsSearchInput.bind(this) ], [ this.elements.lsPanel, 'keydown', this._handleStatsRowKeydown.bind(this) ], [ document.getElementById('lsCloseBtn'), 'click', this.closeStatsModal.bind(this) ], [ this.elements.lsRangeTabs, 'click', this._handleStatsRangeToggle.bind(this) ], [ this.elements.listeningStatsToggle, 'change', this.handleListeningStatsToggle.bind(this) ], [ this.elements.libTopicBtn, 'click', handlers.toggleTopicKeyword ] ];
     simpleBindings.forEach(([element, event, handler]) => {
       if (element) {
         element.addEventListener(event, handler);
@@ -2791,6 +2797,14 @@ class AdvancedMusicPlayer {
     this.renderLibraryView();
     this.saveSetting('libraryReverseOrder', this.libraryReverseOrder);
   }
+  async loadLibraryListArtwork() {
+    this.libraryListArtwork = await this.getSetting('libraryListArtwork') === true;
+  }
+  handleLibraryArtworkToggle(event) {
+    this.libraryListArtwork = event.target.checked;
+    this.renderLibraryView();
+    this.saveSetting('libraryListArtwork', this.libraryListArtwork);
+  }
   addSongToLibrary(allowBlocked = false) {
     const songName = this.elements.songNameInput.value.trim();
     const songAuthor = this.elements.songAuthorInput.value.trim();
@@ -2945,7 +2959,7 @@ class AdvancedMusicPlayer {
       let art = null;
       if (searchTerm) {
         const fitsCovers = Math.min(4, Math.floor(this._libraryListHeight() / (8.5 * this._rootFontSize())));
-        art = sortedLibrary.length <= fitsCovers ? 'cover' : sortedLibrary.length <= 12 ? 'thumb' : null;
+        art = sortedLibrary.length <= fitsCovers ? 'cover' : sortedLibrary.length <= 12 ? 'thumb' : this.libraryListArtwork ? 'mini' : null;
       }
       this._mountVirtualScroll(container, sortedLibrary, art, newSearch ? 0 : container.scrollTop);
     } catch (error) {
@@ -3417,7 +3431,9 @@ class AdvancedMusicPlayer {
     button.querySelector('span').textContent = 'Show less';
     button.title = 'Show less';
     const expanded = UI.el('div', 'lib-expanded');
-    expanded.append(...songs().map(song => this.createSongElement(song, art)));
+    const list = songs();
+    const look = art || (this.libraryListArtwork ? 'mini' : null);
+    expanded.append(...list.map(song => this.createSongElement(song, look)));
     let body = shell.querySelector('.lib-sec__body');
     if (!body) {
       body = UI.el('div', 'lib-sec__body');
@@ -3427,6 +3443,65 @@ class AdvancedMusicPlayer {
     body.classList.remove('is-clipped');
     body.replaceChildren(expanded);
     this.elements.songLibrary.scrollTop = 0;
+    if (look === 'mini') {
+      this._watchMiniCovers(expanded, list);
+    }
+  }
+  _watchMiniCovers(expanded, songs) {
+    const covers = new Map(songs.map((song, index) => [ expanded.children[index].firstElementChild, song ]));
+    const observer = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
+      if (isIntersecting) {
+        this._fillMiniCover(target, covers.get(target));
+      } else {
+        this._clearMiniCover(target);
+      }
+    }), {
+      root: this.elements.songLibrary,
+      rootMargin: '300px 0px'
+    });
+    covers.forEach((song, cover) => observer.observe(cover));
+    this._libraryRender?.observers.push({
+      body: expanded,
+      disconnect: () => observer.disconnect()
+    });
+  }
+  _fillMiniCover(cover, song) {
+    if (cover.firstChild) {
+      return;
+    }
+    const own = song.thumbnailUrl || '';
+    const id = own ? own.match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\/(?:mq|hq|sd|maxres)?default\.jpg/)?.[1] : song.videoId;
+    const sources = [ id ? `https://i.ytimg.com/vi/${id}/default.jpg` : own ];
+    if (song.videoId) {
+      sources.push(`https://i.ytimg.com/vi/${song.videoId}/mqdefault.jpg`);
+    }
+    if (!sources[0]) {
+      return;
+    }
+    const img = document.createElement('img');
+    img.alt = '';
+    img.decoding = 'async';
+    img.draggable = false;
+    img.classList.toggle('is-boxed', !!id);
+    img.onerror = () => {
+      sources.shift();
+      img.classList.remove('is-boxed');
+      if (sources.length) {
+        img.src = sources[0];
+      } else {
+        img.remove();
+      }
+    };
+    img.src = sources[0];
+    cover.appendChild(img);
+  }
+  _clearMiniCover(cover) {
+    const img = cover.firstChild;
+    if (img) {
+      img.onerror = null;
+      img.removeAttribute('src');
+      img.remove();
+    }
   }
   _buildLibraryLayoutTip() {
     const tip = UI.el('div', 'library-layout-tip', '<i class="fas fa-pen"></i><span>New: give this page your own style. Pick a look, change covers, corners and panels, or move and restyle each part.</span>');
@@ -4475,17 +4550,28 @@ class AdvancedMusicPlayer {
       if (start === lastStart && window_.childElementCount === end - start) {
         return;
       }
+      const kept = art === 'mini' && lastStart >= 0 ? new Map([ ...window_.children ].map((el, index) => [ lastStart + index, el ])) : null;
       lastStart = start;
       window_.style.transform = `translateY(${start * ITEM_H}px)`;
-      window_.innerHTML = '';
+      if (!kept) {
+        window_.innerHTML = '';
+      }
       const frag = document.createDocumentFragment();
       for (let i = start; i < end; i++) {
+        const old = kept?.get(i);
+        if (old) {
+          frag.appendChild(old);
+          continue;
+        }
         const el = this.createSongElement(songs[i], art);
         el.style.height = ITEM_H + 'px';
         el.style.boxSizing = 'border-box';
+        if (art === 'mini') {
+          this._fillMiniCover(el.firstElementChild, songs[i]);
+        }
         frag.appendChild(el);
       }
-      window_.appendChild(frag);
+      window_.replaceChildren(frag);
     };
     const onScroll = () => render();
     container.addEventListener('scroll', onScroll, {
@@ -4524,12 +4610,16 @@ class AdvancedMusicPlayer {
     const songElement = document.createElement('div');
     songElement.classList.add('song-item');
     if (art) {
-      songElement.classList.add(`song-item--${art}`);
+      songElement.classList.add(`song-item--${art === 'mini' ? 'thumb' : art}`);
     }
     const isFav = song.favorite;
     const indicatorsHtml = this._songIndicatorsHtml(song);
     songElement.innerHTML = `\n\t        <span class="song-name" data-song-id="${this.escapeHtml(song.id)}">\n\t            ${art ? `<span class="song-item-title">${this.escapeHtml(song.name)}</span>` : this.escapeHtml(song.name)}\n\t            ${song.author ? `<small class="song-author">by ${this.escapeHtml(song.author)}</small>` : ''}\n\t        </span>\n\t        <div class="song-item-right">\n\t            ${indicatorsHtml}\n\t            <div class="song-actions">\n\t                <button class="song-card-btn favorite-btn" data-song-id="${this.escapeHtml(song.id)}" title="${isFav ? 'Unfavourite' : 'Favourite'}">\n\t                    <i class="${isFav ? 'fas fa-star' : 'far fa-star'}"></i>\n\t                </button>\n\t                <button class="song-card-btn play-btn" data-song-id="${this.escapeHtml(song.id)}" title="Play">\n\t                    <i class="fas fa-play"></i>\n\t                </button>\n\t                <button class="song-card-btn playlist-add-btn" data-song-id="${this.escapeHtml(song.id)}" title="Add to playlist">\n\t                    <i class="fas fa-plus"></i>\n\t                </button>${this._songDownloadBtnHtml(song)}\n\t                <button class="song-card-btn delete-btn" data-song-id="${this.escapeHtml(song.id)}" title="Delete">\n\t                    <i class="fas fa-trash"></i>\n\t                </button>\n\t                <button class="song-card-btn edit-btn" data-song-id="${this.escapeHtml(song.id)}" title="Edit">\n\t                    <i class="fas fa-pen"></i>\n\t                </button>\n\t            </div>\n\t        </div>\n\t    `;
-    if (art) {
+    if (art === 'mini') {
+      const cover = UI.el('span', 'song-item-art is-mini');
+      cover.dataset.songId = song.id;
+      songElement.prepend(cover);
+    } else if (art) {
       const img = document.createElement('img');
       img.className = 'song-item-art';
       img.alt = '';

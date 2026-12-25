@@ -399,6 +399,19 @@ body {
   height: 1.75em;
   border-radius: 0.1875rem;
 }
+.song-item-art.is-mini {
+  overflow: hidden;
+}
+.song-item-art.is-mini img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.song-item-art.is-mini .is-boxed {
+  height: 142%;
+  margin-top: -21%;
+}
 .song-item--thumb .song-name {
   min-width: 0;
 }
@@ -410,6 +423,12 @@ body {
 }
 .song-item--thumb .song-item-title {
   display: block;
+}
+@media (max-width: 480px) {
+  .lib-expanded .is-mini + .song-name .song-item-title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 .song-item--cover {
   gap: 1rem;
