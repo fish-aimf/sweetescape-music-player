@@ -116,6 +116,13 @@ The file has four layers, in order:
 - The Close Window keybind (`closeDialog`, Esc by default) clears notifications (`dismissNotifications`)
   and closes the topmost visible `.ui-overlay` through its `.ui-modal__close`, or a layer registered
   with `addDismissLayer(el, close)`. Dialogs do not listen for Escape themselves.
+- Library downloads report in one `.dl-card` (`createDownloadCard`), not in notifications. `downloadStage(item)` turns a
+  `dlQueue` item into its stage, wording and real percentage for both the card and the Downloads queue; `value` is `null`
+  when no real number exists, and `paintProgress` then shows an indeterminate `.ui-progress`. Call `renderQueue` on a
+  stage change and `tick` for bytes: it repaints text and widths in place, at most every 120 ms. The card is hidden while
+  the Downloads dialog is open, and `placeNotifications` keeps it below the toolbar and any centred float, with
+  notifications below it. The Close Window key hides it only when no other layer or notification is left to close
+  (`hideDownloadCard`), so it is not a dismiss layer.
 - `showNotification(message, type)` (and `showQueueNotification`, which calls it) prepends to `.notification-stack`, a
   `role="status"` container at the top right: newest first, about 3 s each, at most `MAX_NOTIFICATIONS`, repeats included.
   It never takes clicks. `placeNotifications` keeps it below the toolbar (`--float-top`, 1.25rem when the toolbar is

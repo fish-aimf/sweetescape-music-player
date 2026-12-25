@@ -6116,25 +6116,14 @@ body.video-fullscreen {
   color: var(--error-color);
 }
 
+.dl-qi-info .ui-progress {
+  margin-top: 0.3125rem;
+}
 .dl-qi-actions {
   display: flex;
   align-items: center;
   gap: 0.3rem;
   flex-shrink: 0;
-}
-.dl-spinner {
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 50%;
-  border: 2px solid var(--border-color);
-  border-top-color: var(--accent-color);
-  animation: dl-spin 0.7s linear infinite;
-  display: inline-block;
-}
-@keyframes dl-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .dl-qi-opened {

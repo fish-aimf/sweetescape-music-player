@@ -13599,9 +13599,16 @@ class AdvancedMusicPlayer {
     if (root.style.getPropertyValue('--float-top') !== topValue) {
       root.style.setProperty('--float-top', topValue);
     }
-    const left = this.notificationStack.getBoundingClientRect().left;
-    const bottoms = [ ...document.querySelectorAll(AdvancedMusicPlayer.TOP_FLOATS) ].filter(float => float.getBoundingClientRect().right > left).map(float => float.offsetTop + float.offsetHeight + 0.5 * rem);
-    this.notificationStack.style.top = `${Math.max(top, ...bottoms)}px`;
+    const placeBelow = (element, floats) => {
+      const left = element.getBoundingClientRect().left;
+      const bottoms = [ ...document.querySelectorAll(floats) ].filter(float => float.getBoundingClientRect().right > left).map(float => float.offsetTop + float.offsetHeight + 0.5 * rem);
+      element.style.setProperty('--top', `${Math.max(top, ...bottoms)}px`);
+    };
+    const card = document.querySelector('.dl-card');
+    if (card) {
+      placeBelow(card, AdvancedMusicPlayer.TOP_FLOATS);
+    }
+    placeBelow(this.notificationStack, `${AdvancedMusicPlayer.TOP_FLOATS}, .dl-card`);
   }
   showNotification(message, type = 'info') {
     this.setupNotifications();
@@ -19974,7 +19981,7 @@ class AdvancedMusicPlayer {
           return false;
         }
         const dismissed = this.dismissNotifications();
-        return this.closeTopLayer() || dismissed;
+        return this.closeTopLayer() || dismissed || this.hideDownloadCard();
       }
     }
     return true;
@@ -21158,6 +21165,251 @@ class AdvancedMusicPlayer {
     this.initDiscordConnection();
     this._discordRefreshModal();
   }
+  downloadStage(item) {
+    const size = bytes => (bytes / 1048576).toFixed(1);
+    const percent = value => value > 0 ? Math.min(100, Math.floor(value)) : null;
+    const stage = (key, step, label, detail = '', value = null) => ({
+      key,
+      step,
+      label,
+      value,
+      active: [ 'linking', 'saving', 'converting' ].includes(key),
+      text: detail ? `${label} · ${detail}` : label
+    });
+    if (item.linking) {
+      return stage('linking', 3, 'Linking', 'matching the file to your song');
+    }
+    if (item.receiving) {
+      const known = item.total > 0 && item.received <= item.total;
+      return stage('saving', 2, 'Saving', known ? `${size(item.received)} of ${size(item.total)} MB` : item.received ? `${size(item.received)} MB` : '', known ? percent(item.received / item.total * 100) : null);
+    }
+    if (item.saving) {
+      return stage('queued', 2, 'Waiting', 'converted, ready to save');
+    }
+    if (item.saveFailed || item.status === 'error') {
+      return stage('failed', item.saveFailed ? 2 : 1, 'Failed', item.problem);
+    }
+    if (item.status === 'done') {
+      return item.opened ? stage('done', 4, 'Done', item.linked ? 'plays offline' : item.savedTo ? `saved to ${item.savedTo}` : '') : stage('ready', 2, 'Ready to save');
+    }
+    if (item.resumeAt) {
+      const seconds = Math.max(1, Math.ceil((item.resumeAt - Date.now()) / 1e3));
+      return stage('limited', 1, 'Waiting', `busy, trying again in ${seconds > 90 ? `${Math.ceil(seconds / 60)} min` : `${seconds} s`}`);
+    }
+    if (item.status === 'converting' || item.attempts) {
+      return stage('converting', 1, 'Converting', '', percent(item.progress));
+    }
+    return stage('waiting', 1, 'Waiting');
+  }
+  paintProgress(bar, value) {
+    const width = value === null ? '' : `${value}%`;
+    bar.classList.toggle('is-indeterminate', value === null);
+    if (bar.firstElementChild.style.width !== width) {
+      bar.firstElementChild.style.width = width;
+    }
+  }
+  createDownloadCard({onRetry, onOpen}) {
+    const LINGER = 6e3;
+    const ORDER = [ 'linking', 'saving', 'converting', 'failed', 'queued', 'limited', 'ready', 'waiting', 'done' ];
+    const STEPS = [ 'Convert', 'Save', 'Link' ];
+    const rows = new Map();
+    let items = [];
+    let open = false;
+    let covered = false;
+    let collapsed = false;
+    let lingerTimer = 0;
+    let announced = '';
+    const card = UI.el('section', 'dl-card', '<header class="dl-card__head"><span class="dl-card__badge"><i class="fas" aria-hidden="true"></i></span><div class="dl-card__heading"><strong></strong><small></small></div><button type="button" class="ui-icon-btn" aria-expanded="true"><i class="fas fa-chevron-up" aria-hidden="true"></i></button><button type="button" class="ui-icon-btn" title="Hide" aria-label="Hide download progress"><i class="fas fa-times" aria-hidden="true"></i></button></header><div class="ui-progress" role="progressbar" aria-label="All downloads" aria-valuemin="0" aria-valuemax="100"><span class="ui-progress__fill"></span></div><ul class="dl-card__list ui-scroll"></ul><footer class="dl-card__foot"></footer><div class="dl-card__live" role="status"></div>');
+    card.setAttribute('aria-label', 'Download progress');
+    card.hidden = true;
+    const [ head, overall, list, foot, live ] = card.children;
+    const [ badge, heading, toggle, closeBtn ] = head.children;
+    const setText = (node, text) => {
+      if (node.textContent !== text) {
+        node.textContent = text;
+      }
+    };
+    const setAttr = (node, name, value) => {
+      if (value === null) {
+        node.removeAttribute(name);
+      } else if (node.getAttribute(name) !== String(value)) {
+        node.setAttribute(name, value);
+      }
+    };
+    const retryAll = UI.button('Retry all', {
+      size: 'sm',
+      icon: 'fa-redo',
+      onClick: () => items.filter(item => this.downloadStage(item).key === 'failed').forEach(onRetry)
+    });
+    foot.append(UI.button('Open Downloads', {
+      variant: 'ghost',
+      size: 'sm',
+      icon: 'fa-list',
+      onClick: onOpen
+    }), retryAll);
+    const buildRow = item => {
+      const el = UI.el('li', 'dl-card__row', `<span class="dl-card__thumb"><i class="fas fa-music" aria-hidden="true"></i><img alt="" decoding="async"></span><div class="dl-card__info"><div class="dl-card__name"></div><div class="dl-card__status"><span></span><span></span></div><div class="dl-steps" role="progressbar" aria-valuemin="0" aria-valuemax="100">${STEPS.map(step => `<div class="dl-step"><div class="ui-progress"><span class="ui-progress__fill"></span></div><span class="dl-step__label"><i class="fas fa-check" aria-hidden="true"></i>${step}</span></div>`).join('')}</div></div>`);
+      const cover = el.querySelector('img');
+      cover.addEventListener('error', () => cover.remove());
+      cover.src = item.cover || `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/mqdefault.jpg`;
+      const retry = UI.button('Retry', {
+        size: 'sm',
+        icon: 'fa-redo',
+        onClick: () => {
+          toggle.focus();
+          onRetry(item);
+        }
+      });
+      retry.setAttribute('aria-label', `Retry ${item.name}`);
+      el.append(retry);
+      const [ name, status, steps ] = el.querySelector('.dl-card__info').children;
+      return {
+        el,
+        name,
+        status,
+        steps,
+        retry
+      };
+    };
+    const paintRow = (item, stage, single) => {
+      const row = rows.get(item);
+      setText(row.name, item.name || item.videoId);
+      setAttr(row.name, 'title', item.name || item.videoId);
+      setAttr(row.el, 'data-stage', stage.key);
+      row.el.classList.toggle('is-compact', !stage.active && !single);
+      setText(row.status.firstElementChild, stage.text);
+      setText(row.status.lastElementChild, stage.value === null ? '' : `${stage.value}%`);
+      row.retry.hidden = stage.key !== 'failed';
+      row.steps.hidden = !(stage.active || single);
+      setAttr(row.steps, 'aria-label', item.name || item.videoId);
+      setAttr(row.steps, 'aria-valuenow', stage.key === 'done' ? 100 : stage.active ? stage.value : 0);
+      setAttr(row.steps, 'aria-valuetext', stage.key === 'done' ? stage.text : `Step ${stage.step} of 3, ${stage.text}${stage.value === null ? '' : `, ${stage.value}%`}`);
+      [ ...row.steps.children ].forEach((step, i) => {
+        const now = i + 1 === stage.step;
+        const state = i + 1 < stage.step ? 'done' : now && stage.active ? 'active' : now && stage.key === 'failed' ? 'failed' : 'pending';
+        setAttr(step, 'data-state', state);
+        this.paintProgress(step.firstElementChild, state === 'active' ? stage.value : state === 'pending' ? 0 : 100);
+      });
+    };
+    const announce = (single, stages, summary) => {
+      const text = single ? `${items[0].name}: ${stages.get(items[0]).label}` : summary;
+      if (text !== announced) {
+        announced = text;
+        live.textContent = text;
+      }
+    };
+    const held = () => document.hidden || card.matches(':hover') || !!card.querySelector(':focus-visible');
+    const linger = () => {
+      lingerTimer = setTimeout(() => held() ? linger() : close(), held() ? 1500 : LINGER);
+    };
+    const render = () => {
+      items = items.filter(item => this.dlQueue.includes(item));
+      const stages = new Map(items.map(item => [ item, this.downloadStage(item) ]));
+      const count = key => items.filter(item => stages.get(item).key === key).length;
+      const total = items.length;
+      const failed = count('failed');
+      const done = count('done');
+      const settled = done + failed + count('ready') === total;
+      if (done !== total) {
+        clearTimeout(lingerTimer);
+        lingerTimer = 0;
+      }
+      if (!open || !total) {
+        card.hidden = true;
+        return;
+      }
+      card.hidden = covered;
+      const single = total === 1;
+      const first = stages.get(items[0]);
+      const songs = `${total} song${single ? '' : 's'}`;
+      const tally = [ `${done} of ${total} saved`, failed ? `${failed} failed` : '' ].filter(Boolean).join(' · ');
+      const offline = items.every(item => item.linked);
+      const title = !settled ? `Downloading ${songs}` : failed ? single ? 'Download failed' : 'Some downloads failed' : single ? 'Download complete' : `${songs} downloaded`;
+      setText(heading.firstElementChild, title);
+      setText(heading.lastElementChild, settled && !failed ? offline ? 'Linked and ready to play offline' : `Saved to ${items[0].savedTo || 'your folder'}` : single ? collapsed ? `${first.text}${first.value === null ? '' : ` · ${first.value}%`}` : 'Convert, save, then link to your library' : tally);
+      setAttr(card, 'data-state', !settled ? 'running' : failed ? 'failed' : 'done');
+      badge.firstElementChild.className = `fas ${!settled ? 'fa-download' : failed ? 'fa-triangle-exclamation' : 'fa-check'}`;
+      overall.hidden = single && !collapsed;
+      const progress = single && !settled ? first.active ? first.value : 0 : Math.floor(done / total * 100);
+      this.paintProgress(overall, progress);
+      setAttr(overall, 'aria-valuenow', progress);
+      setAttr(overall, 'aria-valuetext', single ? first.text : tally);
+      list.hidden = foot.hidden = collapsed;
+      retryAll.hidden = failed < 2;
+      announce(single, stages, settled ? `${title}. ${tally}` : tally);
+      rows.forEach((row, item) => {
+        if (!stages.has(item)) {
+          row.el.remove();
+          rows.delete(item);
+        }
+      });
+      const focused = card.contains(document.activeElement) ? document.activeElement : null;
+      [ ...items ].sort((a, b) => ORDER.indexOf(stages.get(a).key) - ORDER.indexOf(stages.get(b).key)).forEach((item, i) => {
+        if (!rows.has(item)) {
+          rows.set(item, buildRow(item));
+        }
+        paintRow(item, stages.get(item), single);
+        const { el } = rows.get(item);
+        if (list.children[i] !== el) {
+          list.insertBefore(el, list.children[i] || null);
+        }
+      });
+      if (focused && focused !== document.activeElement) {
+        focused.focus({
+          preventScroll: true
+        });
+      }
+      if (done === total && !lingerTimer) {
+        linger();
+      }
+    };
+    const close = () => {
+      open = false;
+      render();
+    };
+    closeBtn.addEventListener('click', close);
+    toggle.addEventListener('click', () => {
+      collapsed = !collapsed;
+      render();
+      paintToggle();
+    });
+    const paintToggle = () => {
+      const label = collapsed ? 'Show details' : 'Minimise';
+      toggle.title = label;
+      toggle.setAttribute('aria-label', collapsed ? 'Show download details' : 'Minimise download progress');
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+      toggle.firstElementChild.className = `fas fa-chevron-${collapsed ? 'down' : 'up'}`;
+    };
+    paintToggle();
+    this.hideDownloadCard = () => {
+      const shown = !card.hidden;
+      if (shown) {
+        close();
+      }
+      return shown;
+    };
+    return {
+      paint: render,
+      isShown: () => !card.hidden,
+      setCovered(value) {
+        covered = value;
+        render();
+      },
+      add: item => {
+        if (!open && !items.some(entry => entry !== item && [ 'waiting', 'limited', 'converting', 'queued', 'saving', 'linking' ].includes(this.downloadStage(entry).key))) {
+          items = [];
+        }
+        if (!items.includes(item)) {
+          items.push(item);
+        }
+        open = true;
+        if (!card.isConnected) {
+          document.body.appendChild(card);
+          this.watchTopFloat(card);
+        }
+      }
+    };
+  }
   initDownloadModal() {
     const overlay = document.getElementById('downloadModal');
     const modal = overlay.querySelector('.dl-modal');
@@ -21280,15 +21532,24 @@ class AdvancedMusicPlayer {
     const writeFile = async (folder, item) => {
       const response = await fetch(item.link);
       if (!response.ok || /text|json/.test(response.headers.get('content-type') || '')) {
+        item.linkExpired = true;
         throw new Error(`The file server answered ${response.status}`);
       }
+      item.total = Number(response.headers.get('content-length')) || 0;
       const name = fileNameFor(item);
       const existed = await folder.getFileHandle(name).then(() => true, () => false);
       const file = await folder.getFileHandle(name, {
         create: true
       });
       try {
-        await response.body.pipeTo(await file.createWritable());
+        const counter = new TransformStream({
+          transform: (chunk, controller) => {
+            item.received += chunk.byteLength;
+            controller.enqueue(chunk);
+            tick();
+          }
+        });
+        await response.body.pipeThrough(counter).pipeTo(await file.createWritable());
       } catch (error) {
         if (!existed) {
           await folder.removeEntry(name).catch(() => {});
@@ -21314,23 +21575,35 @@ class AdvancedMusicPlayer {
       if (!this.dlQueue.includes(item)) {
         return;
       }
+      item.receiving = true;
+      item.received = item.total = 0;
+      renderQueue();
       try {
         const file = await writeFile(folder, item);
-        item.opened = true;
-        item.saveFailed = false;
+        item.receiving = false;
+        item.linking = true;
+        renderQueue();
         history.set(item.videoId, Date.now());
         saveHistory();
-        await linkSaved(item, file).catch(error => console.warn('Could not link the saved file:', error));
-        if (item.notify) {
-          this.showNotification(`Downloaded “${item.name}”`, 'success');
-        }
+        await linkSaved(item, file).catch(error => {
+          item.linked = false;
+          console.warn('Could not link the saved file:', error);
+        });
+        item.opened = true;
+        item.savedTo = folder.name;
       } catch (error) {
         console.warn('Could not save the download:', error);
         item.saveFailed = true;
-        this.showNotification(`Could not save “${item.name}” to ${folder.name}. Try again or choose another folder.`, 'error');
+        item.problem = `could not save to ${folder.name}`;
+        reportFailure(item, `Could not save “${item.name}” to ${folder.name}. Try again or choose another folder.`);
       }
-      item.saving = false;
+      item.saving = item.receiving = item.linking = false;
       renderQueue();
+    };
+    const reportFailure = (item, message) => {
+      if (!item.notify || !card.isShown()) {
+        this.showNotification(message, 'error');
+      }
     };
     const downloadItems = async items => {
       const folder = targetFolder();
@@ -21341,11 +21614,20 @@ class AdvancedMusicPlayer {
         return;
       }
       if (!await folderWritable(folder)) {
-        this.showNotification(`SweetEscape is not allowed to save into ${folder.name}. Allow it when the browser asks, or choose another folder.`, 'error');
+        const message = `SweetEscape is not allowed to save into ${folder.name}. Allow it when the browser asks, or choose another folder.`;
+        items.filter(item => item.notify).forEach(item => {
+          item.saveFailed = true;
+          item.problem = `not allowed to save into ${folder.name}`;
+        });
+        if (!card.isShown() || items.some(item => !item.notify)) {
+          this.showNotification(message, 'error');
+        }
+        renderQueue();
         return;
       }
       items.filter(item => !item.saving).forEach(item => {
         item.saving = true;
+        item.saveFailed = false;
         saving = saving.then(() => saveToFolder(folder, item));
       });
       renderQueue();
@@ -21579,6 +21861,8 @@ class AdvancedMusicPlayer {
       renderFolder();
       refreshCurrentPanel();
       setMode(this.currentSong ? 'current' : 'search');
+      card.setCovered(true);
+      renderQueue();
     };
     const close = () => {
       overlay.style.display = 'none';
@@ -21586,6 +21870,7 @@ class AdvancedMusicPlayer {
       rows = [];
       track.style.height = '';
       rowsEl.textContent = '';
+      card.setCovered(false);
     };
     overlay.addEventListener('click', e => {
       if (e.target === overlay) {
@@ -21609,9 +21894,12 @@ class AdvancedMusicPlayer {
       const autoSave = quiet || !!folder && await folderWritable(folder);
       for (const song of list) {
         const item = enqueue(song, autoSave);
-        if (quiet && item) {
+        if (quiet && item.opened && !item.saving) {
+          this.showNotification(`“${item.name}” is already downloaded`, 'success');
+        } else if (quiet) {
           item.notify = true;
-          this.showNotification(item.opened ? `“${item.name}” is already downloaded` : `Downloading “${item.name}”…`);
+          item.cover = this._customArt(song);
+          card.add(item);
         }
       }
       renderQueue();
@@ -21659,7 +21947,10 @@ class AdvancedMusicPlayer {
       }
       const existing = this.dlQueue.find(q => q.videoId === song.videoId);
       if (existing) {
-        if (autoSave && existing.status === 'done' && !existing.opened) {
+        existing.autoSave ||= autoSave;
+        if (autoSave && (existing.status === 'error' || existing.saveFailed)) {
+          retry(existing);
+        } else if (autoSave && existing.status === 'done' && !existing.opened) {
           downloadItems([ existing ]);
         }
         return existing;
@@ -21682,10 +21973,59 @@ class AdvancedMusicPlayer {
       history.set(item.videoId, Date.now());
       window.open(item.link, '_blank');
     };
-    const statusHtml = item => item.saving ? '<span class="dl-spinner"></span> Saving…' : item.saveFailed ? 'Could not save — try again' : item.status === 'idle' ? 'Waiting…' : item.status === 'converting' ? '<span class="dl-spinner"></span> Converting…' : item.status === 'done' && item.linked ? 'Saved · plays offline' : item.status === 'done' && item.opened ? 'Downloaded' : item.status === 'done' ? 'Ready' : item._quotaExceeded ? 'API limit reached' : 'Failed — tap retry';
-    const actionHtml = item => item.status === 'done' && !item.opened && !item.saving ? '<button class="dl-qi-download" title="Download"><i class="fas fa-download"></i></button>' : item.status === 'error' ? '<button class="dl-qi-download" title="Retry"><i class="fas fa-redo"></i></button>' : '';
+    const retry = item => {
+      if (item.status === 'done' && !item.linkExpired) {
+        return downloadItems([ item ]);
+      }
+      Object.assign(item, {
+        status: 'idle',
+        link: null,
+        linkExpired: false,
+        saveFailed: false,
+        problem: '',
+        progress: null,
+        attempts: 0
+      });
+      renderQueue();
+      pump();
+    };
+    const card = this.createDownloadCard({
+      onRetry: retry,
+      onOpen: open
+    });
+    let tickTimer = 0;
+    let waitClock = 0;
+    const tick = () => {
+      tickTimer ||= setTimeout(() => {
+        tickTimer = 0;
+        paintQueue();
+        card.paint();
+      }, 120);
+    };
+    const paintQueue = () => {
+      if (overlay.style.display === 'none') {
+        return;
+      }
+      this.dlQueue.forEach((item, i) => {
+        const row = queueList.children[i];
+        const stage = this.downloadStage(item);
+        const bar = row.querySelector('.ui-progress');
+        row.querySelector('.dl-qi-text').textContent = stage.text;
+        bar.hidden = !stage.active;
+        this.paintProgress(bar, stage.value);
+      });
+    };
+    const actionHtml = item => item.status === 'done' && !item.opened && !item.saving && !item.saveFailed ? '<button class="dl-qi-download" title="Download"><i class="fas fa-download"></i></button>' : item.status === 'error' || item.saveFailed ? '<button class="dl-qi-download" title="Retry"><i class="fas fa-redo"></i></button>' : '';
     const renderQueue = () => {
       queued = new Set(this.dlQueue.map(q => q.videoId));
+      card.paint();
+      const counting = this.dlQueue.some(q => q.resumeAt);
+      if (counting && !waitClock) {
+        waitClock = setInterval(tick, 1e3);
+      } else if (!counting) {
+        clearInterval(waitClock);
+        waitClock = 0;
+      }
       if (overlay.style.display !== 'none') {
         refreshCurrentPanel();
         refreshList();
@@ -21706,7 +22046,8 @@ class AdvancedMusicPlayer {
         downloadAllLabel.textContent = `Download all (${totalDone}/${this.dlQueue.length})`;
       }
       downloadAllBtn.disabled = notOpened === 0;
-      queueList.innerHTML = this.dlQueue.map((item, i) => `<div class="dl-queue-item${item.opened ? ' dl-qi-opened' : ''}" data-idx="${i}"><div class="dl-qi-thumb" style="background-image:url(https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/mqdefault.jpg)"></div><div class="dl-qi-info"><div class="dl-qi-name">${this.escapeHtml(item.name)}</div><div class="dl-qi-status ${this.escapeHtml(item.status)}">${statusHtml(item)}${item.before || item.opened ? ` ${downloadedHtml(downloadedTitle(item) || 'Downloaded')}` : ''}</div></div><div class="dl-qi-actions">${actionHtml(item)}<button class="dl-qi-remove" title="Remove"><i class="fas fa-times"></i></button></div></div>`).join('');
+      queueList.innerHTML = this.dlQueue.map((item, i) => `<div class="dl-queue-item${item.opened ? ' dl-qi-opened' : ''}" data-idx="${i}"><div class="dl-qi-thumb" style="background-image:url(https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/mqdefault.jpg)"></div><div class="dl-qi-info"><div class="dl-qi-name">${this.escapeHtml(item.name)}</div><div class="dl-qi-status ${this.escapeHtml(item.saveFailed ? 'error' : item.saving ? 'converting' : item.status)}"><span class="dl-qi-text"></span>${item.before || item.opened ? ` ${downloadedHtml(downloadedTitle(item) || 'Downloaded')}` : ''}</div><div class="ui-progress" hidden><span class="ui-progress__fill"></span></div></div><div class="dl-qi-actions">${actionHtml(item)}<button class="dl-qi-remove" title="Remove"><i class="fas fa-times"></i></button></div></div>`).join('');
+      paintQueue();
     };
     queueList.addEventListener('click', e => {
       const btn = e.target.closest('button');
@@ -21718,12 +22059,8 @@ class AdvancedMusicPlayer {
       if (btn.classList.contains('dl-qi-remove')) {
         this.dlQueue.splice(+el.dataset.idx, 1);
         renderQueue();
-      } else if (item.status === 'done' && item.link) {
-        downloadItems([ item ]);
-      } else if (item.status === 'error') {
-        item.status = 'idle';
-        renderQueue();
-        pump();
+      } else {
+        retry(item);
       }
     });
     const pump = () => {
@@ -21745,13 +22082,17 @@ class AdvancedMusicPlayer {
         const res = await this.apiFetch(`/api/download?videoId=${item.videoId}`);
         const data = await res.json();
         if (res.status === 429 && data.error === 'rate_limited') {
+          const wait = Math.min(Math.max(Number(data.retryAfter) || 10, 1), 3600) * 1e3;
           item.status = 'idle';
           item.waiting = true;
+          item.resumeAt = Date.now() + wait;
           renderQueue();
           setTimeout(() => {
             item.waiting = false;
+            item.resumeAt = 0;
+            renderQueue();
             pump();
-          }, Math.min(Math.max(Number(data.retryAfter) || 10, 1), 3600) * 1e3);
+          }, wait);
           pump();
           return;
         }
@@ -21763,9 +22104,11 @@ class AdvancedMusicPlayer {
             item.name = this.decodeHtmlEntities(data.title);
           }
         } else if (data.progress !== undefined && data.progress < 100) {
-          item._retries = (item._retries || 0) + 1;
-          if (item._retries >= 5) {
+          item.attempts = (item.attempts || 0) + 1;
+          item.progress = Number(data.progress);
+          if (item.attempts >= 5) {
             item.status = 'error';
+            item.problem = 'converting took too long';
           } else {
             item.status = 'idle';
             item.waiting = true;
@@ -21779,18 +22122,23 @@ class AdvancedMusicPlayer {
           }
         } else {
           item.status = 'error';
+          item.problem = data.error === 'quota_exceeded' ? 'the monthly conversion limit is used up' : 'could not be converted';
         }
       } catch {
         item.status = 'error';
-        item._quotaExceeded = true;
+        item.problem = navigator.onLine ? 'the converter did not answer' : 'you are offline';
       }
       renderQueue();
       pump();
       if (item.status === 'error' && item.notify) {
-        this.showNotification(`Could not download “${item.name}”. Open Downloads to try again.`, 'error');
+        reportFailure(item, `Could not download “${item.name}”. Open Downloads to try again.`);
       }
       if (item.status === 'done' && item.autoSave && targetFolder()) {
         downloadItems([ item ]);
+      } else if (item.status === 'done' && item.notify) {
+        item.saveFailed = true;
+        item.problem = 'no folder is chosen';
+        renderQueue();
       }
     };
     downloadAllBtn.addEventListener('click', () => {

@@ -399,6 +399,65 @@ a.ui-btn--block {
   background: var(--ui-surface-sunken);
 }
 
+.ui-progress {
+  position: relative;
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-pill);
+  background: color-mix(in srgb, var(--text-primary) 16%, transparent);
+}
+
+.ui-progress[hidden] {
+  display: none;
+}
+
+.ui-progress__fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--accent-color) 78%, var(--text-primary));
+  transition: width 0.18s linear;
+}
+
+.ui-progress.is-indeterminate .ui-progress__fill {
+  width: 40%;
+  animation: uiProgressSlide 1.3s ease-in-out infinite;
+}
+
+@keyframes uiProgressSlide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+:root[data-battery~="motion"] .ui-progress__fill,
+:root[data-battery~="motion"] .ui-progress.is-indeterminate .ui-progress__fill {
+  animation: none;
+  transition: none;
+}
+
+:root[data-battery~="motion"] .ui-progress.is-indeterminate .ui-progress__fill {
+  width: 100%;
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-progress__fill,
+  .ui-progress.is-indeterminate .ui-progress__fill {
+    animation: none;
+    transition: none;
+  }
+
+  .ui-progress.is-indeterminate .ui-progress__fill {
+    width: 100%;
+    opacity: 0.45;
+  }
+}
+
 .ui-input,
 .ui-select,
 .ui-textarea {
@@ -1667,6 +1726,232 @@ button.theme-gallery-cta {
   border-top: var(--ui-border);
 }
 
+.dl-card {
+  position: fixed;
+  top: var(--top, 1.25rem);
+  right: var(--ui-space-5);
+  z-index: calc(var(--ui-z-modal) - 1);
+  display: flex;
+  flex-direction: column;
+  width: min(23.5rem, calc(100vw - 2.5rem));
+  max-height: min(27rem, calc(100dvh - var(--top, 1.25rem) - var(--control-bar-inset, 0px) - 5rem));
+  overflow: hidden;
+  border: var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  color: var(--text-primary);
+  box-shadow: var(--ui-shadow-lg);
+  animation: uiModalIn var(--ui-motion-enter);
+}
+
+.dl-card [hidden],
+.dl-card[hidden] {
+  display: none;
+}
+
+.dl-card__head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--ui-space-1);
+  padding: 0.625rem var(--ui-space-2) 0.625rem var(--ui-space-3);
+}
+
+.dl-card__badge {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--accent-color);
+  color: var(--button-text-color);
+  font-size: var(--ui-font-md);
+}
+
+.dl-card[data-state="failed"] .dl-card__badge {
+  background: var(--error-color);
+  color: #fff;
+}
+
+.dl-card__heading {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  margin-left: var(--ui-space-2);
+}
+
+.dl-card__heading > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dl-card__heading strong {
+  font-size: var(--ui-font-md);
+  font-weight: var(--ui-weight-semibold);
+}
+
+.dl-card__heading small {
+  color: var(--text-secondary);
+  font-size: var(--ui-font-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.dl-card > .ui-progress {
+  flex-shrink: 0;
+  margin: 0 var(--ui-space-3) var(--ui-space-3);
+}
+
+.dl-card__list {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--ui-space-3);
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-top: var(--ui-border);
+  list-style: none;
+}
+
+.dl-card__row {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  padding: 0.625rem 0;
+}
+
+.dl-card__row + .dl-card__row {
+  border-top: var(--ui-border);
+}
+
+.dl-card__thumb {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  align-self: flex-start;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-sunken);
+  color: var(--text-secondary);
+}
+
+.dl-card__row.is-compact {
+  padding: var(--ui-space-2) 0;
+}
+
+.dl-card__row.is-compact .dl-card__thumb {
+  align-self: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0 var(--ui-space-1);
+}
+
+.dl-card__thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dl-card__info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dl-card__name {
+  overflow: hidden;
+  font-size: var(--ui-font-md);
+  font-weight: var(--ui-weight-semibold);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dl-card__status {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  margin-top: 0.125rem;
+  color: var(--text-secondary);
+  font-size: var(--ui-font-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.dl-card__row[data-stage="failed"] .dl-card__status {
+  color: color-mix(in srgb, var(--error-color) 72%, var(--text-primary));
+}
+
+.dl-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-1);
+  margin-top: var(--ui-space-2);
+}
+
+.dl-step__label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  color: var(--text-secondary);
+  font-size: var(--ui-font-xs);
+  line-height: 1.2;
+}
+
+.dl-step__label i {
+  display: none;
+  font-size: 0.85em;
+}
+
+.dl-step[data-state="done"] .dl-step__label i {
+  display: block;
+}
+
+.dl-step[data-state="active"] .dl-step__label {
+  color: var(--text-primary);
+  font-weight: var(--ui-weight-semibold);
+}
+
+.dl-step[data-state="failed"] .ui-progress__fill {
+  background: var(--error-color);
+}
+
+.dl-card__foot {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2);
+  border-top: var(--ui-border);
+}
+
+.dl-card__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:root[data-battery~="motion"] .dl-card {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-card {
+    animation: none;
+  }
+}
+
 .dl-folder {
   display: flex;
   flex-wrap: wrap;
@@ -1834,7 +2119,6 @@ button.theme-gallery-cta {
   vertical-align: middle;
 }
 
-.dl-spinner,
 .discord-step-spinner {
   color: var(--accent-color);
 }
@@ -1883,7 +2167,7 @@ button.theme-gallery-cta {
 
 .notification-stack {
   position: fixed;
-  top: 1.25rem;
+  top: var(--top, 1.25rem);
   right: var(--ui-space-3);
   z-index: 10002;
   display: flex;
@@ -2422,6 +2706,7 @@ button.theme-gallery-cta {
 [data-surface="glass"] .paste-card,
 [data-surface="glass"] .search-history,
 [data-surface="glass"] .float-panel,
+[data-surface="glass"] .dl-card,
 [data-surface="glass"] .update-toast {
   --glass-blur: 0px;
   --glass-sat: 100%;
@@ -2438,7 +2723,7 @@ button.theme-gallery-cta {
   transform: none;
 }
 
-[data-surface="glass"] :is(.ui-modal, .modal-content, .settings-modal-content, .changelog-modal-content, .discord-rpc-modal, .ls-modal-content, .atp-menu, .update-toast) {
+[data-surface="glass"] :is(.ui-modal, .modal-content, .settings-modal-content, .changelog-modal-content, .discord-rpc-modal, .ls-modal-content, .atp-menu, .update-toast, .dl-card) {
   animation-name: uiOverlayIn;
 }
 

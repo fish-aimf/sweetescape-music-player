@@ -318,7 +318,7 @@
       "id": "download-song",
       "target": ".song-item .download-btn",
       "title": "Download this song",
-      "body": "Adds the song to the Download dialog. With a folder chosen under Save to, the file is saved there and linked to the song, so it plays offline. Songs that already have a file don't show this button.",
+      "body": "Adds the song to the Download dialog. With a folder chosen under Save to, the file is saved there and linked to the song, so it plays offline, and a card at the top right shows each step: converting, saving, linking. Hiding the card doesn't stop the download. Songs that already have a file don't show this button.",
       "fallback": ".song-item"
     },
     {
