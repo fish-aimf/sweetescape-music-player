@@ -813,6 +813,7 @@ class AdvancedMusicPlayer {
     id: 'downloadButton',
     name: 'Download'
   } ];
+  static ARTWORK_SIZES = [ 'maxresdefault', 'sddefault', 'hqdefault' ];
   static BACKUP_LOCAL_KEYS = [ 'controlBarVisible', 'controlsLayout', 'disguiseCustomUrl', 'downloadHistory', 'faviconDisguise', 'lyricsStageMode', 'mixLabSeeds', 'musicPlayer_lastPosition', 'musicPlayer_listeningTime', 'musicPlayer_speed', 'musicPlayer_volume', 'playlistSidebarMode', 'playlistSidebarSides' ];
   static MIX_LAB_MAX_SEEDS = 5;
   static MIX_LAB_PAGE_SIZE = 24;
@@ -1354,6 +1355,7 @@ class AdvancedMusicPlayer {
       dataSaverFeatures: document.getElementById('dataSaverFeatures'),
       cacheEverythingBtn: document.getElementById('cacheEverythingBtn'),
       cacheEverythingStatus: document.getElementById('cacheEverythingStatus'),
+      cacheBestArtwork: document.getElementById('cacheBestArtwork'),
       offlineFolderName: document.getElementById('offlineFolderName'),
       offlineLinkBtn: document.getElementById('offlineLinkBtn'),
       offlineLinkLabel: document.getElementById('offlineLinkLabel'),
@@ -1814,6 +1816,10 @@ class AdvancedMusicPlayer {
           key: 'autoFetchLyrics',
           default: false,
           target: 'autoFetchLyrics'
+        }, {
+          key: 'cacheBestArtwork',
+          default: false,
+          target: 'cacheBestArtwork'
         } ];
         settingsToLoad.forEach(setting => {
           const request = store.get(setting.key);
@@ -15079,6 +15085,13 @@ class AdvancedMusicPlayer {
       this.applyDataSaver();
     });
     els.cacheEverythingBtn?.addEventListener('click', () => this.cacheEverything());
+    if (els.cacheBestArtwork) {
+      els.cacheBestArtwork.checked = this.cacheBestArtwork === true;
+      els.cacheBestArtwork.addEventListener('change', () => {
+        this.cacheBestArtwork = els.cacheBestArtwork.checked;
+        this.saveSetting('cacheBestArtwork', this.cacheBestArtwork).catch(error => console.error('Error saving the artwork quality setting:', error));
+      });
+    }
     this.renderDataSaverControls();
     this.syncDataSaverWorker();
   }
@@ -16110,36 +16123,172 @@ class AdvancedMusicPlayer {
         type: 'CACHE_APP'
       }, [ channel.port2 ]);
     });
-    const queue = ids.slice();
-    let done = 0;
-    let failed = 0;
-    const saveNext = async () => {
-      while (queue.length) {
-        const id = queue.shift();
-        try {
-          const response = await fetch(`https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg?se-save=1`, {
-            mode: 'cors',
-            credentials: 'omit'
-          });
-          if (!response.ok) {
-            failed++;
-          }
-        } catch {
-          failed++;
-        }
-        done++;
+    try {
+      const best = this.cacheBestArtwork === true;
+      const result = await this.saveArtwork(ids, best, done => {
         els.cacheEverythingStatus.textContent = `Saving artwork: ${done} of ${ids.length}`;
+      });
+      await this.requestPersistentStorage(true);
+      const estimate = await navigator.storage?.estimate?.().catch(() => null);
+      els.cacheEverythingStatus.textContent = this.describeSavedArtwork(result, ids.length, best) + (estimate?.usage ? ` SweetEscape now keeps ${(estimate.usage / 1048576).toFixed(1)} MB on this device.` : '');
+    } catch (error) {
+      console.error('Could not save the artwork:', error);
+      els.cacheEverythingStatus.textContent = 'This browser would not store the artwork. Free up some space on this device and try again.';
+    } finally {
+      els.cacheEverythingBtn.disabled = false;
+    }
+  }
+  describeSavedArtwork({ saved, kept, smaller, missing, failed, stopped }, total, best) {
+    const parts = [];
+    if (stopped === 'space') {
+      parts.push(`This device ran out of space for SweetEscape, so only ${saved} of ${total} songs have their artwork saved. The rest still loads from the internet as usual. Free up some space, then press the button again to carry on.`);
+    } else if (stopped === 'offline') {
+      parts.push(`Stopped, because Offline songs only was turned on. ${saved} of ${total} songs have their artwork saved.`);
+    } else {
+      parts.push(`Saved the app and ${best ? 'the highest quality artwork' : 'artwork'} for ${this._songCountText(saved)}.`);
+    }
+    if (kept) {
+      parts.push(`${kept} ${kept === 1 ? 'was' : 'were'} already saved.`);
+    }
+    if (smaller) {
+      parts.push(`${smaller} ${smaller === 1 ? 'has' : 'have'} no high-quality version on YouTube, so the largest size there is was saved.`);
+    }
+    if (missing) {
+      parts.push(`${missing} ${missing === 1 ? 'has' : 'have'} no artwork on YouTube any more.`);
+    }
+    if (failed && stopped !== 'offline') {
+      parts.push(`${failed} could not be reached.`);
+    }
+    return parts.join(' ');
+  }
+  async saveArtwork(ids, best, onProgress) {
+    const cache = await caches.open('se-artwork-v1');
+    const browsed = await caches.open('se-thumbs-v1');
+    const wanted = new Set(ids.map(id => encodeURIComponent(id)));
+    const saved = new Set();
+    for (const request of await cache.keys()) {
+      if (ids.length && !wanted.has(request.url.split('/')[4])) {
+        await cache.delete(request);
+      } else {
+        saved.add(request.url);
+      }
+    }
+    const store = {
+      cache,
+      browsed,
+      saved,
+      seen: new Set((await browsed.keys()).map(request => request.url))
+    };
+    const result = {
+      saved: 0,
+      kept: 0,
+      smaller: 0,
+      missing: 0,
+      failed: 0,
+      stopped: ''
+    };
+    const largest = id => AdvancedMusicPlayer.ARTWORK_SIZES.find(name => saved.has(this.artworkUrl(id, name)));
+    const finish = size => {
+      result.saved++;
+      if (best && size !== 'maxresdefault') {
+        result.smaller++;
+      }
+    };
+    const queue = ids.filter(id => {
+      const size = largest(id);
+      if (!saved.has(this.artworkUrl(id, 'mqdefault')) || best && !size) {
+        return true;
+      }
+      result.kept++;
+      finish(size);
+      return false;
+    });
+    let done = result.kept;
+    let started = 0;
+    const saveSong = async id => {
+      if (started++ % 25 === 0 && !await this.hasArtworkRoom()) {
+        result.stopped = 'space';
+        return;
+      }
+      if (!await this.storeArtwork(id, 'mqdefault', store)) {
+        result.missing++;
+        return;
+      }
+      let size = best ? largest(id) : '';
+      if (best && !size) {
+        for (const name of AdvancedMusicPlayer.ARTWORK_SIZES) {
+          if (await this.storeArtwork(id, name, store)) {
+            size = name;
+            break;
+          }
+        }
+      }
+      finish(size);
+    };
+    const saveNext = async () => {
+      while (queue.length && !result.stopped) {
+        if (this.dataSaverActive('offline')) {
+          result.stopped = 'offline';
+          return;
+        }
+        try {
+          await saveSong(queue.shift());
+        } catch (error) {
+          if (error?.name === 'QuotaExceededError') {
+            result.stopped = 'space';
+          } else {
+            result.failed++;
+          }
+        }
+        onProgress(++done);
       }
     };
     await Promise.all(Array.from({
       length: 6
     }, saveNext));
-    await this.requestPersistentStorage(true);
-    const estimate = await navigator.storage?.estimate?.().catch(() => null);
-    const used = estimate?.usage ? ` SweetEscape now keeps ${(estimate.usage / 1048576).toFixed(1)} MB on this device.` : '';
-    const missed = failed ? ` ${failed} could not be reached.` : '';
-    els.cacheEverythingStatus.textContent = `Saved the app and artwork for ${ids.length - failed} songs.${missed}${used}`;
-    els.cacheEverythingBtn.disabled = false;
+    return result;
+  }
+  artworkUrl(id, size) {
+    return `https://i.ytimg.com/vi/${encodeURIComponent(id)}/${size}.jpg`;
+  }
+  async hasArtworkRoom() {
+    const { quota, usage } = await navigator.storage?.estimate?.().catch(() => null) || {};
+    return !quota || quota - usage > Math.min(5e7, quota / 10);
+  }
+  async storeArtwork(id, size, { cache, browsed, saved, seen }) {
+    const url = this.artworkUrl(id, size);
+    if (saved.has(url)) {
+      return true;
+    }
+    let response = seen.has(url) ? await browsed.match(url) : null;
+    if (!response) {
+      response = await fetch(`${url}?se-save=2`, {
+        mode: 'cors',
+        credentials: 'omit'
+      });
+      if (response.status === 404) {
+        return false;
+      }
+      if (!response.ok || !response.url.startsWith(url) || response.headers.get('Content-Type') !== 'image/jpeg') {
+        throw new Error(`No answer for ${url}`);
+      }
+    }
+    const blob = await response.blob();
+    if (size !== 'mqdefault' && blob.size < 5e3) {
+      const image = await createImageBitmap(blob);
+      const tiny = image.height <= 90;
+      image.close();
+      if (tiny) {
+        return false;
+      }
+    }
+    await cache.put(url, new Response(blob, {
+      headers: {
+        'Content-Type': 'image/jpeg'
+      }
+    }));
+    saved.add(url);
+    return true;
   }
   restartMiniplayerTimer() {
     if (!this.miniplayerWindow) {

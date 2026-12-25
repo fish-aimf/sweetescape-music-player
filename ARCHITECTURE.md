@@ -280,6 +280,33 @@ and only acts on a change, so the toolbar button holds until the next plug or un
 
 ---
 
+## 🖼️ Artwork caches
+
+YouTube covers live in two Cache Storage caches, both keyed by the plain
+`https://i.ytimg.com/vi/ID/SIZE.jpg` URL:
+
+| Cache | Filled by | Limit |
+|---|---|---|
+| `se-thumbs-v1` | `sw.js`, with whatever the page happens to show | 3000 entries, oldest dropped first |
+| `se-artwork-v1` | `saveArtwork()` in `script.js`, from the Cache everything button | none; songs that left the library and playlists are dropped on the next press |
+
+The page writes `se-artwork-v1` itself, so it works whichever version of the worker is active, and it
+catches `QuotaExceededError` where it can tell the user. Its requests carry `?se-save=2`, which the worker
+answers from the network without keeping a copy (an older worker keeps one in `se-thumbs-v1`, which is
+harmless: the trim removes duplicates first). Saving stops while 50 MB, or a tenth of the quota if that is
+less, is still free, so the library always has room to save.
+
+Every song gets `mqdefault`, the size lists ask for. With Highest quality artwork on (`cacheBestArtwork` in
+the `settings` store, a `DEVICE_KEYS` entry so share links never carry it) it also gets the first of
+`maxresdefault`, `sddefault` and `hqdefault` that exists. The small copy stays because lists would otherwise
+decode a 1280 × 720 picture for a thumbnail, or show the black bars of the 4:3 sizes. Nothing but
+`mqdefault` and that best size is ever put in `se-artwork-v1`, so finding `sddefault` or `hqdefault` there
+means there is no larger one: the worker answers a `maxresdefault` request with it (and a `default` request with the saved `mqdefault`), and a second press skips
+the song. Keep that rule if you add another writer. YouTube answers 404 with a small grey picture for a
+missing size; that means "try the next size", while any other failure counts the song as failed.
+
+---
+
 ## 🧭 Guide Mode and Docs Pages
 
 Three layers, each loaded only by the people who need it:

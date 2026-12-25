@@ -450,6 +450,13 @@
       "body": "Every setting, in eight tiles: Appearance (theme, background and visualizer), Library (layout, song order and Music Explorer), Controls (top bar, player bar and keyboard shortcuts), Power & data (battery saver, metered connection and offline playback), Share (song, playlist, queue, mix, theme and settings links, and backups), Privacy & stats, App (installing and the access code) and Help & feedback. A tile with more than one part shows tabs along its top."
     },
     {
+      "id": "cache-everything",
+      "target": "#cacheEverythingBtn",
+      "title": "Cache everything",
+      "body": "Saves the artwork for every song in your library and playlists, plus the newest version of the app, so you need less data later. Best on Wi-Fi. Press it again after adding songs: only what is missing is downloaded.",
+      "tips": ["Tick Highest quality artwork to save the largest cover YouTube has for each song. It takes roughly 100 MB for 1,000 songs instead of 13 MB."]
+    },
+    {
       "id": "share-songs",
       "target": "#shareSongsBtn",
       "title": "Share songs",

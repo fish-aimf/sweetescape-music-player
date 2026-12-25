@@ -1013,7 +1013,18 @@
                      <div class="setting-group">
                         <label>Cache Everything:</label>
                         <p class="setting-description">Best on Wi-Fi. Saves all artwork, the latest app version and its icons so you use less data later.</p>
-                        <button type="button" id="cacheEverythingBtn" class="ui-btn ui-btn--primary"><i class="fas fa-cloud-arrow-down"></i> Cache everything</button>
+                        <div class="battery-options">
+                           <label class="battery-option">
+                           <input type="checkbox" id="cacheBestArtwork" class="battery-option__check">
+                           <span class="battery-option__text">
+                           <span class="battery-option__name">Highest quality artwork</span>
+                           <span class="battery-option__hint">Saves the largest cover YouTube has for each song, up to 1280 × 720, plus a small one for lists. About 100 MB for 1,000 songs instead of 13 MB.</span>
+                           </span>
+                           </label>
+                        </div>
+                        <div class="settings-actions">
+                           <button type="button" id="cacheEverythingBtn" class="ui-btn ui-btn--primary"><i class="fas fa-cloud-arrow-down"></i> Cache everything</button>
+                        </div>
                         <p class="setting-description" id="cacheEverythingStatus" aria-live="polite"></p>
                      </div>
                   </div>

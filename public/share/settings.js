@@ -4,7 +4,7 @@ const FORMAT = 1;
 
 const MAX_IMAGE = 12 * 1024 * 1024;
 
-const DEVICE_KEYS = new Set([ 'listeningTime', 'offlineFolder', 'downloadFolder', 'backgroundBlob', 'discordRPC' ]);
+const DEVICE_KEYS = new Set([ 'listeningTime', 'offlineFolder', 'downloadFolder', 'backgroundBlob', 'discordRPC', 'cacheBestArtwork' ]);
 
 const LOCAL_KEYS = [ 'controlBarVisible', 'controlsLayout', 'faviconDisguise', 'lyricsStageMode', 'playlistSidebarMode', 'playlistSidebarSides' ];
 

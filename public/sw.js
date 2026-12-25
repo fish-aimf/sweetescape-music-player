@@ -2,6 +2,8 @@ const CACHE_PREFIX = "se-cache-";
 
 const THUMB_CACHE = "se-thumbs-v1";
 
+const ARTWORK_CACHE = "se-artwork-v1";
+
 const CONFIG_CACHE = "se-config-v1";
 
 const THUMB_HOSTS = [ "i.ytimg.com", "img.youtube.com" ];
@@ -11,6 +13,8 @@ const THUMB_LIMIT = 3000;
 const THUMB_SIZES = [ "maxresdefault", "sddefault", "hqdefault", "mqdefault", "default" ];
 
 const SAVE_PARAM = "se-save";
+
+const SAVE_BY_PAGE = "2";
 
 const VERSION_TIMEOUT_MS = 2500;
 
@@ -301,10 +305,12 @@ function routeRequest(event) {
 
 async function handleOfflineRequest(request, url) {
   if (url.origin === self.location.origin && url.pathname === "/current-version.txt") return storedVersionResponse();
+  if (url.searchParams.get(SAVE_PARAM) === SAVE_BY_PAGE) return Response.error();
   const cached = request.method === "GET" && await caches.match(request);
   if (cached) return cached;
   if (THUMB_HOSTS.includes(url.hostname)) {
-    const other = await cachedThumbnail(await caches.open(THUMB_CACHE), url.pathname.match(/^\/vi\/([^/]+)\//)?.[1]);
+    const video = url.pathname.match(/^\/vi\/([^/]+)\//)?.[1];
+    const other = await savedArtwork(`https://i.ytimg.com${url.pathname}`, video) || await cachedThumbnail(video);
     if (other) return other;
   }
   return request.destination === "image" ? placeholderImage() : Response.error();
@@ -322,24 +328,42 @@ async function handleBlockedImage(request) {
   return await caches.match(request) || placeholderImage();
 }
 
-async function cachedThumbnail(cache, video) {
+async function cachedThumbnail(video) {
   if (!video) return null;
+  const stores = [ await caches.open(ARTWORK_CACHE), await caches.open(THUMB_CACHE) ];
   for (const size of THUMB_SIZES) {
-    const other = await cache.match(`https://i.ytimg.com/vi/${video}/${size}.jpg`);
-    if (other) return other;
+    for (const store of stores) {
+      const other = await store.match(`https://i.ytimg.com/vi/${video}/${size}.jpg`);
+      if (other) return other;
+    }
   }
   return null;
 }
 
+async function savedArtwork(canonical, video) {
+  const cache = await caches.open(ARTWORK_CACHE);
+  const exact = await cache.match(canonical);
+  if (exact || !video) return exact;
+  if (canonical.endsWith("/default.jpg")) return cache.match(`https://i.ytimg.com/vi/${video}/mqdefault.jpg`);
+  if (!canonical.endsWith("/maxresdefault.jpg")) return exact;
+  return await cache.match(`https://i.ytimg.com/vi/${video}/sddefault.jpg`) || cache.match(`https://i.ytimg.com/vi/${video}/hqdefault.jpg`);
+}
+
 async function handleThumbnailRequest(url, mode) {
   const canonical = `https://i.ytimg.com${url.pathname}`;
+  if (url.searchParams.get(SAVE_PARAM) === SAVE_BY_PAGE) {
+    return fetch(canonical, {
+      mode: "cors",
+      credentials: "omit"
+    });
+  }
+  const video = url.pathname.match(/^\/vi\/([^/]+)\/\w+\.jpg$/)?.[1];
   const cache = await caches.open(THUMB_CACHE);
-  const cached = await cache.match(canonical);
+  const cached = await savedArtwork(canonical, video) || await cache.match(canonical);
   if (cached) return cached;
   const saver = url.searchParams.has(SAVE_PARAM) ? {} : await getDataSaver();
-  const video = url.pathname.match(/^\/vi\/([^/]+)\/\w+\.jpg$/)?.[1];
   if (saver.thumbs || saver.images) {
-    const other = await cachedThumbnail(cache, video);
+    const other = await cachedThumbnail(video);
     if (other) return other;
   }
   if (saver.images) return placeholderImage();
@@ -350,8 +374,12 @@ async function handleThumbnailRequest(url, mode) {
       credentials: "omit"
     });
     if (res.ok) {
-      await cache.put(source, res.clone());
-      trimThumbnailCache();
+      try {
+        await cache.put(source, res.clone());
+        trimThumbnailCache();
+      } catch (err) {
+        console.warn("[sw] could not keep a thumbnail", err);
+      }
     }
     return res;
   } catch (err) {
@@ -362,7 +390,7 @@ async function handleThumbnailRequest(url, mode) {
         });
       } catch {}
     }
-    return await cachedThumbnail(cache, video) || placeholderImage();
+    return await cachedThumbnail(video) || placeholderImage();
   }
 }
 
@@ -373,7 +401,10 @@ async function trimThumbnailCache() {
     const cache = await caches.open(THUMB_CACHE);
     const keys = await cache.keys();
     if (keys.length > THUMB_LIMIT) {
-      await Promise.all(keys.slice(0, keys.length - THUMB_LIMIT).map(k => cache.delete(k)));
+      const saved = new Set((await (await caches.open(ARTWORK_CACHE)).keys()).map(k => k.url));
+      const loose = keys.filter(k => !saved.has(k.url));
+      const surplus = Math.max(0, loose.length - THUMB_LIMIT);
+      await Promise.all([ ...keys.filter(k => saved.has(k.url)), ...loose.slice(0, surplus) ].map(k => cache.delete(k)));
     }
   } catch (err) {
     console.warn("[sw] thumbnail cache trim failed", err);
