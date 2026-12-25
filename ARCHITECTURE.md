@@ -116,6 +116,12 @@ The file has four layers, in order:
 - The Close Window keybind (`closeDialog`, Esc by default) clears notifications (`dismissNotifications`)
   and closes the topmost visible `.ui-overlay` through its `.ui-modal__close`, or a layer registered
   with `addDismissLayer(el, close)`. Dialogs do not listen for Escape themselves.
+- `showNotification(message, type)` (and `showQueueNotification`, which calls it) prepends to `.notification-stack`, a
+  `role="status"` container at the top right: newest first, about 3 s each, at most `MAX_NOTIFICATIONS`, repeats included.
+  It never takes clicks. `placeNotifications` keeps it below the toolbar (`--float-top`, 1.25rem when the toolbar is
+  hidden) and below any centred float that reaches it (`.update-toast`, `.undo-toast`, `.paste-card`), which also use
+  `--float-top` on windows up to 90rem wide. Add the selector of a new float at the top of the screen to `TOP_FLOATS` and
+  pass the element to `watchTopFloat(el)`, which moves the stack when it resizes or is removed; never position a notification by hand.
 - Keyboard shortcuts: `KEYBIND_ACTIONS` (id → group, label, default binds, repeats) and `KEYBIND_VALUES`
   (actions that carry a value, such as Set volume to) are the single source of truth; the settings panel
   is rendered from them. A bind is a string of space-separated steps, each `Ctrl+Alt+Shift+Meta+` then

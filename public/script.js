@@ -424,6 +424,8 @@ class AdvancedMusicPlayer {
     hint: 'Plays songs that have an offline file and skips the rest. Nothing is downloaded at all: no streaming, artwork, lyrics, searches or update checks',
     saves: 'all data'
   } ];
+  static MAX_NOTIFICATIONS = 5;
+  static TOP_FLOATS = [ '.update-toast', '.undo-toast', '.paste-card' ];
   static YOUTUBE_HOST = 'https://www.youtube-nocookie.com';
   static SUPABASE_URL = 'https://cwhxanbpymkngzpbsshh.supabase.co';
   static SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN3aHhhbmJweW1rbmd6cGJzc2hoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM4NTQzMTksImV4cCI6MjA2OTQzMDMxOX0.6K3eM1XoWaPmyMHsLYgw0mAnSxYjME4clflL4PxQalQ';
@@ -1125,7 +1127,6 @@ class AdvancedMusicPlayer {
     this.initNowPlayingTab();
     this.initDownloadModal();
     this.initShazamModal();
-    this.addQueueStyles();
     this.initLibraryFilter();
     this.setupTransportHoverPreviews();
   }
@@ -1538,7 +1539,7 @@ class AdvancedMusicPlayer {
     });
     this._setupDelegatedListeners();
     this.initializeCurrentSongSection();
-    this.addQueueStyles();
+    this.setupNotifications();
     this.setupTimerEventListeners();
     this.setupLayoutEventListeners();
     this.setupSongLibraryDelegation();
@@ -7339,6 +7340,7 @@ class AdvancedMusicPlayer {
       onUndo();
     });
     document.body.appendChild(toast);
+    this.watchTopFloat(toast);
     requestAnimationFrame(() => toast.classList.add('undo-toast--in'));
     this._undoToastTimer = setTimeout(hide, 8000);
   }
@@ -11294,22 +11296,7 @@ class AdvancedMusicPlayer {
     });
   }
   showQueueNotification(message) {
-    const existing = document.querySelector('.queue-notification');
-    if (existing) {
-      existing.remove();
-    }
-    const n = document.createElement('div');
-    n.className = 'queue-notification';
-    n.textContent = message;
-    document.body.appendChild(n);
-    requestAnimationFrame(() => n.classList.add('queue-notification--in'));
-    const hide = () => {
-      n.classList.remove('queue-notification--in');
-      n.addEventListener('transitionend', () => n.remove(), {
-        once: true
-      });
-    };
-    setTimeout(hide, 2200);
+    this.showNotification(message, 'success');
   }
   _queueRefreshPanel() {
     const panel = document.getElementById('qv2-panel');
@@ -11595,15 +11582,6 @@ class AdvancedMusicPlayer {
       clearTimeout(_debounce);
       dropdown.hidden = true;
     });
-  }
-  addQueueStyles() {
-    if (document.getElementById('qv2-styles')) {
-      return;
-    }
-    const style = document.createElement('style');
-    style.id = 'qv2-styles';
-    style.textContent = `\n\t        .queue-notification {\n\t            position: fixed;\n\t            top: 20px;\n\t            right: 20px;\n\t            background: var(--accent-color);\n\t            color: #fff;\n\t            padding: 9px 16px;\n\t            border-radius: 6px;\n\t            font-size: 13px;\n\t            z-index: 9999;\n\t            opacity: 0;\n\t            transform: translateX(12px);\n\t            transition: opacity .22s ease, transform .22s ease;\n\t            pointer-events: none;\n\t            box-shadow: 0 4px 14px rgba(0,0,0,.25);\n\t        }\n\t        .queue-notification--in {\n\t            opacity: 1;\n\t            transform: translateX(0);\n\t        }\n\t    `;
-    document.head.appendChild(style);
   }
   openDisguiseModal() {
     if (!this.disguiseDialog) {
@@ -13584,17 +13562,60 @@ class AdvancedMusicPlayer {
     const icon = this.elements.themeToggle.querySelector('i');
     icon.className = 'fas ' + (theme === 'custom' ? 'fa-palette' : theme === 'light' ? 'fa-moon' : 'fa-sun');
   }
+  setupNotifications() {
+    if (this.notificationStack) {
+      return;
+    }
+    const stack = UI.el('div', 'notification-stack');
+    stack.setAttribute('role', 'status');
+    stack.setAttribute('aria-live', 'polite');
+    stack.setAttribute('aria-atomic', 'false');
+    document.body.appendChild(stack);
+    this.notificationStack = stack;
+    this._floatObserver = new ResizeObserver(() => this.placeNotifications());
+    this._floatObserver.observe(this.elements.toolbar);
+    new MutationObserver(() => this.placeNotifications()).observe(document.body, {
+      childList: true
+    });
+    window.addEventListener('scroll', () => this.placeNotifications(), {
+      passive: true
+    });
+    this.placeNotifications();
+  }
+  watchTopFloat(element) {
+    this.setupNotifications();
+    this._floatObserver.observe(element);
+    this.placeNotifications();
+  }
+  placeNotifications() {
+    const root = document.documentElement;
+    const rem = this._rootFontSize();
+    const toolbar = this.elements.toolbar.getBoundingClientRect();
+    const top = Math.max(1.25 * rem, toolbar.height ? toolbar.bottom + 0.5 * rem : 0);
+    const topValue = `${top}px`;
+    if (root.style.getPropertyValue('--float-top') !== topValue) {
+      root.style.setProperty('--float-top', topValue);
+    }
+    const left = this.notificationStack.getBoundingClientRect().left;
+    const bottoms = [ ...document.querySelectorAll(AdvancedMusicPlayer.TOP_FLOATS) ].filter(float => float.getBoundingClientRect().right > left).map(float => float.offsetTop + float.offsetHeight + 0.5 * rem);
+    this.notificationStack.style.top = `${Math.max(top, ...bottoms)}px`;
+  }
   showNotification(message, type = 'info') {
-    const notification = document.createElement('div');
-    notification.className = `notification notification-${type}`;
-    notification.textContent = message;
-    notification.style.cssText = `\n    position: fixed;\n    top: 20px;\n    right: 20px;\n    padding: 10px 20px;\n    border-radius: 4px;\n    color: white;\n    background-color: ${type === 'success' ? 'var(--accent-color)' : '#f44336'};\n    z-index: 10000;\n    opacity: 0;\n    transition: opacity 0.3s;\n  `;
-    document.body.appendChild(notification);
-    setTimeout(() => notification.style.opacity = '1', 10);
-    setTimeout(() => {
-      notification.style.opacity = '0';
-      setTimeout(() => notification.remove(), 300);
-    }, 3e3);
+    this.setupNotifications();
+    const notification = UI.el('div', `notification notification--${type === 'success' ? 'success' : 'error'}`, '<div class="notification__clip"><div class="notification__text"></div></div>');
+    notification.querySelector('.notification__text').textContent = message;
+    this.placeNotifications();
+    this.notificationStack.prepend(notification);
+    const current = this.notificationStack.querySelectorAll('.notification:not(.is-leaving)');
+    [ ...current ].slice(AdvancedMusicPlayer.MAX_NOTIFICATIONS).forEach(oldest => this.retireNotification(oldest));
+    setTimeout(() => this.retireNotification(notification), 3e3);
+  }
+  retireNotification(notification) {
+    if (notification.classList.contains('is-leaving')) {
+      return;
+    }
+    notification.classList.add('is-leaving');
+    setTimeout(() => notification.remove(), 250);
   }
   importThemeCode(themeText) {
     try {
@@ -18032,6 +18053,7 @@ class AdvancedMusicPlayer {
     }
     this._pasteCardClose = close;
     document.body.appendChild(card);
+    this.watchTopFloat(card);
     this.addDismissLayer(card, close);
     document.addEventListener('pointerdown', onOutside, true);
     requestAnimationFrame(() => card.classList.add('paste-card--in'));
@@ -19932,7 +19954,7 @@ class AdvancedMusicPlayer {
     }
   }
   dismissNotifications() {
-    const toasts = document.querySelectorAll('.notification, .undo-toast, .queue-notification');
+    const toasts = document.querySelectorAll('.notification, .undo-toast');
     toasts.forEach(toast => toast.remove());
     clearTimeout(this._undoToastTimer);
     const indicator = document.getElementById('volumeIndicator');
@@ -23013,6 +23035,7 @@ class AdvancedMusicPlayer {
     });
     toast.append(later, refresh);
     document.body.appendChild(toast);
+    this.watchTopFloat(toast);
     this.addDismissLayer(toast, () => toast.remove());
     this._updateToast = toast;
   }

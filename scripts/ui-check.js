@@ -62,6 +62,41 @@ async function toolbarIcons(page) {
   bad.forEach(id => fail('toolbar', `#${id} shows no icon`));
 }
 
+async function notificationsStack(page, theme) {
+  const messages = [ 'First', 'Second is a longer message that has to wrap when the window is narrow, and it keeps going', 'Same', 'Same' ];
+  for (const width of [ 1920, 1280, 400 ]) {
+    const where = `notifications (${theme}, ${width}px)`;
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(300);
+    for (const message of messages) {
+      await page.evaluate(text => musicPlayer.showNotification(text, 'success'), message);
+      await page.waitForTimeout(60);
+    }
+    await page.waitForTimeout(700);
+    const { boxes, buttons, viewport } = await page.evaluate(() => {
+      const box = el => {
+        const { left, top, right, bottom } = el.getBoundingClientRect();
+        return { left, top, right, bottom, name: el.id || el.textContent.slice(0, 20), text: el.textContent };
+      };
+      const toasts = [...document.querySelectorAll('.notification')].map(el => el.querySelector('.notification__text') || el);
+      const visible = [...document.querySelectorAll('.theme-toggle > button')].filter(b => b.getClientRects().length);
+      return { boxes: toasts.map(box), buttons: visible.map(box), viewport: innerWidth };
+    });
+    const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    if (boxes.length !== messages.length) fail(where, `${messages.length} were sent but ${boxes.length} are showing`);
+    boxes.forEach((toast, i) => {
+      buttons.filter(b => overlap(toast, b)).forEach(b => fail(where, `one covers #${b.name} in the toolbar`));
+      if (boxes.slice(i + 1).some(other => overlap(toast, other))) fail(where, 'two cover each other');
+      if (toast.left < 0 || toast.right > viewport) fail(where, 'one runs off the screen');
+    });
+    const order = boxes.sort((a, b) => a.top - b.top).map(b => b.text);
+    if (order.join('|') !== [...messages].reverse().join('|')) fail(where, 'the newest should be at the top');
+    await page.evaluate(() => musicPlayer.dismissNotifications());
+    if (await page.locator('.notification').count()) fail(where, 'dismissing leaves some behind');
+  }
+  await page.setViewportSize({ width: 1400, height: 900 });
+}
+
 (async () => {
   const browser = await chromium.launch();
   for (const theme of ['dark', 'light']) {
@@ -69,6 +104,7 @@ async function toolbarIcons(page) {
     await toolbarIcons(page);
     await iconsRender(page, `the main page (${theme})`);
     await pairedSpeedControls(page);
+    await notificationsStack(page, theme);
     await page.evaluate(() => musicPlayer.handleOpenSettings());
     await page.waitForTimeout(300);
     await iconsRender(page, `Settings (${theme})`);

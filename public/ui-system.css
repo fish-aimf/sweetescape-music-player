@@ -1874,6 +1874,73 @@ button.theme-gallery-cta {
   }
 }
 
+@keyframes notificationIn {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+.notification-stack {
+  position: fixed;
+  top: 1.25rem;
+  right: var(--ui-space-3);
+  z-index: 10002;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: min(27rem, calc(100vw - 1.5rem));
+  pointer-events: none;
+}
+
+.notification {
+  display: grid;
+  grid-template-rows: 1fr;
+  max-width: 100%;
+  animation: notificationIn var(--ui-motion-enter);
+  transition: grid-template-rows var(--ui-motion-enter), opacity var(--ui-motion-fast);
+}
+
+.notification.is-leaving {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.notification__clip {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.notification__text {
+  margin: 0 var(--ui-space-2) var(--ui-space-2);
+  padding: 0.625rem var(--ui-space-4);
+  border-radius: var(--ui-radius-sm);
+  background: #f44336;
+  color: #fff;
+  font-size: var(--ui-font-md);
+  line-height: var(--ui-line);
+  overflow-wrap: anywhere;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+}
+
+.notification--success .notification__text {
+  background: var(--accent-color);
+  color: var(--button-text-color);
+}
+
+:root[data-battery~="motion"] .notification {
+  animation: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification {
+    animation: none;
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ui-overlay,
   .ui-modal,

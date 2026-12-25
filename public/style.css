@@ -4919,7 +4919,7 @@ body.video-fullscreen {
   display: flex;
   align-items: center;
   gap: var(--ui-space-3);
-  max-width: calc(100vw - 2rem);
+  max-width: min(40rem, calc(100vw - 2rem));
   padding: 0.375rem 0.375rem 0.375rem 1rem;
   border: var(--ui-border);
   border-radius: var(--ui-radius-md);
@@ -4981,6 +4981,13 @@ body.video-fullscreen {
 .paste-card--in {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+@media (max-width: 90rem) {
+  .paste-card,
+  .undo-toast,
+  .update-toast {
+    top: var(--float-top, 1.25rem);
+  }
 }
 .paste-card__thumb {
   flex-shrink: 0;
@@ -5727,28 +5734,6 @@ body.video-fullscreen {
 }
 .qv2-empty small {
   font-size: 0.75rem;
-}
-.queue-notification {
-  position: fixed;
-  top: 1.25rem;
-  right: 1.25rem;
-  background: var(--accent-color);
-  color: #fff;
-  padding: 0.5625rem 1rem;
-  border-radius: 0.375rem;
-  font-size: 0.8125rem;
-  z-index: 9999;
-  opacity: 0;
-  transform: translateX(0.75rem);
-  transition:
-    opacity 0.22s ease,
-    transform 0.22s ease;
-  pointer-events: none;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-}
-.queue-notification--in {
-  opacity: 1;
-  transform: translateX(0);
 }
 .queue-indicator {
   position: absolute;
