@@ -9,6 +9,7 @@ import os
 import re
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import threading
@@ -21,14 +22,13 @@ from typing import NamedTuple
 from urllib.parse import urlsplit
 
 import pystray
-from PIL import Image
 from pypresence import Presence
 from pypresence.types import ActivityType, StatusDisplayType
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
 APP_NAME = "SweetEscape RPC"
-VERSION = "2.2.1"
+VERSION = "2.2.2"
 CLIENT_ID = "1428031900877983825"
 SITE = "https://sweetescape.vercel.app"
 PORT = 9112
@@ -870,7 +870,27 @@ def message_box(text, ask=False):
     return ctypes.windll.user32.MessageBoxW(None, text, APP_NAME, flags) == 1
 
 
+class IconFile:
+    def __init__(self, path):
+        try:
+            self.data = path.read_bytes()
+        except OSError:
+            self.data = (
+                struct.pack("<3H4B2H2I", 0, 1, 1, 16, 16, 0, 0, 1, 32, 1128, 22)
+                + struct.pack("<3I2H6I", 40, 16, 32, 1, 32, 0, 0, 0, 0, 0, 0)
+                + bytes((89, 156, 93, 255)) * 256
+                + bytes(64)
+            )
+
+    def save(self, file, format=None):
+        file.write(self.data)
+
+
 def tray_image():
+    if WINDOWS:
+        return IconFile(resource("icon.ico"))
+    from PIL import Image
+
     try:
         return Image.open(resource("icon.png")).convert("RGBA").resize((64, 64), Image.LANCZOS)
     except OSError:

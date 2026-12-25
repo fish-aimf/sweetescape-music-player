@@ -1015,3 +1015,4 @@ Notifications out of the way: messages now appear just below the toolbar instead
 Battery saver by itself: turn on "Turn On When Unplugged" in Settings, Power & data, and battery saver switches on when your device is unplugged and off when it is plugged in (Chrome and Edge). v90.14.0
 Downloads you can follow: downloading from your library now shows one progress card with every song and its step (Convert, Save, Link), how much is saved, how many are done, and a Retry button if one fails. v90.15.0
 Sharper covers offline: tick "Highest quality artwork" above Cache everything to save the largest cover YouTube has for each song. Artwork you save this way is now kept, even in libraries of thousands of songs. v90.16.0
+Leaner Discord app code: the next Windows version leaves out an image library it did not need, and its parts are now checked for known security problems twice a week and before every release. v90.17.0

@@ -1,0 +1,46 @@
+name: Audit desktop RPC dependencies
+
+on:
+  schedule:
+    - cron: '30 6 * * 1,4'
+  push:
+    branches: [main]
+    paths: ['rpc/**', '.github/workflows/rpc-*.yml']
+  pull_request:
+    paths: ['rpc/**', '.github/workflows/rpc-*.yml']
+  workflow_call: {}
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      OSV_SCANNER_VERSION: 2.8.1
+      OSV_SCANNER_SHA256: 57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Get OSV-Scanner
+        run: |
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/osv-scanner" \
+            "https://github.com/google/osv-scanner/releases/download/v$OSV_SCANNER_VERSION/osv-scanner_linux_amd64"
+          echo "$OSV_SCANNER_SHA256  $RUNNER_TEMP/osv-scanner" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+
+      - name: Audit what goes into the Windows exe
+        run: |
+          "$RUNNER_TEMP/osv-scanner" scan source --no-resolve \
+            --lockfile requirements.txt:rpc/requirements-build.txt
+
+      - name: Audit what people install to run from source
+        if: success() || failure()
+        run: |
+          "$RUNNER_TEMP/osv-scanner" scan source --no-resolve --config rpc/audit-ignore.toml \
+            --lockfile requirements.txt:rpc/requirements.txt

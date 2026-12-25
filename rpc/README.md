@@ -6,7 +6,7 @@ keeps compressed backups of your SweetEscape library on your PC.
 Browsers aren't allowed to talk to Discord, so the website sends the song to this app over a
 local WebSocket and the app passes it on to the Discord client running on the same PC.
 
-The whole program is [`sweetescape_rpc.pyw`](sweetescape_rpc.pyw), about 1,150 lines of Python.
+The whole program is [`sweetescape_rpc.pyw`](sweetescape_rpc.pyw), about 1,170 lines of Python.
 If you're deciding whether to trust it, that file is the thing to read. This page tells you
 where to look.
 
@@ -24,9 +24,12 @@ in general. If you'd rather not click through that, run it from source instead.
 **From source (any OS with Python 3.11+):**
 
 ```
-pip install --require-hashes -r requirements.txt
+pip install --require-hashes --no-deps -r requirements.txt
 pythonw sweetescape_rpc.pyw
 ```
+
+`requirements.txt` already lists everything, so `--no-deps` skips nothing you need. Without it, pip on
+Windows stops because pystray asks for Pillow, which the app doesn't use there.
 
 On macOS and Linux use `python3`. The tray icon and Discord status work there too. The
 `sweetescape-rpc://` link and *Start with Windows* are Windows-only.
@@ -167,8 +170,11 @@ In order, top to bottom:
 - **Tray:** `Tray` and `main`.
 
 Third-party code: [pypresence](https://github.com/qwertyquerty/pypresence) (Discord IPC),
-[websockets](https://github.com/python-websockets/websockets), [pystray](https://github.com/moses-palmer/pystray)
-and [Pillow](https://github.com/python-pillow/Pillow) (tray icon).
+[websockets](https://github.com/python-websockets/websockets) and [pystray](https://github.com/moses-palmer/pystray)
+(tray icon). macOS and Linux also use [Pillow](https://github.com/python-pillow/Pillow) to size the icon. On
+Windows the icon is a ready-made `icon.ico`, so Pillow is not in the exe. The build also leaves out the
+parts of websockets and Python that the app never uses, such as the WebSocket client and Python's web,
+FTP and mail clients.
 
 ## Removing it
 
@@ -205,13 +211,29 @@ restore it sends `{"status": "restore", "code": "...", "created": "...", "songs"
 1. Bump `VERSION` in `sweetescape_rpc.pyw`, and `DISCORD_APP_VERSION` in `public/script.js` so
    the site tells older copies to update.
 2. Commit, then `git tag rpc-vX.Y.Z && git push origin rpc-vX.Y.Z` with the new version. The workflow refuses to run if the
-   tag and `VERSION` disagree.
+   tag and `VERSION` disagree, if a pinned package has a known vulnerability, or if the finished exe
+   doesn't start.
+3. Deploy the `DISCORD_APP_VERSION` change only once the release is up, or the site sends people to a
+   download that isn't there yet.
 
-To refresh the dependency pins, pin the new versions and rerun:
+To refresh the dependency pins, change the versions and rerun this in a scratch folder. To keep the
+other pins where they are, copy the two current `requirements` files there first:
 
 ```
-printf "pypresence==4.6.2\nwebsockets==17.2\npystray==0.19.5\npillow==13.0.0\n" > app.in
-uv pip compile app.in --universal --python-version 3.11 --generate-hashes --no-header --no-annotate -o requirements.txt
+printf "pypresence==4.6.2\nwebsockets==17.2\npystray==0.19.5\n" > app.in
+printf "pillow==13.0.0 ; sys_platform != 'win32'\n" > override.in
+uv pip compile app.in --override override.in --universal --python-version 3.11 --generate-hashes --no-header --no-annotate -o requirements.txt
 printf -- "-r app.in\npyinstaller==6.22.3\n" > build.in
-uv pip compile build.in --generate-hashes --python-platform windows --python-version 3.12 --no-header --no-annotate -o requirements-build.txt
+uv pip compile build.in --override override.in --generate-hashes --python-platform windows --python-version 3.12 --no-header --no-annotate -o requirements-build.txt
 ```
+
+The override is what keeps Pillow out of the Windows exe. Don't commit the `.in` files: with them there,
+Dependabot recompiles with its own tool and settings and can lose the per-platform pins.
+
+Dependabot opens one grouped pull request a week for these files. It updates each pin and its hashes but
+does not work out new or dropped dependencies, so if a package changes what it needs, run the commands above.
+
+[`rpc-audit.yml`](../.github/workflows/rpc-audit.yml) checks both files against the OSV vulnerability
+database twice a week, on every change here, and before a release is built. An advisory with no fix yet
+that doesn't affect the app can go in [`audit-ignore.toml`](audit-ignore.toml) with an end date. That
+file is never used for the exe's packages.
