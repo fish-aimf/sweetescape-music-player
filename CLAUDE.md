@@ -101,42 +101,13 @@ Parallel agents save time, not tokens: each starts from nothing and used 60k to 
 
 ## API caching and quota
 
-The YouTube key rotation pool is large and in practice never runs dry, so be generous with YouTube
-usage (its rate limit only stops runaway scripts). Repeats are still served from Vercel's edge:
+Read "API caching and quota" in `ARCHITECTURE.md` before touching `api/`, a client call to it, lyrics lookup, rate limits,
+access codes or a third-party script. The rules that break things quietly when missed:
 
-- `api/youtube.js`, `api/deezer.js` and `api/lyrics.js` set `s-maxage` on successful
-  responses only. Errors, quota failures and Deezer's `artist_radio` (random on purpose, it
-  powers Mix Lab's New picks) are never cached. Keep that split when adding a type.
-- `api/lyrics.js` tries LRCLIB (free, often timed; first by the full title with only noise like "(Official Video)" removed, then by exact duration, and a words-only match is swapped for a timed record of the same song within 3 s and with no extra Remix/Live-style words; sends the `Lrclib-App-Id` header from `api/_lib/lrclib.js`; the client adds `v=2` so answers cached before that logic are skipped), then the RapidAPI services in quota order (Musixmatch scraper,
-  Genius22, Genius Song Lyrics, lyrics.ovh, Musixmatch Song Lyrics), all inside an 8.5 s budget. One
-  `RAPIDAPI_KEY_n` works for every RapidAPI service; a key that answers 401/403/429 is benched per host for an
-  hour, a provider that errors or times out is benched for five minutes. A 404 is edge-cached only when every
-  provider answered "not found". `cleanLyrics()` drops Genius section tags like `[Chorus]`.
-- Every lyrics lookup goes through `fetchLyrics()`, which checks `lyricsNetworkBlock()` first: with Offline songs
-  only on (or the browser offline) it sends nothing and says why.
-- The edge cache keys on the full URL, so a cacheable request must be deterministic.
-  YouTube calls take their first key from `youtubeKeyIndexFor(query, attempt)` (a hash of
-  the query) and only randomise retries. Never put `Math.random()` or a timestamp in a
-  cacheable API URL.
-- A key that answers 403 goes into `exhaustedYouTubeKeys` and is skipped for the session.
-- Third-party scripts are pinned to exact versions and an exact file (`@supabase/supabase-js@2.118.0/dist/umd/supabase.js`,
-  `pako@2.1.0/dist/pako.min.js`) with a Subresource Integrity hash. `loadScriptOnce()` refuses a remote
-  URL that has no entry in `SCRIPT_INTEGRITY`; static `<script>`/`<link>` tags to a CDN carry
-  `integrity` + `crossorigin="anonymous"`. Hash with
-  `curl -sL URL | openssl dgst -sha384 -binary | openssl base64 -A`. GitHub Actions are pinned to a
-  commit SHA, never a tag.
-- `api/youtube`, `deezer`, `lyrics`, `lrclib`, `shazam`, `download` and `count` call `rateLimit(req, res, name)`
-  from `api/_lib/rate-limit.js` before going upstream. Limits per IP live in `RULES`: an in-memory
-  token bucket per instance (zero latency) plus, for the RapidAPI-backed ones, an hourly counter in the
-  `VISITOR_KV` Upstash store that fails open after 400 ms. Edge-cached hits never reach the function, so
-  only misses count. Limits are set well above what a person can click, including bulk downloads; a
-  limited reply is `429 { error: 'rate_limited', retryAfter }` with `Retry-After`, and the download queue
-  waits and retries on it instead of failing. Keep new limits that generous.
-- Access codes lift every limit. They live only in the `RATE_LIMIT_BYPASS_CODES` env var (comma-separated,
-  24+ characters, compared as SHA-256; remove one to revoke it). The client keeps the code in localStorage
-  `accessCode` (deliberately not in `BACKUP_LOCAL_KEYS` or the `settings` store, so backups and share
-  links never carry it) and sends it as `X-SweetEscape-Access`. Call rate-limited endpoints through
-  `this.apiFetch()`, not `fetch()`. `/api/access` checks a code and is itself limited.
+- Cache successful responses only, and keep cacheable URLs deterministic: no `Math.random()` or timestamp in them.
+- Call rate-limited endpoints through `this.apiFetch()`, not `fetch()`, and every lyrics lookup through `fetchLyrics()`.
+- Pin third-party scripts to an exact version with an integrity hash, and GitHub Actions to a commit SHA.
+- Access codes never go into backups, share links or the `settings` store.
 
 ## Content Security Policy
 
