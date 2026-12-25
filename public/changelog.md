@@ -1019,3 +1019,4 @@ Leaner Discord app code: the next Windows version leaves out an image library it
 Covers in long lists: turn on "Show Covers in Long Lists" in Settings, Library to see a small cover beside every song in the full library list. Only covers near the screen load, and it is off by default. v90.18.0
 Discord app 2.2.2: a smaller Windows download with fewer bundled parts. If you use an older version, the Discord window now offers the update. v90.19.0
 Tutorial pictures up to date: the screenshots now show the new toolbar icons and the automatic battery saver setting. v90.20.0
+Lighter visualizer: while music plays it now uses about half the processor time it did in our tests, and looks the same. v90.21.0

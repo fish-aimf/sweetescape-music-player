@@ -14022,7 +14022,8 @@ class AdvancedMusicPlayer {
     }
     v.ctx = v.canvas.getContext('2d', {
       alpha: true,
-      desynchronized: true
+      desynchronized: true,
+      willReadFrequently: true
     });
     if (!v.ctx) {
       return;
@@ -14546,7 +14547,9 @@ class AdvancedMusicPlayer {
       const sprite = document.createElement('canvas');
       sprite.width = size;
       sprite.height = size;
-      const ctx = sprite.getContext('2d');
+      const ctx = sprite.getContext('2d', {
+        willReadFrequently: true
+      });
       const half = size / 2;
       const gradient = ctx.createRadialGradient(half, half, 0, half, half, half);
       gradient.addColorStop(0, 'rgba(255,255,255,1)');
