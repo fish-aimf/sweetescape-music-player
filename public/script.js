@@ -429,7 +429,7 @@ class AdvancedMusicPlayer {
   static YOUTUBE_HOST = 'https://www.youtube-nocookie.com';
   static SUPABASE_URL = 'https://cwhxanbpymkngzpbsshh.supabase.co';
   static SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN3aHhhbmJweW1rbmd6cGJzc2hoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM4NTQzMTksImV4cCI6MjA2OTQzMDMxOX0.6K3eM1XoWaPmyMHsLYgw0mAnSxYjME4clflL4PxQalQ';
-  static DISCORD_APP_VERSION = '2.2.1';
+  static DISCORD_APP_VERSION = '2.2.2';
   static KEYBIND_GROUPS = [ [ 'playback', 'Playback', 'fa-play' ], [ 'volume', 'Volume and speed', 'fa-volume-up' ], [ 'interface', 'Interface', 'fa-desktop' ] ];
   static KEYBIND_ACTIONS = {
     togglePlayPause: [ 'playback', 'Play or pause', [ 'Space', 'KeyK' ] ],

@@ -1017,3 +1017,4 @@ Downloads you can follow: downloading from your library now shows one progress c
 Sharper covers offline: tick "Highest quality artwork" above Cache everything to save the largest cover YouTube has for each song. Artwork you save this way is now kept, even in libraries of thousands of songs. v90.16.0
 Leaner Discord app code: the next Windows version leaves out an image library it did not need, and its parts are now checked for known security problems twice a week and before every release. v90.17.0
 Covers in long lists: turn on "Show Covers in Long Lists" in Settings, Library to see a small cover beside every song in the full library list. Only covers near the screen load, and it is off by default. v90.18.0
+Discord app 2.2.2: a smaller Windows download with fewer bundled parts. If you use an older version, the Discord window now offers the update. v90.19.0
