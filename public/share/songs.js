@@ -257,7 +257,6 @@ async function add(player, songs, lists) {
     })));
   }
   player.renderSongLibrary();
-  player.updatePlaylistSelection?.();
   player.renderPlaylists();
   player.showQueueNotification([ added && `Added ${plural(added, 'song')}`, lists.length && `${added ? 'saved' : 'Saved'} ${lists.length === 1 ? `"${lists[0][0]}"` : plural(lists.length, 'playlist')}` ].filter(Boolean).join(' and ') || 'You already had every song');
 }

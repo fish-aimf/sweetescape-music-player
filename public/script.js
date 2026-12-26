@@ -1408,8 +1408,6 @@ class AdvancedMusicPlayer {
       playlistTotalDuration: document.getElementById('playlistTotalDuration'),
       loopPlaylistBtn: document.getElementById('loopPlaylistBtn'),
       autoplayBtn: document.getElementById('autoplayBtn'),
-      addSongToPlaylistBtn: document.getElementById('addSongToPlaylistBtn'),
-      playlistSelectionForSong: document.getElementById('playlistSelectionForSong'),
       modifyLibraryBtn: document.getElementById('modifyLibraryBtn'),
       libraryModificationModal: document.getElementById('libraryModificationModal'),
       closeLibraryModalBtn: document.getElementById('closeLibraryModal'),
@@ -1487,7 +1485,6 @@ class AdvancedMusicPlayer {
       shadowColorPicker: document.getElementById('shadowColorPicker'),
       shadowOpacity: document.getElementById('shadowOpacity'),
       errorColorPicker: document.getElementById('errorColorPicker'),
-      errorHoverColorPicker: document.getElementById('errorHoverColorPicker'),
       recentlyPlayedStorageLimit: document.getElementById('recentlyPlayedStorageLimit'),
       saveDiscoverMoreSettings: document.getElementById('saveDiscoverMoreSettings'),
       discordButton: document.getElementById('discordButton'),
@@ -1556,7 +1553,6 @@ class AdvancedMusicPlayer {
     const handlers = {
       addSong: () => this.addSongToLibrary(),
       filterLibrary: this.filterLibrarySongs.bind(this),
-      addSongToPlaylist: this.addSongToSelectedPlaylist.bind(this),
       seekMusic: this.seekMusic.bind(this),
       togglePlayPause: this.togglePlayPause.bind(this),
       playPrevious: this.playPreviousSong.bind(this),
@@ -1614,7 +1610,7 @@ class AdvancedMusicPlayer {
       saveDiscoverMoreSettings: this.handleSaveDiscoverMoreSettings.bind(this),
       visualizerToggle: e => this.handleVisualizerToggle(e)
     };
-    const simpleBindings = [ [ this.elements.addSongBtn, 'click', handlers.addSong ], [ this.elements.addSongToPlaylistBtn, 'click', handlers.addSongToPlaylist ], [ this.elements.playPauseBtn, 'click', handlers.togglePlayPause ], [ this.elements.prevBtn, 'click', handlers.playPrevious ], [ this.elements.nextBtn, 'click', handlers.playNext ], [ this.elements.loopBtn, 'click', handlers.toggleLoop ], [ this.elements.showPlaylistBtn, 'click', handlers.toggleSidebar ], [ this.elements.closeSidebarBtn, 'click', handlers.toggleSidebar ], [ this.elements.themeToggle, 'click', handlers.toggleTheme ], [ this.elements.autoplayBtn, 'click', handlers.toggleAutoplay ], [ this.elements.speedBtn, 'click', handlers.toggleSpeedOptions ], [ this.elements.volumeSlider, 'input', handlers.volumeChange ], [ this.elements.progressBar, 'click', handlers.seekMusic ], [ this.elements.currentSongName, 'contextmenu', handlers.songNameRightClick ], [ this.elements.modifyLibraryBtn, 'click', handlers.openLibraryModal ], [ this.elements.closeLibraryModalBtn, 'click', handlers.closeLibraryModal ], [ this.elements.loopPlaylistBtn, 'click', handlers.togglePlaylistLoop ], [ this.elements.discordButton, 'click', handlers.discordClick ], [ this.elements.librarySortToggle, 'change', handlers.librarySortToggle ], [ this.elements.libraryReverseToggle, 'change', handlers.libraryReverseToggle ], [ this.elements.libraryArtworkToggle, 'change', handlers.libraryArtworkToggle ], [ this.elements.playlistSearch, 'input', handlers.filterPlaylists ], [ this.elements.playlistSearch, 'keypress', handlers.playlistSearchEnter ], [ this.elements.newPlaylistBtn, 'click', handlers.newPlaylist ], [ this.elements.songUrlPlaylistHint, 'click', handlers.songUrlPlaylistHint ], [ this.elements.settingsButton, 'click', handlers.openSettings ], [ this.elements.settingsCloseBtn, 'click', handlers.closeSettings ], [ this.elements.settingsModal, 'click', handlers.settingsModalClick ], [ this.elements.themeMode, 'change', handlers.themeModeChange ], [ this.elements.saveDiscoverMoreSettings, 'click', handlers.saveDiscoverMoreSettings ], [ this.elements.visualizerToggle, 'change', handlers.visualizerToggle ], [ this.elements.visualizerStyleGrid, 'click', this.handleVisualizerStyleClick.bind(this) ], [ this.elements.visualizerGain, 'input', this.handleVisualizerGainInput.bind(this) ], [ this.elements.statsButton, 'click', this.openStatsModal.bind(this) ], [ this.elements.disguiseButton, 'click', this.openDisguiseModal.bind(this) ], [ this.elements.lsPanel, 'click', this._handleStatsShowAllClick.bind(this) ], [ this.elements.lsPanel, 'input', this._handleStatsSearchInput.bind(this) ], [ this.elements.lsPanel, 'keydown', this._handleStatsRowKeydown.bind(this) ], [ document.getElementById('lsCloseBtn'), 'click', this.closeStatsModal.bind(this) ], [ this.elements.lsRangeTabs, 'click', this._handleStatsRangeToggle.bind(this) ], [ this.elements.listeningStatsToggle, 'change', this.handleListeningStatsToggle.bind(this) ], [ this.elements.libYoutubeBtn, 'click', () => this.searchYouTubeAsTyped() ], [ this.elements.searchHintsToggle, 'change', this.handleSearchHintsToggle.bind(this) ] ];
+    const simpleBindings = [ [ this.elements.addSongBtn, 'click', handlers.addSong ], [ this.elements.playPauseBtn, 'click', handlers.togglePlayPause ], [ this.elements.prevBtn, 'click', handlers.playPrevious ], [ this.elements.nextBtn, 'click', handlers.playNext ], [ this.elements.loopBtn, 'click', handlers.toggleLoop ], [ this.elements.showPlaylistBtn, 'click', handlers.toggleSidebar ], [ this.elements.closeSidebarBtn, 'click', handlers.toggleSidebar ], [ this.elements.themeToggle, 'click', handlers.toggleTheme ], [ this.elements.autoplayBtn, 'click', handlers.toggleAutoplay ], [ this.elements.speedBtn, 'click', handlers.toggleSpeedOptions ], [ this.elements.volumeSlider, 'input', handlers.volumeChange ], [ this.elements.progressBar, 'click', handlers.seekMusic ], [ this.elements.currentSongName, 'contextmenu', handlers.songNameRightClick ], [ this.elements.modifyLibraryBtn, 'click', handlers.openLibraryModal ], [ this.elements.closeLibraryModalBtn, 'click', handlers.closeLibraryModal ], [ this.elements.loopPlaylistBtn, 'click', handlers.togglePlaylistLoop ], [ this.elements.discordButton, 'click', handlers.discordClick ], [ this.elements.librarySortToggle, 'change', handlers.librarySortToggle ], [ this.elements.libraryReverseToggle, 'change', handlers.libraryReverseToggle ], [ this.elements.libraryArtworkToggle, 'change', handlers.libraryArtworkToggle ], [ this.elements.playlistSearch, 'input', handlers.filterPlaylists ], [ this.elements.playlistSearch, 'keypress', handlers.playlistSearchEnter ], [ this.elements.newPlaylistBtn, 'click', handlers.newPlaylist ], [ this.elements.songUrlPlaylistHint, 'click', handlers.songUrlPlaylistHint ], [ this.elements.settingsButton, 'click', handlers.openSettings ], [ this.elements.settingsCloseBtn, 'click', handlers.closeSettings ], [ this.elements.settingsModal, 'click', handlers.settingsModalClick ], [ this.elements.themeMode, 'change', handlers.themeModeChange ], [ this.elements.saveDiscoverMoreSettings, 'click', handlers.saveDiscoverMoreSettings ], [ this.elements.visualizerToggle, 'change', handlers.visualizerToggle ], [ this.elements.visualizerStyleGrid, 'click', this.handleVisualizerStyleClick.bind(this) ], [ this.elements.visualizerGain, 'input', this.handleVisualizerGainInput.bind(this) ], [ this.elements.statsButton, 'click', this.openStatsModal.bind(this) ], [ this.elements.disguiseButton, 'click', this.openDisguiseModal.bind(this) ], [ this.elements.lsPanel, 'click', this._handleStatsShowAllClick.bind(this) ], [ this.elements.lsPanel, 'input', this._handleStatsSearchInput.bind(this) ], [ this.elements.lsPanel, 'keydown', this._handleStatsRowKeydown.bind(this) ], [ document.getElementById('lsCloseBtn'), 'click', this.closeStatsModal.bind(this) ], [ this.elements.lsRangeTabs, 'click', this._handleStatsRangeToggle.bind(this) ], [ this.elements.listeningStatsToggle, 'change', this.handleListeningStatsToggle.bind(this) ], [ this.elements.libYoutubeBtn, 'click', () => this.searchYouTubeAsTyped() ], [ this.elements.searchHintsToggle, 'change', this.handleSearchHintsToggle.bind(this) ] ];
     simpleBindings.forEach(([element, event, handler]) => {
       if (element) {
         element.addEventListener(event, handler);
@@ -1889,9 +1885,20 @@ class AdvancedMusicPlayer {
     return true;
   }
   renderInitialState() {
-    this.renderPlaylists();
     this.renderLibraryView();
-    this.updatePlaylistSelection();
+    if (document.getElementById('playlists').classList.contains('active')) {
+      this.renderPlaylists(false);
+    } else {
+      this._playlistsPending = true;
+      const draw = () => this._drawPendingPlaylists();
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(draw, {
+          timeout: 2e3
+        });
+      } else {
+        setTimeout(draw, 500);
+      }
+    }
     this.updateListeningTimeDisplay();
     this.renderAdditionalDetails();
     document.title = 'Music';
@@ -1916,6 +1923,11 @@ class AdvancedMusicPlayer {
       }
     }
     this.initializeVisibilityTracking();
+  }
+  _drawPendingPlaylists() {
+    if (this._playlistsPending) {
+      this.renderPlaylists(false);
+    }
   }
   debounce(func, wait) {
     let timeout;
@@ -2998,7 +3010,6 @@ class AdvancedMusicPlayer {
     this.saveSingleSong(newSong).then(() => {
       const searchTerm = this.elements.librarySearch ? this.elements.librarySearch.value.toLowerCase().trim() : '';
       searchTerm === '' ? this.renderLibraryView() : this.renderSongLibrary(searchTerm);
-      this.updatePlaylistSelection();
       this.elements.songNameInput.value = '';
       this.elements.songAuthorInput.value = '';
       this.elements.songUrlInput.value = '';
@@ -3057,7 +3068,6 @@ class AdvancedMusicPlayer {
       const st = this.elements.librarySearch ? this.elements.librarySearch.value.trim() : '';
       st === '' ? this.renderLibraryView() : this.renderSongLibrary(st);
       this.renderPlaylists();
-      this.updatePlaylistSelection();
       this.renderAdditionalDetails();
     }).catch(error => {
       console.error('Error removing song:', error);
@@ -6465,7 +6475,6 @@ class AdvancedMusicPlayer {
       throw error;
     }
     this.renderPlaylists();
-    this.updatePlaylistSelection();
     return playlist;
   }
   openNewPlaylistDialog({ songs = [] } = {}) {
@@ -6537,8 +6546,11 @@ class AdvancedMusicPlayer {
     dialog.open();
     input.focus();
   }
-  renderPlaylists() {
-    this._refreshLibrarySection('playlists', 'recent');
+  renderPlaylists(alsoLibrary = true) {
+    this._playlistsPending = false;
+    if (alsoLibrary) {
+      this._refreshLibrarySection('playlists', 'recent');
+    }
     const container = this.elements.playlistContainer;
     if (!container) {
       return;
@@ -7239,7 +7251,6 @@ class AdvancedMusicPlayer {
       playlist.name = name;
       this.savePlaylist(playlist).then(() => {
         this.renderPlaylists();
-        this.updatePlaylistSelection();
         if (this.currentPlaylist?.id === playlist.id) {
           this.renderPlaylistSidebar();
         }
@@ -7938,48 +7949,6 @@ class AdvancedMusicPlayer {
     requestAnimationFrame(() => toast.classList.add('undo-toast--in'));
     this._undoToastTimer = setTimeout(hide, 8000);
   }
-  addSongToSelectedPlaylist() {
-    const selectedPlaylistId = parseInt(this.elements.playlistSelectionForSong.value);
-    const selectedSongName = this.elements.songNameInput.value.trim();
-    const selectedSongUrl = this.elements.songUrlInput.value.trim();
-    if (!selectedSongName || !selectedSongUrl) {
-      alert('Please enter song name and URL');
-      return;
-    }
-    const videoId = this.extractYouTubeId(selectedSongUrl);
-    if (!videoId) {
-      alert('Invalid YouTube URL');
-      return;
-    }
-    const newSong = {
-      name: selectedSongName,
-      videoId: videoId,
-      entryId: Date.now()
-    };
-    const playlist = this.playlists.find(p => p.id === selectedPlaylistId);
-    if (playlist) {
-      playlist.songs.push(newSong);
-      this.savePlaylists().then(() => {
-        this.renderPlaylists();
-        this.elements.songNameInput.value = '';
-        this.elements.songUrlInput.value = '';
-      }).catch(error => {
-        console.error('Error adding song to playlist:', error);
-        alert('Failed to add song to playlist. Please try again.');
-      });
-    }
-  }
-  updatePlaylistSelection() {
-    if (this.elements.playlistSelectionForSong) {
-      this.elements.playlistSelectionForSong.innerHTML = '';
-      this.playlists.forEach(playlist => {
-        const option = document.createElement('option');
-        option.value = playlist.id;
-        option.textContent = playlist.name;
-        this.elements.playlistSelectionForSong.appendChild(option);
-      });
-    }
-  }
   closePlaylistModal() {
     this._playlistEditor?.dialog.close();
   }
@@ -8039,7 +8008,6 @@ class AdvancedMusicPlayer {
     this.playlists = this.playlists.filter(p => p.id !== playlistId);
     this.savePlaylists().then(() => {
       this.renderPlaylists();
-      this.updatePlaylistSelection();
       if (playlist) {
         this.showUndoToast(`Deleted "${playlist.name}"`, () => this._restorePlaylist(playlist));
       }
@@ -8055,7 +8023,6 @@ class AdvancedMusicPlayer {
     this.playlists.push(playlist);
     this.savePlaylist(playlist).then(() => {
       this.renderPlaylists();
-      this.updatePlaylistSelection();
       this.showQueueNotification(`Restored "${playlist.name}"`);
     }).catch(error => {
       console.error('Error restoring playlist:', error);
@@ -9663,6 +9630,9 @@ class AdvancedMusicPlayer {
     this.elements.tabPanes.forEach(pane => pane.classList.remove('active'));
     document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add('active');
     document.getElementById(tabName).classList.add('active');
+    if (tabName === 'playlists') {
+      this._drawPendingPlaylists();
+    }
     if (tabName === 'lyrics') {
       this.renderLyricsTab();
     } else {
@@ -12832,9 +12802,6 @@ class AdvancedMusicPlayer {
     }
     Promise.all(processPromises).then(() => {
       this.renderSongLibrary();
-      if (typeof this.updatePlaylistSelection === 'function') {
-        this.updatePlaylistSelection();
-      }
       this.renderPlaylists();
       let message = '';
       if (importedSongs.length > 0) {
@@ -13902,7 +13869,7 @@ class AdvancedMusicPlayer {
       buttonText: this.elements.buttonTextColorPicker?.value || '#ffffff',
       shadow: shadowRgba,
       error: this.elements.errorColorPicker?.value || '#dc3545',
-      errorHover: this.elements.errorHoverColorPicker?.value || '#c82333'
+      errorHover: '#c82333'
     };
   }
   handleSaveCustomTheme(quiet = false) {
@@ -14022,8 +13989,7 @@ class AdvancedMusicPlayer {
       customBorder: 'borderColorPicker',
       customAccent: 'accentColorPicker',
       customButtonText: 'buttonTextColorPicker',
-      customError: 'errorColorPicker',
-      customErrorHover: 'errorHoverColorPicker'
+      customError: 'errorColorPicker'
     };
     const shadow = key === 'customShadow' && /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(value);
     if (shadow) {
@@ -14280,9 +14246,6 @@ class AdvancedMusicPlayer {
       if (themeData.error && isValidHex(themeData.error)) {
         this.elements.errorColorPicker.value = themeData.error;
       }
-      if (themeData.errorHover && isValidHex(themeData.errorHover)) {
-        this.elements.errorHoverColorPicker.value = themeData.errorHover;
-      }
       if (typeof this.handleSaveCustomTheme === 'function') {
         this.handleSaveCustomTheme();
       }
@@ -14349,7 +14312,7 @@ class AdvancedMusicPlayer {
       shadowHex: this.elements.shadowColorPicker?.value || '#000000',
       shadowOpacity: this.elements.shadowOpacity?.value || '0.1',
       error: this.elements.errorColorPicker?.value || '#dc3545',
-      errorHover: this.elements.errorHoverColorPicker?.value || '#c82333'
+      errorHover: '#c82333'
     };
     try {
       await this.addSavedTheme(name, themeData);
@@ -14449,7 +14412,6 @@ class AdvancedMusicPlayer {
     set('accentColorPicker', d.accent);
     set('buttonTextColorPicker', d.buttonText);
     set('errorColorPicker', d.error);
-    set('errorHoverColorPicker', d.errorHover);
     if (this.elements.shadowColorPicker) {
       this.elements.shadowColorPicker.value = d.shadowHex || '#000000';
     }
@@ -17559,7 +17521,16 @@ class AdvancedMusicPlayer {
     }
   }
   mixLabKey(text) {
-    return String(text || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[([{【].*?[)\]}】]/g, ' ').replace(/\s(?:feat|ft|featuring)\b.*$/, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const cache = this._mixLabKeys || (this._mixLabKeys = new Map());
+    let key = cache.get(text);
+    if (key === undefined) {
+      key = String(text || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[([{【].*?[)\]}】]/g, ' ').replace(/\s(?:feat|ft|featuring)\b.*$/, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      if (cache.size > 20000) {
+        cache.clear();
+      }
+      cache.set(text, key);
+    }
+    return key;
   }
   cleanMixLabTitle(name) {
     return String(name || '').split('|')[0].replace(/[([{【].*?[)\]}】]/g, ' ').replace(/\b(?:official|music video|lyric video|lyrics?|audio|video|visualizer|mv|hd|hq|4k)\b/gi, ' ').replace(/\s+/g, ' ').trim();
@@ -18505,16 +18476,20 @@ class AdvancedMusicPlayer {
       this._placeSearchHints();
     }
   }
-  _librarySongFor(track) {
-    const title = this.mixLabKey(track.title);
-    const artist = this.mixLabKey(track.artist.name);
-    return this.songLibrary.find(song => this.mixLabKey(song.name) === title && this.mixLabKey(song.author).includes(artist)) || null;
+  _librarySongFinder(tracks) {
+    const titles = new Map(tracks.map(track => [ this.mixLabKey(track.title), [] ]));
+    this.songLibrary.forEach(song => titles.get(this.mixLabKey(song.name))?.push(song));
+    return track => {
+      const artist = this.mixLabKey(track.artist.name);
+      return titles.get(this.mixLabKey(track.title)).find(song => this.mixLabKey(song.author).includes(artist)) || null;
+    };
   }
   _searchHintRows(state) {
+    const owned = this._librarySongFinder((state.artist || state).tracks);
     const song = track => ({
       type: 'song',
       track,
-      song: this._librarySongFor(track)
+      song: owned(track)
     });
     if (state.artist) {
       return [ ...state.artist.tracks.map(song), ...state.artist.more ? [ {
@@ -19761,7 +19736,6 @@ class AdvancedMusicPlayer {
     const term = this.elements.librarySearch ? this.elements.librarySearch.value.trim() : '';
     term === '' ? this.renderLibraryView() : this.renderSongLibrary(term);
     this.renderPlaylists();
-    this.updatePlaylistSelection();
     this.renderAdditionalDetails();
     if (playlist && this.currentPlaylist?.id === playlist.id) {
       this.renderPlaylistSidebar();
@@ -19899,7 +19873,6 @@ class AdvancedMusicPlayer {
       lab.importedToken = token;
       const searchTerm = this.elements.librarySearch ? this.elements.librarySearch.value.trim() : '';
       searchTerm === '' ? this.renderLibraryView() : this.renderSongLibrary(searchTerm.toLowerCase());
-      this.updatePlaylistSelection();
       this.renderPlaylists();
       const missing = tracks.length - entries.length;
       this.showNotification(`Saved "${name}" to your playlists with ${entries.length} songs${missing ? `, ${missing} couldn’t be found` : ''}`, 'success');
