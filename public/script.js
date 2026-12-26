@@ -1166,6 +1166,8 @@ class AdvancedMusicPlayer {
     this._embedBlocked = new Set();
     this.searchHintsEnabled = true;
     this.searchHints = null;
+    this._searchHintCache = new Map();
+    this._searchHintHost = null;
     this.replaceTargetSongId = null;
     this.supabase = null;
     this.supabaseReadyPromise = null;
@@ -18413,33 +18415,42 @@ class AdvancedMusicPlayer {
     if (term.length < 2 || !this._searchHintsAvailable()) {
       return;
     }
+    const cached = this._searchHintCache.get(term);
     const state = {
       term,
-      status: 'loading',
-      artists: last?.artists || [],
-      tracks: last?.tracks || [],
+      status: cached ? 'ready' : 'loading',
+      artists: cached?.artists || [],
+      tracks: cached?.tracks || [],
+      held: cached || last?.artist ? null : last?.held || last?.rows?.filter(row => row.type !== 'youtube'),
       artist: null,
       active: -1,
       controller: new AbortController(),
-      host: UI.el('div', 'search-hints'),
-      loaded: null
+      host: this._searchHintHost || this._buildSearchHintHost(),
+      loaded: cached ? Promise.resolve() : null
     };
-    state.host.setAttribute('role', 'listbox');
-    state.host.setAttribute('aria-label', 'Song and artist suggestions');
-    state.host.addEventListener('click', event => {
-      const row = event.target.closest('.search-hint');
-      if (row) {
-        this.rememberSearch(this.elements.librarySearch.value);
-        this._pickSearchHint(state.rows[Number(row.dataset.index)]);
-      }
-    });
     state.load = () => {
       clearTimeout(state.timer);
       state.loaded = state.loaded || this._loadSearchHints(state);
       return state.loaded;
     };
-    state.timer = setTimeout(state.load, 250);
+    if (!cached) {
+      state.timer = setTimeout(state.load, 150);
+    }
     this.searchHints = state;
+  }
+  _buildSearchHintHost() {
+    const host = UI.el('div', 'search-hints');
+    host.setAttribute('role', 'listbox');
+    host.setAttribute('aria-label', 'Song and artist suggestions');
+    host.addEventListener('click', event => {
+      const row = event.target.closest('.search-hint');
+      if (row && this.searchHints) {
+        this.rememberSearch(this.elements.librarySearch.value);
+        this._pickSearchHint(this.searchHints.rows[Number(row.dataset.index)]);
+      }
+    });
+    this._searchHintHost = host;
+    return host;
   }
   async _fetchDeezerTracks(params, signal) {
     const response = await this.apiFetch(`/api/deezer?${params}`, {
@@ -18453,6 +18464,11 @@ class AdvancedMusicPlayer {
     return tracks.filter(track => track.title && track.artist?.name);
   }
   async _loadSearchHints(state) {
+    let busy = false;
+    const slow = setTimeout(() => {
+      busy = true;
+      this._setYouTubeSearchBusy(true);
+    }, 400);
     try {
       const tracks = await this._fetchDeezerTracks(`type=search&query=${encodeURIComponent(state.term)}&limit=8`, state.controller.signal);
       const seen = new Set();
@@ -18462,6 +18478,13 @@ class AdvancedMusicPlayer {
       }).slice(0, 6);
       state.artists = [ ...new Map(tracks.map(track => [ track.artist.id, track.artist ])).values() ].slice(0, 3);
       state.status = 'ready';
+      if (this._searchHintCache.size >= 60) {
+        this._searchHintCache.delete(this._searchHintCache.keys().next().value);
+      }
+      this._searchHintCache.set(state.term, {
+        tracks: state.tracks,
+        artists: state.artists
+      });
     } catch (error) {
       if (state.controller.signal.aborted) {
         return;
@@ -18470,7 +18493,13 @@ class AdvancedMusicPlayer {
       state.tracks = [];
       state.artists = [];
       state.status = 'error';
+    } finally {
+      clearTimeout(slow);
+      if (busy) {
+        this._setYouTubeSearchBusy(false);
+      }
     }
+    state.held = null;
     if (this.searchHints === state && !state.artist) {
       state.active = -1;
       this._placeSearchHints();
@@ -18507,7 +18536,8 @@ class AdvancedMusicPlayer {
     return artistFirst ? [ ...artists, ...songs ] : [ ...songs, ...artists ];
   }
   _searchHintHtml(row, index) {
-    const open = `<button type="button" class="search-hint" role="option" tabindex="-1" id="searchHint${index}" data-index="${index}" aria-selected="false">`;
+    const key = row.type === 'artist' ? `artist ${row.artist.id}` : row.type === 'song' ? `song ${row.track.title} ${row.track.artist.name}` : row.type;
+    const open = `<button type="button" class="search-hint" role="option" tabindex="-1" id="searchHint${index}" data-index="${index}" data-key="${this.escapeHtml(key)}" aria-selected="false">`;
     const enter = '<kbd class="search-hint__enter">Enter</kbd>';
     if (row.type === 'youtube') {
       return `${open}<i class="fab fa-youtube search-hint__icon"></i><span class="search-hint__text"><span class="search-hint__title">Search YouTube for “${this.escapeHtml(row.query)}”</span><span class="search-hint__sub">Covers, remixes and anything else</span></span>${enter}</button>`;
@@ -18517,7 +18547,7 @@ class AdvancedMusicPlayer {
     }
     const isArtist = row.type === 'artist';
     const picture = isArtist ? row.artist.picture_medium || row.artist.picture : row.track.album?.cover_medium;
-    const art = picture ? `<img class="search-hint__art${isArtist ? ' is-round' : ''}" src="${this.safeUrl(picture)}" alt="" loading="lazy" decoding="async">` : `<i class="fas ${isArtist ? 'fa-user' : 'fa-music'} search-hint__icon"></i>`;
+    const art = picture ? `<img class="search-hint__art${isArtist ? ' is-round' : ''}" src="${this.safeUrl(picture)}" alt="" decoding="async">` : `<i class="fas ${isArtist ? 'fa-user' : 'fa-music'} search-hint__icon"></i>`;
     const name = isArtist ? row.artist.name : row.track.title;
     const sub = isArtist ? 'Artist' : row.track.artist.name;
     const end = isArtist ? '<i class="fas fa-angle-right search-hint__end"></i>' : row.song ? '<span class="search-hint__end">In your library</span>' : '<i class="fas fa-plus search-hint__end"></i>';
@@ -18530,8 +18560,8 @@ class AdvancedMusicPlayer {
       return;
     }
     const { host, artist } = state;
-    const rows = this._searchHintRows(state);
     const loading = (artist || state).status === 'loading';
+    const rows = !artist && loading && state.held || this._searchHintRows(state);
     state.rows = artist ? rows : [ ...rows, {
       type: 'youtube',
       query: this.elements.librarySearch.value.trim()
@@ -18544,9 +18574,10 @@ class AdvancedMusicPlayer {
       const label = !artist && names[row.type] && state.rows[index - 1]?.type !== row.type ? `<div class="search-hints__label" role="presentation">${names[row.type]}</div>` : '';
       return label + this._searchHintHtml(row, index);
     }).join('');
-    const note = rows.length ? '' : loading ? artist ? 'Loading songs…' : 'Looking for songs and artists…' : (artist || state).status === 'error' ? 'Couldn’t load suggestions.' : artist ? 'No songs found.' : '';
-    const list = UI.el('div', 'search-hints__list', (note ? `<div class="search-note">${note}</div>` : '') + html);
-    list.classList.toggle('is-stale', loading && !artist && rows.length > 0);
+    const note = rows.length ? '' : loading ? '' : (artist || state).status === 'error' ? 'Couldn’t load suggestions.' : artist ? 'No songs found.' : '';
+    const waiting = loading && !rows.length ? '<div class="search-hint-skeleton" aria-hidden="true"><i></i><span></span></div>'.repeat(artist ? 8 : 4) : '';
+    const list = UI.el('div', 'search-hints__list', (note ? `<div class="search-note">${note}</div>` : '') + waiting + html);
+    this._keepSearchHintArt(host, list);
     if (artist) {
       artist.head = artist.head || this._buildSearchHead(artist.name, () => this._closeHintArtist(), artist.picture);
       host.replaceChildren(artist.head, list);
@@ -18562,10 +18593,21 @@ class AdvancedMusicPlayer {
     }
     this._markSearchHint(state);
   }
+  _keepSearchHintArt(host, list) {
+    const old = new Map([ ...host.querySelectorAll('.search-hint') ].map(row => [ row.dataset.key, row ]));
+    list.querySelectorAll('.search-hint').forEach(row => {
+      const before = old.get(row.dataset.key);
+      const art = before?.querySelector('img');
+      if (art) {
+        row.querySelector('img')?.replaceWith(art);
+      }
+      row.classList.toggle('is-new', !before);
+    });
+  }
   _markSearchHint(state) {
     const input = this.elements.librarySearch;
     const buttons = state.host.querySelectorAll('.search-hint');
-    const enter = state.active >= 0 ? state.active : !state.artist && this.elements.songLibrary.querySelector('.song-item') ? -1 : 0;
+    const enter = state.active >= 0 ? state.active : !state.artist && this.elements.songLibrary.querySelector('.song-item') || state.host.querySelector('.search-hint-skeleton') ? -1 : 0;
     buttons.forEach((button, index) => {
       button.classList.toggle('is-active', index === state.active);
       button.classList.toggle('is-enter', index === enter);

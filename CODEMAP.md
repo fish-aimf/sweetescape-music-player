@@ -12,7 +12,7 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 | Source | sha256 (first 12) | Lines |
 |---|---|---|
-| `public/script.js` | `d480d041038f` | 24764 |
+| `public/script.js` | `6577706ac639` | 24806 |
 | `public/index.html` | `16055f191fa3` | 1383 |
 | `public/lite.js` | `03de4081af73` | 486 |
 | `public/karaoke-player.js` | `4b518f845ba5` | 678 |
@@ -38,7 +38,7 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 
 ---
 
-## `AdvancedMusicPlayer` by topic (1007 methods)
+## `AdvancedMusicPlayer` by topic (1009 methods)
 
 Names only. `grep -n "^  name(" public/script.js` gives the current line, and a name
 here that you cannot find has been renamed since this file was generated.
@@ -61,7 +61,7 @@ here that you cannot find has been renamed since this file was generated.
 
 ### YouTube & search
 
-`openSearchLink` · `_searchMatcher` · `_searchFold` · `_buildSearchFoldTables` · `autofillFromUrl` · `showYouTubeSearchSuggestion` · `hideYouTubeSearchSuggestion` · `searchYouTube` · `validateYouTubeUrl` · `showYouTubeThumbnailPreview` · `removeYouTubeThumbnailPreview` · `handleAutofill` · `undoAutofill` · `showGhostPreview` · `createGhostPreview` · `createGhostElement` · `positionGhost` · `setupGhostEventListeners` · `updateGhostPositions` · `removeGhostPreview` · `extractYouTubeId` · `fetchYouTubeTitle` · `stripYouTubeTopicSuffix` · `fetchYouTubeChannel` · `setupYouTubePlayer` · `initializeYouTubePlayer` · `lookUpYouTubeTitles` · `getRandomYouTubeApiKey` · `youtubeKeyIndexFor` · `searchYouTubeAsTyped` · `_buildSearchHead` · `handleSearchHintsToggle` · `_searchHintsAvailable` · `_currentSearchHints` · `_clearSearchHints` · `_requestSearchHints` · `_loadSearchHints` · `_searchHintRows` · `_searchHintHtml` · `_placeSearchHints` · `_markSearchHint` · `_moveSearchHint` · `_pickSearchHint` · `_saveSearchHistory` · `rememberSearch` · `setSearchHistoryEnabled` · `_setupSearchHistory` · `_setYouTubeSearchBusy` · `replaceSongVideoFromSearch` · `formatYouTubeViewCount` · `autofillYouTubeVideoFromSearch` · `formatYouTubeUploadDate` · `_trackYouTubePlayStat` · `_handleStatsSearchInput`
+`openSearchLink` · `_searchMatcher` · `_searchFold` · `_buildSearchFoldTables` · `autofillFromUrl` · `showYouTubeSearchSuggestion` · `hideYouTubeSearchSuggestion` · `searchYouTube` · `validateYouTubeUrl` · `showYouTubeThumbnailPreview` · `removeYouTubeThumbnailPreview` · `handleAutofill` · `undoAutofill` · `showGhostPreview` · `createGhostPreview` · `createGhostElement` · `positionGhost` · `setupGhostEventListeners` · `updateGhostPositions` · `removeGhostPreview` · `extractYouTubeId` · `fetchYouTubeTitle` · `stripYouTubeTopicSuffix` · `fetchYouTubeChannel` · `setupYouTubePlayer` · `initializeYouTubePlayer` · `lookUpYouTubeTitles` · `getRandomYouTubeApiKey` · `youtubeKeyIndexFor` · `searchYouTubeAsTyped` · `_buildSearchHead` · `handleSearchHintsToggle` · `_searchHintsAvailable` · `_currentSearchHints` · `_clearSearchHints` · `_requestSearchHints` · `_buildSearchHintHost` · `_loadSearchHints` · `_searchHintRows` · `_searchHintHtml` · `_placeSearchHints` · `_keepSearchHintArt` · `_markSearchHint` · `_moveSearchHint` · `_pickSearchHint` · `_saveSearchHistory` · `rememberSearch` · `setSearchHistoryEnabled` · `_setupSearchHistory` · `_setYouTubeSearchBusy` · `replaceSongVideoFromSearch` · `formatYouTubeViewCount` · `autofillYouTubeVideoFromSearch` · `formatYouTubeUploadDate` · `_trackYouTubePlayStat` · `_handleStatsSearchInput`
 
 ### Lyrics & karaoke
 

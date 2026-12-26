@@ -120,6 +120,21 @@ async function librarySearch(page, theme) {
   if (overlap > 1) fail(where, `suggestions overlap the library matches by ${Math.round(overlap)}px`);
   await search('found song');
   if (await first() !== 'Found Song') fail(where, 'the matching song is not the first suggestion');
+  const steady = await page.evaluate(async () => {
+    const list = document.getElementById('songLibrary');
+    const seen = [];
+    const input = document.getElementById('librarySearch');
+    input.value = 'found songs';
+    input.dispatchEvent(new Event('input'));
+    const until = performance.now() + 500;
+    while (performance.now() < until) {
+      await new Promise(requestAnimationFrame);
+      const row = list.querySelector('.search-hint');
+      seen.push(row?.querySelector('.search-hint__title').textContent === 'Found Song' && [ row, row.parentElement, row.closest('.search-hints') ].every(el => getComputedStyle(el).opacity === '1'));
+    }
+    return seen.every(Boolean);
+  });
+  if (!steady) fail(where, 'suggestions fade or disappear while the next ones load');
   await iconsRender(page, where);
   await page.press('#librarySearch', 'Enter');
   await page.waitForTimeout(500);

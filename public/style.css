@@ -10207,8 +10207,42 @@ button.transport-preview-item:hover {
   font-size: var(--ui-font-sm);
 }
 
-.search-hints__list.is-stale {
-  opacity: 0.55;
+.search-hint.is-new {
+  animation: search-hint-in 0.16s ease-out;
+}
+@keyframes search-hint-in {
+  from {
+    opacity: 0;
+  }
+}
+.search-hint-skeleton {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4375rem 0.625rem;
+  animation: search-hint-in 0.2s ease-out 0.15s backwards;
+}
+.search-hint-skeleton i,
+.search-hint-skeleton span {
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+}
+.search-hint-skeleton i {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.search-hint-skeleton span {
+  width: 11rem;
+  height: 0.75rem;
+}
+.search-hint-skeleton:nth-child(even) span {
+  width: 7.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-hint.is-new,
+  .search-hint-skeleton {
+    animation: none;
+  }
 }
 .search-hints {
   margin-top: 0.75rem;
@@ -10253,6 +10287,7 @@ button.transport-preview-item:hover {
 }
 .search-hint__art {
   object-fit: cover;
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
 }
 .search-hint__art.is-round {
   border-radius: 50%;

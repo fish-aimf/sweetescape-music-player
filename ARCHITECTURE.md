@@ -177,6 +177,8 @@ The file has four layers, in order:
 - `filterLibrarySongs()` draws the library matches and calls `_requestSearchHints()`, which asks `/api/deezer` for songs and artists after a
   pause. `this.searchHints` holds the state for one search term. Its `host` element is the last child of `#songLibrary`, below the
   virtual list, so every redraw goes through `_placeSearchHints()`. With an artist open (`state.artist`) it replaces the matches.
+- While a new term loads, the last suggestions stay on screen (`state.held`) and rows that come back keep their cover element, so
+  typing does not flicker. Finished terms are kept in `_searchHintCache`.
 - Order: library songs, then suggestions, then YouTube. Enter follows the same order (`submitLibrarySearch()`).
 - A song picked from Deezer searches YouTube for its title and artist plus `"topic"`, which finds official uploads, and without it
   if that finds nothing. Anything the user typed is searched as typed, never with `"topic"`.
