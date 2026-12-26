@@ -239,19 +239,16 @@
                            <div class="library-search-wrap">
                               <input type="text" id="playlistSearch" placeholder="Search playlists, songs or artists..." autocomplete="off">
                            </div>
-                           <button id="mixtapeBtn" class="playlist-tool-btn" title="Pick songs, moods or artists and get a mix of new songs">
-                           <i class="fas fa-record-vinyl"></i><span>Mixtape</span>
-                           </button>
-                           <button id="newPlaylistBtn" class="playlist-tool-btn" title="New playlist: empty, an endless mix, from an artist or from YouTube" aria-haspopup="dialog">
+                           <button id="newPlaylistBtn" class="playlist-tool-btn" title="New playlist: empty, a mix of new songs, from an artist or from YouTube" aria-haspopup="dialog">
                            <i class="fas fa-plus"></i><span>New</span>
                            </button>
                            <button type="button" id="customizePlaylistsBtn" class="playlist-tool-btn" title="Customize this page" aria-label="Customize this page"><i class="fas fa-sliders"></i></button>
                         </div>
                         <div id="playlistContainer" class="playlist-container">
                         </div>
-                        <div id="mixtapeView" class="mixtape-view">
-                           <button type="button" id="mixtapeBackBtn" class="ui-btn ui-btn--ghost ui-btn--sm mixtape-view__back" title="Back to your playlists (Esc)"><i class="fas fa-arrow-left"></i> Playlists</button>
-                           <div id="mixtapeHost" class="mixtape-view__body"></div>
+                        <div id="mixView" class="mix-view">
+                           <button type="button" id="mixBackBtn" class="ui-btn ui-btn--ghost ui-btn--sm mix-view__back" title="Back to your playlists (Esc)"><i class="fas fa-arrow-left"></i> Playlists</button>
+                           <div id="mixHost" class="mix-view__body"></div>
                         </div>
                      </div>
                   </div>
@@ -1071,7 +1068,7 @@
                      </div>
                      <div class="setting-group">
                         <label>Share What's Playing:</label>
-                        <p class="setting-description">A queue link plays the same songs in the same order, without adding them to a library. A mix link rebuilds your Mixtape picks.</p>
+                        <p class="setting-description">A queue link plays the same songs in the same order, without adding them to a library. A mix link makes a mix from the same picks.</p>
                         <div class="settings-actions">
                            <button type="button" id="shareQueueBtn" class="ui-btn"><i class="fas fa-list-ol"></i> Share queue</button>
                            <button type="button" id="shareMixBtn" class="ui-btn"><i class="fas fa-shuffle"></i> Share mix</button>
@@ -1218,17 +1215,17 @@
                <div id="globalLibraryArtistSongsGrid" class="global-library-artist-songs-grid"></div>
                <section id="mixLab" class="mix-lab" aria-labelledby="mixLabTitle">
                   <div class="mix-lab__head">
-                     <h3 id="mixLabTitle" class="mix-lab__title">Mixtape</h3>
-                     <p class="mix-lab__subtitle">Start from songs you like or a mood, and play a mix of songs that aren't in your library yet.</p>
+                     <h3 id="mixLabTitle" class="mix-lab__title">Make a mix</h3>
+                     <p class="mix-lab__subtitle">Choose a few songs you like, or a mood. You get a playlist of new songs that go with them.</p>
                   </div>
                   <div class="mix-lab__composer">
                      <div class="mix-lab__bar">
                         <div class="mix-lab__field">
                            <i class="fas fa-magnifying-glass mix-lab__field-icon"></i>
-                           <input type="text" id="mixLabInput" class="ui-input mix-lab__input" placeholder="Add a song, mood, genre or artist" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mixLabSuggest" aria-label="Add a song from your library, or a mood, genre or artist">
+                           <input type="text" id="mixLabInput" class="ui-input mix-lab__input" placeholder="Search your songs, or type a mood or artist" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mixLabSuggest" aria-label="Add a song from your library, or a mood, genre or artist">
                            <div id="mixLabSuggest" class="mix-lab__suggest" role="listbox" aria-label="Suggestions" hidden></div>
                         </div>
-                        <button type="button" id="mixLabMakeBtn" class="ui-btn ui-btn--primary mix-lab__make" data-mix-action="make" disabled>Create mix</button>
+                        <button type="button" id="mixLabMakeBtn" class="ui-btn ui-btn--primary mix-lab__make" data-mix-action="make" disabled>Make mix</button>
                      </div>
                      <div id="mixLabPicked" class="mix-lab__picked" hidden>
                         <div id="mixLabSeeds" class="mix-lab__seeds" aria-live="polite"></div>

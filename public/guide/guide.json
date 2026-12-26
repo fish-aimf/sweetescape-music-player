@@ -64,15 +64,15 @@
       "id": "find-songs",
       "target": "#findSongsBtn",
       "title": "Global library",
-      "body": "Somewhere to find new music: the Billboard Hot 100 top three, a few random picks, a search for artists, songs and premade playlists, and Mixtape, which builds a mix of new songs from a few of yours. Click any song to hear a preview before adding it.",
+      "body": "Somewhere to find new music: the Billboard Hot 100 top three, a few random picks, a search for artists, songs and premade playlists, and Make a mix, which finds new songs that go with a few of yours. Click any song to hear a preview before adding it.",
       "tips": ["Click the \"Billboard Hot 100\" heading inside for the full chart."]
     },
     {
       "id": "mix-lab",
       "target": "#mixLab",
-      "title": "Mixtape",
-      "body": "Pick up to five songs from your library, or type a mood, genre or artist like \"rainy day\" or \"songs like Daft Punk\", then Create mix. Play runs the whole mix in the player, all songs that aren't in your library yet; click a song to play from there.",
-      "tips": ["Shuffle plays the mix in random order, and New picks makes a fresh one.", "Save mix keeps it in your playlists, where it goes on adding songs without touching your library.", "Import as playlist adds every song to your library and saves the mix as a playlist.", "Hover a song for + to add it to your library or x to hide it."]
+      "title": "Make a mix",
+      "body": "Pick up to five songs from your library, or type a mood, genre or artist like \"rainy day\" or \"songs like Daft Punk\", then Make mix. Play runs the whole mix in the player, all songs that aren't in your library yet; click a song to play from there.",
+      "tips": ["Shuffle plays the mix in random order, and Different songs makes a fresh one.", "Save to playlists keeps it in your playlists, where it goes on adding songs without touching your library.", "Add all to library adds every song to your library and saves the mix as a playlist.", "Hover a song for + to add it to your library or x to hide it."]
     },
     {
       "id": "modify-library",
@@ -288,7 +288,7 @@
       "target": "#playlists",
       "prepare": { "tab": "playlists" },
       "title": "Playlists",
-      "body": "Every playlist as a cover tile, with Favorites first. Click one to play it. Hover it for the pencil (open the editor) and the bin (delete, after you confirm, with Undo). New starts an empty one, an endless mix, or one from an artist or YouTube. The editor has a Name box for renaming, your songs on the left to drag, shuffle, reverse or remove, and your library on the right to add from. Changes save as you go.",
+      "body": "Every playlist as a cover tile, with Favorites first. Click one to play it. Hover it for the pencil (open the editor) and the bin (delete, after you confirm, with Undo). New starts an empty one, a mix of new songs, or one from an artist or YouTube. The editor has a Name box for renaming, your songs on the left to drag, shuffle, reverse or remove, and your library on the right to add from. Changes save as you go.",
       "tips": [
         "Drag a tile to reorder your playlists. The library shelf follows the same order once it is set to Your order with Customize this page.",
         "Right-click a cover to add the whole playlist to the queue.",
@@ -298,18 +298,11 @@
     {
       "id": "endless-mix",
       "target": ".mix-start",
-      "fallback": "#mixtapeBtn",
+      "fallback": "#newPlaylistBtn",
       "prepare": { "tab": "playlists" },
-      "title": "Endless mix",
-      "body": "Start a new mix makes a playlist of songs you don't have yet, picked from your favourites and recent plays, and plays it. It adds more songs near the end, so it never runs out. Click a mood to start from that instead.",
+      "title": "New music for you",
+      "body": "Play makes a playlist of songs you don't have yet, picked from your favourites and recent plays, and plays it. It adds more songs near the end, so it never runs out. Click a mood to start from that instead, or Choose songs to pick what it is based on.",
       "tips": ["A mix is saved under Your mixes and picks up where you left it.", "Its songs are temporary. Open the pencil on a mix and press + on a song to add it to your library."]
-    },
-    {
-      "id": "mixtape-button",
-      "target": "#mixtapeBtn",
-      "prepare": { "tab": "playlists" },
-      "title": "Mixtape",
-      "body": "Choose up to five songs, moods, genres or artists yourself and get a mix built from them. It opens in place of your playlists; Playlists at the top, or Esc, brings them back."
     },
     {
       "id": "customize-playlists",
@@ -323,7 +316,7 @@
       "target": "#newPlaylistBtn",
       "prepare": { "tab": "playlists" },
       "title": "New playlist",
-      "body": "Four ways to start: an empty playlist, an endless mix, every song by one artist in your library, or a YouTube playlist from its link.",
+      "body": "Four ways to start: an empty playlist, a mix of new songs, every song by one artist in your library, or a YouTube playlist from its link.",
       "tips": [
         "From an artist counts featured artists too. Open it again after adding more of their songs and the row offers to add just the new ones.",
         "A YouTube playlist link can also be pasted anywhere on the page. Songs you already have are never added twice.",

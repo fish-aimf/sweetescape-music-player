@@ -325,7 +325,7 @@ const scenes = {
   async mixlab(ctx) {
     const page = await boot(ctx);
     await page.evaluate(() => {
-      musicPlayer.openMixtape();
+      musicPlayer.openMixMaker();
       musicPlayer.mixLab.seeds = [ 'Starboy', 'Take On Me' ].map(name => musicPlayer.mixLabSongSeed(musicPlayer.songLibrary.find(s => s.name === name)));
       musicPlayer.toggleMixLabMood('Road trip');
     });

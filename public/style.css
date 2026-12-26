@@ -4389,11 +4389,11 @@ body.video-fullscreen {
 .playlist-tile-badge.is-mix {
   color: #fff;
 }
-.is-mixing > :not(.mixtape-view),
-.playlist-manager:not(.is-mixing) > .mixtape-view {
+.is-mixing > :not(.mix-view),
+.playlist-manager:not(.is-mixing) > .mix-view {
   display: none;
 }
-.mixtape-view {
+.mix-view {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -4401,11 +4401,11 @@ body.video-fullscreen {
   min-height: 0;
   animation: 0.22s fadeInUp;
 }
-.mixtape-view .mixtape-view__back {
+.mix-view .mix-view__back {
   flex: 0 0 auto;
   align-self: flex-start;
 }
-.mixtape-view__body {
+.mix-view__body {
   flex: 1 1 0%;
   min-height: 0;
   overflow-y: auto;
@@ -4413,7 +4413,7 @@ body.video-fullscreen {
   scrollbar-width: thin;
   scrollbar-color: var(--border-color) transparent;
 }
-.mixtape-view__body > .mix-lab {
+.mix-view__body > .mix-lab {
   min-height: 100%;
   margin-top: 0;
   padding-top: 0;
@@ -4446,10 +4446,15 @@ body.video-fullscreen {
   color: var(--button-text-color);
   font-size: 1.25rem;
 }
+.mix-start__label {
+  color: var(--text-secondary);
+  font-size: var(--ui-font-sm);
+}
 .mix-start__actions,
 .mix-start__moods {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 .ple-list .ple-row .ple-btn[hidden] {

@@ -172,10 +172,10 @@ The file has four layers, in order:
   `.compact-library-view` and the preset thumbnails' `.library-sketch`.
 - No comments in source files; naming and this document carry the intent.
 
-### Mixes and Mixtape
+### Mixes
 
-- Mixtape is the `#mixLab` section (code and CSS keep the `mixLab` / `mix-lab` names). There is one node: `openMixtape()`
-  moves it into `#mixtapeHost` on the Playlists tab and sets `.is-mixing` on `.playlist-manager`, which hides the rest;
+- The mix maker ("Make a mix" on screen) is the `#mixLab` section (code and CSS keep the `mixLab` / `mix-lab` names). There is one node: `openMixMaker()`
+  moves it into `#mixHost` on the Playlists tab and sets `.is-mixing` on `.playlist-manager`, which hides the rest;
   `openFindSongs()` moves it to the Global library.
 - A mix is a normal playlist record with `mixLab: true`, `seeds` (what it is built from), `at` (where it resumes), `past`
   (keys of songs that dropped off) and `mixPaused`. Its songs carry a `mixKey` and have no `videoId` until they are about
@@ -434,7 +434,7 @@ usage (its rate limit only stops runaway scripts). Repeats are still served from
 
 - `api/youtube.js`, `api/deezer.js` and `api/lyrics.js` set `s-maxage` on successful
   responses only. Errors, quota failures and Deezer's `artist_radio` (random on purpose, it
-  powers the mixtape's New picks) are never cached. Keep that split when adding a type.
+  powers the mix maker's Different songs) are never cached. Keep that split when adding a type.
 - `api/lyrics.js` tries LRCLIB (free, often timed; first by the full title with only noise like "(Official Video)" removed, then by exact duration, and a words-only match is swapped for a timed record of the same song within 3 s and with no extra Remix/Live-style words; sends the `Lrclib-App-Id` header from `api/_lib/lrclib.js`; the client adds `v=2` so answers cached before that logic are skipped), then the RapidAPI services in quota order (Musixmatch scraper,
   Genius22, Genius Song Lyrics, lyrics.ovh, Musixmatch Song Lyrics), all inside an 8.5 s budget. One
   `RAPIDAPI_KEY_n` works for every RapidAPI service; a key that answers 401/403/429 is benched per host for an

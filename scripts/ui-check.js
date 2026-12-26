@@ -66,15 +66,16 @@ async function playlistsTab(page, theme) {
   const where = `playlists tab (${theme})`;
   const shown = selector => page.locator(selector).first().isVisible();
   await page.evaluate(() => musicPlayer.switchTab('playlists'));
-  await page.click('#mixtapeBtn');
+  await page.click('#newPlaylistBtn');
+  await page.click('[data-new="mix"]');
   await page.waitForTimeout(400);
-  if (!await shown('#mixLab')) fail(where, 'Mixtape did not open');
+  if (!await shown('#mixLab')) fail(where, 'the mix maker did not open');
   for (const selector of [ '#playlistSearch', '#newPlaylistBtn', '#playlistContainer' ]) {
-    if (await shown(selector)) fail(where, `${selector} still shows while Mixtape is open`);
+    if (await shown(selector)) fail(where, `${selector} still shows while the mix maker is open`);
   }
   await iconsRender(page, where);
   await page.keyboard.press('Escape');
-  if (await shown('#mixtapeView') || !await shown('#playlistContainer')) fail(where, 'Esc did not go back to the playlists');
+  if (await shown('#mixView') || !await shown('#playlistContainer')) fail(where, 'Esc did not go back to the playlists');
   const painted = await page.evaluate(async () => {
     const entry = { name: 'Kept', author: 'Someone', videoId: 'aaaaaaaaaaa', entryId: 1 };
     await musicPlayer.addImportedSongsOneByOne([ { id: 1, name: 'Kept', author: 'Someone', videoId: 'aaaaaaaaaaa' } ]);

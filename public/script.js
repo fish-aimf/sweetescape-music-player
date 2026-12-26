@@ -779,8 +779,8 @@ class AdvancedMusicPlayer {
   };
   static PLAYLIST_SECTIONS = {
     plStart: {
-      name: 'Endless mix',
-      icon: 'fa-infinity',
+      name: 'New music for you',
+      icon: 'fa-headphones',
       styles: {
         banner: 'Banner'
       },
@@ -788,7 +788,7 @@ class AdvancedMusicPlayer {
     },
     plMixes: {
       name: 'Your mixes',
-      icon: 'fa-infinity',
+      icon: 'fa-shuffle',
       empty: 'Mixes you start or save show up here.',
       styles: {
         row: 'Row',
@@ -847,7 +847,7 @@ class AdvancedMusicPlayer {
   static PLAYLIST_PRESETS = {
     studio: {
       name: 'Studio',
-      hint: 'Endless mix, playlists and artists',
+      hint: 'New music, playlists and artists',
       look: {
         frame: 'open',
         headings: 'bold'
@@ -4630,7 +4630,7 @@ class AdvancedMusicPlayer {
     tile.setAttribute('role', 'button');
     tile.classList.toggle('is-playing', this.currentPlaylist?.id === playlist.id);
     const cover = this._buildPlaylistCover(playlist, library);
-    const badge = isFavorites ? '<span class="playlist-tile-badge" title="Favourites"><i class="fas fa-star"></i></span>' : playlist.mixLab ? '<span class="playlist-tile-badge is-mix" title="Mix"><i class="fas fa-infinity"></i></span>' : '';
+    const badge = isFavorites ? '<span class="playlist-tile-badge" title="Favourites"><i class="fas fa-star"></i></span>' : playlist.mixLab ? '<span class="playlist-tile-badge is-mix" title="Mix"><i class="fas fa-shuffle"></i></span>' : '';
     const deleteBtn = isFavorites ? '' : '<button type="button" class="playlist-tile-btn delete-btn" title="Delete"><i class="fas fa-trash"></i></button>';
     cover.insertAdjacentHTML('beforeend', `<div class="playlist-shelf-play-overlay play-btn"><i class="fas ${playlist.songs.length ? 'fa-play' : 'fa-plus'}"></i></div>${badge}<div class="playlist-tile-actions"><button type="button" class="playlist-tile-btn edit-btn" title="Edit"><i class="fas fa-pen"></i></button>${deleteBtn}</div>`);
     const meta = this._buildTileMeta(playlist.name, playlist.mixLab ? this._mixBasisLabel(playlist) : this._songCountText(playlist.songs.length));
@@ -6656,7 +6656,7 @@ class AdvancedMusicPlayer {
   }
   _buildMixesSection(section) {
     return this._buildPlaylistGroup(section, this._orderPlaylists(this._savedMixes(), section.order), {
-      actions: [ this._libraryHeadButton('New mix', 'fa-plus', () => this.startNewMix()) ]
+      actions: [ this._libraryHeadButton('New mix', 'fa-plus', () => this.openMixMaker()) ]
     });
   }
   _onActivate(node, run) {
@@ -6674,25 +6674,26 @@ class AdvancedMusicPlayer {
     return this._buildPlaylistGroup(section, playlists);
   }
   _buildMixStarter(section) {
-    const shell = UI.el('section', 'lib-sec lib-sec--banner mix-start', '<div class="mix-start__main"><span class="mix-start__icon" aria-hidden="true"><i class="fas fa-infinity"></i></span><div class="lib-banner__text"><h3 class="lib-sec__title"><span class="lib-sec__name"></span></h3><small class="lib-banner__sub">New songs picked from what you like. It keeps adding more for as long as you listen.</small></div><div class="mix-start__actions"></div></div><div class="mix-start__moods" role="group" aria-label="Start a mix from a mood"></div>');
+    const shell = UI.el('section', 'lib-sec lib-sec--banner mix-start', '<div class="mix-start__main"><span class="mix-start__icon" aria-hidden="true"><i class="fas fa-headphones"></i></span><div class="lib-banner__text"><h3 class="lib-sec__title"><span class="lib-sec__name"></span></h3><small class="lib-banner__sub">Songs you don’t have yet, based on what you play. The music never runs out.</small></div><div class="mix-start__actions"></div></div><div class="mix-start__moods" role="group" aria-label="Play new songs for a mood"><span class="mix-start__label">Or pick a mood</span></div>');
     shell.dataset.librarySection = section.id;
     shell.querySelector('.lib-sec__name').textContent = this._librarySectionTitle(section);
-    const start = UI.button('Start a new mix', {
+    const start = UI.button('Play', {
       variant: 'primary',
       icon: 'fa-play',
       onClick: () => this.startNewMix()
     });
     start.dataset.mixStart = '';
-    shell.querySelector('.mix-start__actions').append(start, UI.button('Make a mixtape', {
+    start.title = 'Play new songs based on what you listen to';
+    shell.querySelector('.mix-start__actions').append(start, UI.button('Choose songs', {
       variant: 'ghost',
-      icon: 'fa-record-vinyl',
-      onClick: () => this.openMixtape()
+      icon: 'fa-music',
+      onClick: () => this.openMixMaker()
     }));
     shell.querySelector('.mix-start__moods').append(...AdvancedMusicPlayer.MIX_LAB_MOODS.map(mood => {
       const chip = UI.el('button', 'mix-lab__starter');
       chip.type = 'button';
       chip.dataset.mixStart = '';
-      chip.title = `Start an endless ${mood} mix`;
+      chip.title = `Play new songs for ${mood}`;
       chip.textContent = mood;
       chip.addEventListener('click', () => this.startNewMix([ this.mixLabMoodSeed(mood) ]));
       return chip;
@@ -6729,7 +6730,7 @@ class AdvancedMusicPlayer {
         const tile = this._buildArtistTile(artist);
         const save = missing.length ? `<button type="button" class="playlist-tile-btn edit-btn" data-artist-action="save" title="${playlist ? `Add ${this._songCountText(missing.length)} to the playlist` : 'Save as a playlist'}"><i class="fas fa-plus"></i></button>` : '';
         tile.firstChild.insertAdjacentHTML('beforeend', '<div class="playlist-shelf-play-overlay"><i class="fas fa-play"></i></div>');
-        tile.insertAdjacentHTML('beforeend', `<div class="playlist-tile-actions"><button type="button" class="playlist-tile-btn edit-btn" data-artist-action="mix" title="Start an endless mix like this artist"><i class="fas fa-infinity"></i></button>${save}</div>`);
+        tile.insertAdjacentHTML('beforeend', `<div class="playlist-tile-actions"><button type="button" class="playlist-tile-btn edit-btn" data-artist-action="mix" title="Play new songs like this artist"><i class="fas fa-shuffle"></i></button>${save}</div>`);
         return bind(tile, artist);
       },
       chip: artist => bind(this._buildArtistChip(artist), artist),
@@ -6753,7 +6754,7 @@ class AdvancedMusicPlayer {
     const menu = UI.el('div', 'atp-menu', '<div class="atp-list"></div>');
     menu.setAttribute('role', 'dialog');
     menu.setAttribute('aria-label', 'New playlist');
-    const options = [ [ 'empty', 'fas fa-plus', 'Empty playlist', 'Name it, then add songs', () => this.openNewPlaylistDialog() ], [ 'mix', 'fas fa-infinity', 'Endless mix', 'Starts playing and never runs out', () => this.startNewMix() ], [ 'artist', 'fas fa-microphone-lines', 'From an artist', 'Every song of theirs you have', () => this.openArtistPlaylistDialog() ], [ 'youtube', 'fab fa-youtube', 'From YouTube', 'Paste a playlist link', () => this.openYouTubePlaylistImport() ] ];
+    const options = [ [ 'empty', 'fas fa-plus', 'Empty playlist', 'Name it, then add songs', () => this.openNewPlaylistDialog() ], [ 'mix', 'fas fa-shuffle', 'Mix of new songs', 'Based on songs or a mood you pick', () => this.openMixMaker() ], [ 'artist', 'fas fa-microphone-lines', 'From an artist', 'Every song of theirs you have', () => this.openArtistPlaylistDialog() ], [ 'youtube', 'fab fa-youtube', 'From YouTube', 'Paste a playlist link', () => this.openYouTubePlaylistImport() ] ];
     menu.firstChild.append(...options.map(([ key, icon, name, hint, run ]) => {
       const row = UI.el('button', 'atp-row atp-new', `<span class="atp-new-icon"><i class="${icon}"></i></span><span class="atp-text"><span class="atp-name">${name}</span><span class="atp-count">${hint}</span></span>`);
       row.type = 'button';
@@ -17488,7 +17489,7 @@ class AdvancedMusicPlayer {
     this.closeGlobalLibraryArtistSongsGrid();
     this.closeMixLabSuggestions();
     if (document.querySelector('.playlist-manager.is-mixing')) {
-      document.getElementById('mixtapeHost').appendChild(this.mixLab.root);
+      document.getElementById('mixHost').appendChild(this.mixLab.root);
     }
   }
   getControlBarInset() {
@@ -17576,8 +17577,7 @@ class AdvancedMusicPlayer {
     lab.input.addEventListener('blur', () => this.closeMixLabSuggestions());
     lab.suggest.addEventListener('mousedown', event => event.preventDefault());
     root.addEventListener('click', event => this.handleMixLabClick(event));
-    document.getElementById('mixtapeBtn').addEventListener('click', () => this.openMixtape());
-    document.getElementById('mixtapeBackBtn').addEventListener('click', () => this.closeMixtape());
+    document.getElementById('mixBackBtn').addEventListener('click', () => this.closeMixMaker());
   }
   cleanupMixLab() {
     const lab = this.mixLab;
@@ -17648,7 +17648,7 @@ class AdvancedMusicPlayer {
         text: seed.text
       })));
     } catch (error) {
-      console.warn('Could not save the mixtape picks:', error);
+      console.warn('Could not save the mix picks:', error);
     }
   }
   addMixLabSeed(seed) {
@@ -17657,7 +17657,7 @@ class AdvancedMusicPlayer {
       return false;
     }
     if (lab.seeds.length >= AdvancedMusicPlayer.MIX_LAB_MAX_SEEDS) {
-      this.showNotification(`A mixtape takes up to ${AdvancedMusicPlayer.MIX_LAB_MAX_SEEDS} picks. Remove one to add another.`, 'error');
+      this.showNotification(`A mix can start from up to ${AdvancedMusicPlayer.MIX_LAB_MAX_SEEDS} picks. Remove one to add another.`, 'error');
       return false;
     }
     lab.seeds.push(seed);
@@ -17730,7 +17730,7 @@ class AdvancedMusicPlayer {
     lab.startersEl.innerHTML = `<span class="mix-lab__starters-label">Try</span>${library}${library ? '<span class="mix-lab__starters-sep" aria-hidden="true"></span>' : ''}${moodChips}`;
     const loading = lab.status === 'loading';
     lab.makeBtn.disabled = !lab.seeds.length || loading;
-    lab.makeBtn.innerHTML = loading ? '<i class="fas fa-circle-notch fa-spin"></i> Creating' : 'Create mix';
+    lab.makeBtn.innerHTML = loading ? '<i class="fas fa-circle-notch fa-spin"></i> Making' : 'Make mix';
   }
   renderMixLabSuggestions() {
     const lab = this.mixLab;
@@ -17875,7 +17875,7 @@ class AdvancedMusicPlayer {
     } else if (mixAction === 'next') {
       this.playNextSong();
     } else if (mixAction === 'save') {
-      this.saveMixtape();
+      this.saveMix();
     } else if (mixAction === 'import') {
       this.importMixLabPlaylist();
     } else if (mixAction === 'share') {
@@ -18022,7 +18022,7 @@ class AdvancedMusicPlayer {
       tracks: tracks
     })).catch(error => {
       if (error.name !== 'AbortError') {
-        console.warn('Mixtape could not use a pick:', seed, error);
+        console.warn('The mix maker could not use a pick:', seed, error);
       }
       return {
         seed: seed,
@@ -18267,7 +18267,7 @@ class AdvancedMusicPlayer {
     };
   }
   _mixBasisLabel(playlist) {
-    return playlist.seeds?.length ? `From ${this.mixLabBasisText(playlist.seeds)}` : 'Mix';
+    return playlist.seeds?.length ? `Based on ${this.mixLabBasisText(playlist.seeds)}` : 'Mix';
   }
   _autoMixSeeds() {
     const byId = new Map(this.songLibrary.map(song => [ song.id, song ]));
@@ -18316,9 +18316,9 @@ class AdvancedMusicPlayer {
       this._setMixStarting(false);
     }
   }
-  async saveMixtape() {
+  async saveMix() {
     const lab = this.mixLab;
-    if (!lab.results.length || lab.saving || this._mixtapeSaved()) {
+    if (!lab.results.length || lab.saving || this._mixSaved()) {
       return;
     }
     lab.saving = true;
@@ -18359,11 +18359,11 @@ class AdvancedMusicPlayer {
       this.syncMixLabImportButton();
     }
   }
-  _mixtapeSaved() {
+  _mixSaved() {
     const lab = this.mixLab;
     return lab.savedToken === lab.token && this.playlists.some(playlist => playlist.id === lab.savedId);
   }
-  openMixtape() {
+  openMixMaker() {
     const lab = this.mixLab;
     if (!lab) {
       return;
@@ -18373,10 +18373,10 @@ class AdvancedMusicPlayer {
     }
     this.finishLibraryEditing(this.pages.playlists);
     this.switchTab('playlists');
-    const view = document.getElementById('mixtapeView');
+    const view = document.getElementById('mixView');
     view.parentElement.classList.add('is-mixing');
-    document.getElementById('mixtapeHost').appendChild(lab.root);
-    this.addDismissLayer(view, () => this.closeMixtape());
+    document.getElementById('mixHost').appendChild(lab.root);
+    this.addDismissLayer(view, () => this.closeMixMaker());
     this.renderMixLab();
     this.syncMixLabImportButton();
     if (!lab.results.length && window.matchMedia('(hover: hover)').matches) {
@@ -18386,14 +18386,14 @@ class AdvancedMusicPlayer {
       this.closeMixLabSuggestions();
     }
   }
-  closeMixtape() {
+  closeMixMaker() {
     this.closeMixLabSuggestions();
-    document.getElementById('mixtapeView').parentElement.classList.remove('is-mixing');
+    document.getElementById('mixView').parentElement.classList.remove('is-mixing');
     this.mixLab.home.appendChild(this.mixLab.root);
     this.renderPlaylists();
   }
   revealMixLabResults() {
-    const container = this.mixLab.resultsEl.closest('.find-songs-main-content, .mixtape-view__body');
+    const container = this.mixLab.resultsEl.closest('.find-songs-main-content, .mix-view__body');
     if (!container) {
       return;
     }
@@ -18457,7 +18457,7 @@ class AdvancedMusicPlayer {
     const art = (covers.length === 4 ? covers : covers.slice(0, 1)).map(src => `<img src="${this.escapeHtml(src)}" alt="" decoding="async">`).join('');
     const title = this.escapeHtml(this.mixLabTitle(lab.basis));
     const notes = lab.notes.length ? `<p class="mix-lab__note">Nothing found for ${this.escapeHtml(lab.notes.join(', '))}, so ${lab.notes.length === 1 ? 'it was' : 'they were'} left out.</p>` : '';
-    el.innerHTML = `<div class="mix-lab-hero"><div class="mix-lab-hero__art${covers.length === 4 ? ' mix-lab-hero__art--grid' : ''}">${art}</div><div class="mix-lab-hero__info"><span class="mix-lab-hero__eyebrow">Mix</span><h4 class="mix-lab-hero__title">${title}</h4><p class="mix-lab-hero__meta">${this.escapeHtml(this.mixLabBasisText(lab.basis))}<span class="mix-lab-hero__dot" aria-hidden="true">·</span><span class="mix-lab-hero__summary">${this.mixLabSummaryText()}</span></p><div class="mix-lab-hero__actions"><button type="button" class="mix-lab-hero__play" data-mix-action="play" aria-label="Play mix" title="Play"><i class="fas fa-play"></i></button><button type="button" class="mix-lab-hero__next" data-mix-action="next" aria-label="Next song" title="Next song"><i class="fas fa-forward-step"></i></button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="shuffle"><i class="fas fa-shuffle"></i> Shuffle</button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="refresh"><i class="fas fa-rotate-right"></i> New picks</button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm mix-lab-hero__save" data-mix-action="save"></button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm mix-lab-hero__import" data-mix-action="import"></button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="share"><i class="fas fa-share-nodes"></i> Share</button></div></div></div>${notes}<div class="mix-lab-list__head" aria-hidden="true"><span>#</span><span>Title</span><span>From</span><span><i class="far fa-clock"></i></span><span></span></div><ol class="mix-lab-list"></ol>`;
+    el.innerHTML = `<div class="mix-lab-hero"><div class="mix-lab-hero__art${covers.length === 4 ? ' mix-lab-hero__art--grid' : ''}">${art}</div><div class="mix-lab-hero__info"><span class="mix-lab-hero__eyebrow">Mix</span><h4 class="mix-lab-hero__title">${title}</h4><p class="mix-lab-hero__meta">${this.escapeHtml(this.mixLabBasisText(lab.basis))}<span class="mix-lab-hero__dot" aria-hidden="true">·</span><span class="mix-lab-hero__summary">${this.mixLabSummaryText()}</span></p><div class="mix-lab-hero__actions"><button type="button" class="mix-lab-hero__play" data-mix-action="play" aria-label="Play mix" title="Play"><i class="fas fa-play"></i></button><button type="button" class="mix-lab-hero__next" data-mix-action="next" aria-label="Next song" title="Next song"><i class="fas fa-forward-step"></i></button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="shuffle"><i class="fas fa-shuffle"></i> Shuffle</button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="refresh"><i class="fas fa-rotate-right"></i> Different songs</button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm mix-lab-hero__save" data-mix-action="save"></button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm mix-lab-hero__import" data-mix-action="import"></button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="share"><i class="fas fa-share-nodes"></i> Share</button></div></div></div>${notes}<div class="mix-lab-list__head" aria-hidden="true"><span>#</span><span>Title</span><span>Based on</span><span><i class="far fa-clock"></i></span><span></span></div><ol class="mix-lab-list"></ol>`;
     this.appendMixLabRows(lab.results);
     this.syncMixLabImportButton();
     this.syncMixLabPlayback();
@@ -18469,18 +18469,18 @@ class AdvancedMusicPlayer {
       return;
     }
     const save = lab.resultsEl.querySelector('.mix-lab-hero__save');
-    const saved = this._mixtapeSaved();
+    const saved = this._mixSaved();
     save.disabled = saved;
     save.classList.toggle('is-saved', saved);
     save.title = saved ? 'This mix is in your playlists' : 'Keep this mix in your playlists. It goes on adding songs, and your library stays as it is';
-    save.innerHTML = saved ? '<i class="fas fa-check"></i> Saved' : '<i class="fas fa-infinity"></i> Save mix';
+    save.innerHTML = saved ? '<i class="fas fa-check"></i> Saved' : '<i class="fas fa-plus"></i> Save to playlists';
     const importing = lab.importing && lab.importing.token === lab.token ? lab.importing : null;
     const imported = lab.importedToken === lab.token;
     button.disabled = Boolean(importing || imported || lab.importing);
     button.classList.toggle('is-busy', Boolean(importing));
     button.classList.toggle('is-saved', imported);
     button.title = imported ? 'These songs are in your library' : 'Add every song to your library and save them as a playlist';
-    button.innerHTML = importing ? `<i class="fas fa-circle-notch fa-spin"></i> Importing ${importing.done} of ${importing.total}` : imported ? '<i class="fas fa-check"></i> Imported' : '<i class="fas fa-file-import"></i> Import as playlist';
+    button.innerHTML = importing ? `<i class="fas fa-circle-notch fa-spin"></i> Adding ${importing.done} of ${importing.total}` : imported ? '<i class="fas fa-check"></i> In your library' : '<i class="fas fa-music"></i> Add all to library';
   }
   uniquePlaylistName(base) {
     const taken = new Set(this.playlists.map(playlist => playlist.name.toLowerCase()));
@@ -19782,7 +19782,7 @@ class AdvancedMusicPlayer {
         try {
           rows[index] = await this.resolveMixLabTrack(tracks[index]);
         } catch (error) {
-          console.warn('Mixtape could not find a song to import:', tracks[index].title, error);
+          console.warn('The mix maker could not find a song to import:', tracks[index].title, error);
         }
         lab.importing.done += 1;
         this.syncMixLabImportButton();
@@ -19846,7 +19846,7 @@ class AdvancedMusicPlayer {
       const missing = tracks.length - entries.length;
       this.showNotification(`Saved "${name}" to your playlists with ${entries.length} songs${missing ? `, ${missing} couldn’t be found` : ''}`, 'success');
     } catch (error) {
-      console.error('Mixtape import failed:', error);
+      console.error('The mix maker import failed:', error);
       this.showNotification('Couldn’t save this mix. Please try again.', 'error');
     } finally {
       lab.importing = null;
@@ -19872,7 +19872,7 @@ class AdvancedMusicPlayer {
     const cover = track.thumb ? `<img class="mix-lab-row__cover" src="${this.escapeHtml(track.thumb)}" alt="" loading="lazy" decoding="async">` : '<span class="mix-lab-row__cover"><i class="fas fa-music"></i></span>';
     const addClass = track.inLibrary ? ' is-added' : '';
     const addState = track.inLibrary ? ' disabled title="In your library"' : ' title="Add to library"';
-    return `<li class="mix-lab-row" data-mix-key="${this.escapeHtml(track.key)}"><button type="button" class="mix-lab-row__index" data-mix-action="row" aria-label="Play ${title} by ${artist}"><span class="mix-lab-row__num"></span><i class="fas fa-play mix-lab-row__play"></i><span class="mix-lab-row__eq" aria-hidden="true"><span></span><span></span><span></span></span></button><span class="mix-lab-row__main">${cover}<span class="mix-lab-row__text"><span class="mix-lab-row__title" title="${title}">${title}</span><span class="mix-lab-row__artist">${artist}</span></span></span><span class="mix-lab-row__from" title="From ${from}">${from}</span><span class="mix-lab-row__time">${track.duration ? this.formatTime(track.duration) : ''}</span><span class="mix-lab-row__actions"><button type="button" class="mix-lab-row__btn mix-lab-row__add${addClass}" data-mix-action="add" aria-label="Add ${title} to your library"${addState}><i class="fas ${track.inLibrary ? 'fa-check' : 'fa-plus'}"></i></button><button type="button" class="mix-lab-row__btn" data-mix-action="hide" aria-label="Hide ${title}" title="Hide"><i class="fas fa-xmark"></i></button></span></li>`;
+    return `<li class="mix-lab-row" data-mix-key="${this.escapeHtml(track.key)}"><button type="button" class="mix-lab-row__index" data-mix-action="row" aria-label="Play ${title} by ${artist}"><span class="mix-lab-row__num"></span><i class="fas fa-play mix-lab-row__play"></i><span class="mix-lab-row__eq" aria-hidden="true"><span></span><span></span><span></span></span></button><span class="mix-lab-row__main">${cover}<span class="mix-lab-row__text"><span class="mix-lab-row__title" title="${title}">${title}</span><span class="mix-lab-row__artist">${artist}</span></span></span><span class="mix-lab-row__from" title="Based on ${from}">${from}</span><span class="mix-lab-row__time">${track.duration ? this.formatTime(track.duration) : ''}</span><span class="mix-lab-row__actions"><button type="button" class="mix-lab-row__btn mix-lab-row__add${addClass}" data-mix-action="add" aria-label="Add ${title} to your library"${addState}><i class="fas ${track.inLibrary ? 'fa-check' : 'fa-plus'}"></i></button><button type="button" class="mix-lab-row__btn" data-mix-action="hide" aria-label="Hide ${title}" title="Hide"><i class="fas fa-xmark"></i></button></span></li>`;
   }
   findMixLabTrack(key) {
     return this.mixLab && key ? this.mixLab.results.find(track => track.key === key) : null;
@@ -19923,7 +19923,7 @@ class AdvancedMusicPlayer {
         this.syncMixLabLibraryState();
       }
     } catch (error) {
-      console.warn('Mixtape cache lookup failed:', error);
+      console.warn('The mix maker cache lookup failed:', error);
     }
   }
   async resolveMixLabTrack(track) {
@@ -19955,7 +19955,7 @@ class AdvancedMusicPlayer {
       }
       this.populateAddSongToLibraryModalFromGlobalLibrary(row, () => this.syncMixLabLibraryState());
     } catch (error) {
-      console.error('Mixtape add failed:', error);
+      console.error('The mix maker add failed:', error);
       this.showNotification(`Couldn't find "${track.title}" on YouTube`, 'error');
     } finally {
       track.busy = null;
@@ -20072,7 +20072,7 @@ class AdvancedMusicPlayer {
         searchKey: song.searchKey
       });
     } catch (error) {
-      console.warn('Mixtape could not find a song on YouTube:', song.name, error);
+      console.warn('The mix maker could not find a song on YouTube:', song.name, error);
       if (this.currentSong !== song) {
         return;
       }
@@ -20109,10 +20109,10 @@ class AdvancedMusicPlayer {
         searchKey: next.searchKey
       }).then(row => {
         next.videoId = next.videoId || row.yt_id;
-      }).catch(error => console.warn('Mixtape could not look up the next song:', error));
+      }).catch(error => console.warn('The mix maker could not look up the next song:', error));
     }
     if (!playlist.mixPaused && this.currentSongIndex >= playlist.songs.length - 3) {
-      this.extendMixLabPlaylist(playlist).catch(error => console.warn('Mixtape could not add more songs:', error));
+      this.extendMixLabPlaylist(playlist).catch(error => console.warn('The mix maker could not add more songs:', error));
     }
   }
   syncMixLabPlayback() {
