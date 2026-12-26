@@ -18,7 +18,6 @@ SweetEscape is a **self-contained static website** that:
 * Speedily **download your favorite songs** and **Link them for offline playback**
 * Can be accessed **offline** due to service worker.
 * Doubles as a **karaoke player** and **lyrics transcriber**.
-* Tracks **billboard hot-100** charts
 * Is designed for **speed, simplicity, and beauty** — with a goal of hitting **1 million visits**. (3800 visits as of 10/16/2025) (7764 visits as of 11/20/2025) (10851 visits as of 6/27/2026)
 
 > Once just a fun Glitch experiment, SweetEscape became something much more —
@@ -52,7 +51,6 @@ SweetEscape is a **self-contained static website** that:
 * **Dark/Light/Custom theme Mode Toggle**
 * **Share themes** and settings by link
 * Customizable **Hotkeys** for fast navigation
-* **Billboard hot 100 updated and synced daily**
 * **picture in picture** mode
 * **Clean** collapasible/adjustable interface
 * **Music Visaulizer**

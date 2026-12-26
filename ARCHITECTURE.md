@@ -172,11 +172,20 @@ The file has four layers, in order:
   `.compact-library-view` and the preset thumbnails' `.library-sketch`.
 - No comments in source files; naming and this document carry the intent.
 
+### Library search
+
+- `filterLibrarySongs()` draws the library matches and calls `_requestSearchHints()`, which asks `/api/deezer` for songs and artists after a
+  pause. `this.searchHints` holds the state for one search term. Its `host` element is the last child of `#songLibrary`, below the
+  virtual list, so every redraw goes through `_placeSearchHints()`. With an artist open (`state.artist`) it replaces the matches.
+- Order: library songs, then suggestions, then YouTube. Enter follows the same order (`submitLibrarySearch()`).
+- A song picked from Deezer searches YouTube for its title and artist plus `"topic"`, which finds official uploads, and without it
+  if that finds nothing. Anything the user typed is searched as typed, never with `"topic"`.
+- The `searchSuggestions` setting turns suggestions off. Offline mode does too: `_searchHintsAvailable()` is the one check.
+
 ### Mixes
 
-- The mix maker ("Make a mix" on screen) is the `#mixLab` section (code and CSS keep the `mixLab` / `mix-lab` names). There is one node: `openMixMaker()`
-  moves it into `#mixHost` on the Playlists tab and sets `.is-mixing` on `.playlist-manager`, which hides the rest;
-  `openFindSongs()` moves it to the Global library.
+- The mix maker ("Make a mix" on screen) is the `#mixLab` section (code and CSS keep the `mixLab` / `mix-lab` names). `openMixMaker()`
+  sets `.is-mixing` on `.playlist-manager`, which shows `#mixView` and hides the rest of the Playlists tab.
 - A mix is a normal playlist record with `mixLab: true`, `seeds` (what it is built from), `at` (where it resumes), `past`
   (keys of songs that dropped off) and `mixPaused`. Its songs carry a `mixKey` and have no `videoId` until they are about
   to play (`resolveMixLabTrack`, one lookup per song, to save YouTube quota), so code that reads playlist songs must
@@ -381,7 +390,6 @@ To add features, fix bugs, or improve performance, you only need to work within 
 | YouTube Player              | Embedded video playback, search results, discovery system                     |
 | Event Listeners             | Keyboard shortcuts, click events, playlist interactions                        |
 | Visualizer                  | Animations synced with song playback                                           |
-| Billboard                   | Supabase Hot 100 table, refreshed by the `update-billboard` GitHub Action       |
 
 ---
 

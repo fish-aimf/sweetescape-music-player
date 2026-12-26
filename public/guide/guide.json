@@ -4,7 +4,6 @@
     "welcome",
     "tabs",
     "search",
-    "find-songs",
     "modify-library",
     "library-home",
     "library-layout",
@@ -41,31 +40,20 @@
       "target": ".library-search-wrap",
       "prepare": { "tab": "library" },
       "title": "Search",
-      "body": "Filters your library as you type and matches artists too. Enter plays the first match. If nothing matches, Enter searches YouTube instead, with Preview and Add on every result.",
+      "body": "Shows your own songs first, then songs and artists you could add. Enter plays your first match; if you have none, it opens the top suggestion. A song shows its official uploads on YouTube with Preview and Add, and an artist opens a list of their songs.",
       "tips": [
+        "The YouTube button searches YouTube for exactly what you typed: good for covers, remixes and fan-made songs.",
+        "Up and Down move through the suggestions. Turn them off in Settings, Privacy.",
         "Paste a YouTube link here and press Enter to add that exact video.",
         "Songs in other alphabets match Latin spellings: saranghae finds 사랑해, eto finds Это. The queue, playlists and statistics searches work the same way.",
         "Hover the funnel for filters: favourites, has lyrics, downloaded, and language."
       ]
     },
     {
-      "id": "topic",
-      "target": "#libTopicBtn",
-      "title": "\"topic\" toggle",
-      "body": "Adds the word topic to YouTube searches. Topic uploads are the official audio-only versions, which load faster and use less data. Struck through means off."
-    },
-    {
       "id": "filter",
       "target": "#libFilterBtn",
       "title": "Filters",
       "body": "Hover to open. Each row is Yes, Any or No: favourited, has lyrics, downloaded. Language guesses each song's language from the letters in its title."
-    },
-    {
-      "id": "find-songs",
-      "target": "#findSongsBtn",
-      "title": "Global library",
-      "body": "Somewhere to find new music: the Billboard Hot 100 top three, a few random picks, a search for artists, songs and premade playlists, and Make a mix, which finds new songs that go with a few of yours. Click any song to hear a preview before adding it.",
-      "tips": ["Click the \"Billboard Hot 100\" heading inside for the full chart."]
     },
     {
       "id": "mix-lab",

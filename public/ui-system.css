@@ -661,7 +661,6 @@ a.ui-btn--block {
 .changelog-modal,
 .settings-modal,
 .discord-rpc-modal-overlay,
-.billboard-hot-100-modal,
 .temp-song-modal,
 .lyrics-library-modal,
 .dl-overlay,
@@ -732,30 +731,10 @@ a.ui-btn--block {
   max-width: var(--ui-modal-w-2xl);
 }
 
-.billboard-modal-content.billboard-modal-content {
-  max-width: none;
-  width: 100%;
-  height: 100%;
-  max-height: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.billboard-hot-100-modal {
-  padding: 0;
-}
-
-.billboard-hot-100-modal {
-  display: flex;
-}
-
 .modal-content > h2:first-child,
 .modal-content > h2:first-of-type,
-.find-songs-header h2,
 .changelog-modal-header h2,
 .settings-modal-header h2,
-.billboard-modal-header h2,
 .song-edit-modal-header h3,
 .temp-song-title,
 .dl-title,
@@ -777,7 +756,6 @@ a.ui-btn--block {
   text-transform: none;
 }
 
-.find-songs-header h2 i,
 .changelog-modal-header h2 i,
 .settings-modal-header h2 i,
 .song-edit-modal-header h3 i,
@@ -821,10 +799,8 @@ a.ui-btn--block {
   flex-shrink: 0;
 }
 
-.find-songs-header,
 .changelog-modal-header,
 .settings-modal-header,
-.billboard-modal-header,
 .song-edit-modal-header,
 .discord-modal-header,
 .dl-header,
@@ -847,7 +823,6 @@ a.ui-btn--block {
 .ui-modal__header .close-btn,
 .ui-modal__header .settings-close-btn,
 .ui-modal__header .changelog-close,
-.ui-modal__header .billboard-close-btn,
 .ui-modal__header .temp-song-close-btn,
 .ui-modal__header .discord-modal-close,
 .ui-modal__header .dl-close,
@@ -882,7 +857,6 @@ a.ui-btn--block {
 .ui-modal__header .close-btn:hover,
 .ui-modal__header .settings-close-btn:hover,
 .ui-modal__header .changelog-close:hover,
-.ui-modal__header .billboard-close-btn:hover,
 .ui-modal__header .temp-song-close-btn:hover,
 .ui-modal__header .discord-modal-close:hover,
 .ui-modal__header .dl-close:hover,
@@ -910,7 +884,6 @@ a.ui-btn--block {
 
 .settings-modal-body,
 .changelog-modal-body,
-.billboard-songs-container,
 .dl-panel,
 .sz-panel,
 .ls-body {
@@ -2608,7 +2581,7 @@ button.theme-gallery-cta {
   --window-vignette: radial-gradient(ellipse at 50% 40%, transparent 35%, color-mix(in srgb, var(--bg-primary-base) 55%, transparent) 100%);
 }
 
-[data-surface="glass"] :is(.ui-overlay, .modal, .changelog-modal, .settings-modal, .discord-rpc-modal-overlay, .billboard-hot-100-modal, .temp-song-modal, .lyrics-library-modal, .dl-overlay, .sz-overlay, .ls-overlay, .qv2-backdrop) {
+[data-surface="glass"] :is(.ui-overlay, .modal, .changelog-modal, .settings-modal, .discord-rpc-modal-overlay, .temp-song-modal, .lyrics-library-modal, .dl-overlay, .sz-overlay, .ls-overlay, .qv2-backdrop) {
   background: color-mix(in srgb, var(--bg-primary-base) 22%, transparent);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -2645,9 +2618,7 @@ button.theme-gallery-cta {
 [data-surface="glass"] .current-song-section,
 [data-surface="glass"] #additionalDetails,
 [data-surface="glass"] .playlist-sidebar,
-[data-surface="glass"] .now-playing,
-[data-surface="glass"] .recommendations-panel,
-[data-surface="glass"] .find-songs-content {
+[data-surface="glass"] .now-playing {
   background-color: var(--bg-secondary);
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
@@ -2667,14 +2638,14 @@ button.theme-gallery-cta {
   background-color: color-mix(in srgb, var(--bg-secondary-base) max(calc(var(--glass-tint) * 0.4 * 1%), var(--glass-legible-floor)), transparent);
 }
 
-[data-surface="glass"] :is(.song-item, .playlist-card, .details-item, .setting-group, .keybind-category, .look-frame-cards .lib-sec, .discord-status-card, .dl-current-card, .ui-card, .np-left, .current-song-section, #additionalDetails, .playlist-sidebar, .now-playing, .recommendations-panel, .find-songs-content, .ui-modal, .modal-content, .settings-modal-content, .timer-modal-content, .changelog-modal-content, .discord-rpc-modal, .billboard-modal-content, .qv2-panel, .dl-modal, .sz-modal, .ls-modal-content, .temp-song-modal-content, .speed-options, .np-speed-options, .qv2-dropdown, .dl-search-results, .lib-filter-panel, .global-library-search-suggestions-dropdown, .mix-lab__suggest, .youtube-search-suggestion, .transport-preview-popup, .drag-link-toast) :is(.song-item, .playlist-card, .details-item, .setting-group, .keybind-category, .look-frame-cards .lib-sec, .discord-status-card, .dl-current-card, .ui-card, .np-left, .current-song-section, #additionalDetails, .playlist-sidebar, .now-playing, .recommendations-panel, .find-songs-content, .settings-tile):not(:hover) {
+[data-surface="glass"] :is(.song-item, .playlist-card, .details-item, .setting-group, .keybind-category, .look-frame-cards .lib-sec, .discord-status-card, .dl-current-card, .ui-card, .np-left, .current-song-section, #additionalDetails, .playlist-sidebar, .now-playing, .ui-modal, .modal-content, .settings-modal-content, .timer-modal-content, .changelog-modal-content, .discord-rpc-modal, .qv2-panel, .dl-modal, .sz-modal, .ls-modal-content, .temp-song-modal-content, .speed-options, .np-speed-options, .qv2-dropdown, .dl-search-results, .lib-filter-panel, .mix-lab__suggest, .youtube-search-suggestion, .transport-preview-popup, .drag-link-toast) :is(.song-item, .playlist-card, .details-item, .setting-group, .keybind-category, .look-frame-cards .lib-sec, .discord-status-card, .dl-current-card, .ui-card, .np-left, .current-song-section, #additionalDetails, .playlist-sidebar, .now-playing, .settings-tile):not(:hover) {
   background-color: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   box-shadow: inset 0 0 0 1px var(--glass-sheen);
 }
 
-[data-surface="glass"] :is(.song-item, .playlist-card, .details-item, .setting-group, .keybind-category, .look-frame-cards .lib-sec, .discord-status-card, .dl-current-card, .ui-card, .np-left, .current-song-section, #additionalDetails, .playlist-sidebar, .now-playing, .recommendations-panel, .find-songs-content, .ui-modal, .modal-content, .settings-modal-content, .timer-modal-content, .changelog-modal-content, .discord-rpc-modal, .billboard-modal-content, .qv2-panel, .dl-modal, .sz-modal, .ls-modal-content, .temp-song-modal-content, .speed-options, .np-speed-options, .qv2-dropdown, .dl-search-results, .lib-filter-panel, .global-library-search-suggestions-dropdown, .mix-lab__suggest, .youtube-search-suggestion, .transport-preview-popup, .drag-link-toast) :is(.current-song-thumbnail, .details-item-thumbnail, .playlist-shelf-thumb, .global-library-suggestion-track-thumb, .global-library-suggestion-playlist-icon, .global-library-song-detail-thumb, .global-library-artist-grid-song-thumb, .discord-preview-thumb, .mix-lab-row__cover, .mix-lab-hero__art, .mix-lab__option-thumb) {
+[data-surface="glass"] :is(.song-item, .playlist-card, .details-item, .setting-group, .keybind-category, .look-frame-cards .lib-sec, .discord-status-card, .dl-current-card, .ui-card, .np-left, .current-song-section, #additionalDetails, .playlist-sidebar, .now-playing, .ui-modal, .modal-content, .settings-modal-content, .timer-modal-content, .changelog-modal-content, .discord-rpc-modal, .qv2-panel, .dl-modal, .sz-modal, .ls-modal-content, .temp-song-modal-content, .speed-options, .np-speed-options, .qv2-dropdown, .dl-search-results, .lib-filter-panel, .mix-lab__suggest, .youtube-search-suggestion, .transport-preview-popup, .drag-link-toast) :is(.current-song-thumbnail, .details-item-thumbnail, .playlist-shelf-thumb, .discord-preview-thumb, .mix-lab-row__cover, .mix-lab-hero__art, .mix-lab__option-thumb) {
   background-color: transparent;
 }
 
@@ -2684,7 +2655,6 @@ button.theme-gallery-cta {
 [data-surface="glass"] .timer-modal-content,
 [data-surface="glass"] .changelog-modal-content,
 [data-surface="glass"] .discord-rpc-modal,
-[data-surface="glass"] .billboard-modal-content,
 [data-surface="glass"] .qv2-panel,
 [data-surface="glass"] .dl-modal,
 [data-surface="glass"] .sz-modal,
@@ -2695,7 +2665,6 @@ button.theme-gallery-cta {
 [data-surface="glass"] .qv2-dropdown,
 [data-surface="glass"] .dl-search-results,
 [data-surface="glass"] .lib-filter-panel,
-[data-surface="glass"] .global-library-search-suggestions-dropdown,
 [data-surface="glass"] .mix-lab__suggest,
 [data-surface="glass"] .youtube-search-suggestion,
 [data-surface="glass"] .transport-preview-popup,
@@ -2767,7 +2736,6 @@ button.theme-gallery-cta {
 [data-surface="glass"] .welcome-skip-btn,
 [data-surface="glass"] .number-input-group input,
 [data-surface="glass"] .number-input-group input[type="number"],
-[data-surface="glass"] .find-songs-btn,
 [data-surface="glass"] .playlist-tool-btn,
 [data-surface="glass"] .keybind-chip,
 [data-surface="glass"] .discord-retry-btn,
@@ -2783,7 +2751,6 @@ button.theme-gallery-cta {
 [data-surface="glass"] .sz-wave-wrap,
 [data-surface="glass"] .sz-btn,
 [data-surface="glass"] .ls-search-input,
-[data-surface="glass"] .global-library-artist-grid-load-more-btn,
 [data-surface="glass"] .temp-song-url-input {
   backdrop-filter: blur(min(10px, var(--glass-blur))) saturate(var(--glass-sat));
   -webkit-backdrop-filter: blur(min(10px, var(--glass-blur))) saturate(var(--glass-sat));

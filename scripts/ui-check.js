@@ -90,6 +90,61 @@ async function playlistsTab(page, theme) {
   await page.evaluate(() => musicPlayer.switchTab('library'));
 }
 
+async function librarySearch(page, theme) {
+  const where = `library search (${theme})`;
+  const asked = [];
+  const track = (title, artist) => ({ title, artist: { id: 1, name: artist }, album: {} });
+  await page.route('**/api/deezer**', route => {
+    const artist = route.request().url().includes('artist_top');
+    route.fulfill({ json: { status: 200, data: { data: artist ? [ track('Deep Cut', 'Zed') ] : [ track('Found Song', 'Zed'), track('Other', 'Zed') ] } } });
+  });
+  await page.route('**/api/youtube**', route => {
+    asked.push(new URL(route.request().url()).searchParams.get('query'));
+    route.fulfill({ json: { status: 200, data: { items: [] } } });
+  });
+  const search = async text => {
+    await page.fill('#librarySearch', text);
+    await page.waitForTimeout(700);
+  };
+  const first = () => page.locator('.search-hint__title').first().textContent();
+  await page.evaluate(() => {
+    musicPlayer.switchTab('library');
+    musicPlayer.songLibrary.push(...Array.from({ length: 30 }, (_, i) => ({ id: 100 + i, name: `Zebra ${i}`, author: 'Zed', videoId: `zebra${String(i).padStart(6, '0')}` })));
+  });
+  await search('zebra');
+  const overlap = await page.evaluate(() => {
+    const list = document.getElementById('songLibrary');
+    list.scrollTop = list.scrollHeight;
+    return new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done([ ...document.querySelectorAll('.song-item') ].at(-1).getBoundingClientRect().bottom - document.querySelector('.search-hints').getBoundingClientRect().top))));
+  });
+  if (overlap > 1) fail(where, `suggestions overlap the library matches by ${Math.round(overlap)}px`);
+  await search('found song');
+  if (await first() !== 'Found Song') fail(where, 'the matching song is not the first suggestion');
+  await iconsRender(page, where);
+  await page.press('#librarySearch', 'Enter');
+  await page.waitForTimeout(500);
+  if (asked[0] !== 'Found Song Zed "topic"') fail(where, `a suggested song searched YouTube for: ${asked[0]}`);
+  asked.length = 0;
+  await search('found song x');
+  await page.click('#libYoutubeBtn');
+  await page.waitForTimeout(400);
+  if (asked.join() !== 'found song x') fail(where, `the YouTube button searched for: ${asked.join()}`);
+  await page.fill('#librarySearch', 'quick click');
+  await page.click('#libYoutubeBtn');
+  await page.waitForTimeout(500);
+  if (await page.locator('.search-hint').count()) fail(where, 'suggestions replaced the YouTube results after a quick click');
+  await search('zed art');
+  await page.locator('.search-hint', { hasText: 'Artist' }).first().click();
+  await page.waitForTimeout(400);
+  if (await first() !== 'Deep Cut') fail(where, 'an artist did not open their songs');
+  await page.evaluate(() => {
+    musicPlayer.searchHintsEnabled = false;
+  });
+  await search('found song');
+  if (await page.locator('.search-hint').count()) fail(where, 'suggestions show while they are turned off');
+  await search('');
+}
+
 async function notificationsStack(page, theme) {
   const messages = [ 'First', 'Second is a longer message that has to wrap when the window is narrow, and it keeps going', 'Same', 'Same' ];
   for (const width of [ 1920, 1280, 400 ]) {
@@ -133,6 +188,7 @@ async function notificationsStack(page, theme) {
     await iconsRender(page, `the main page (${theme})`);
     await pairedSpeedControls(page);
     await playlistsTab(page, theme);
+    await librarySearch(page, theme);
     await notificationsStack(page, theme);
     await page.evaluate(() => musicPlayer.handleOpenSettings());
     await page.waitForTimeout(300);

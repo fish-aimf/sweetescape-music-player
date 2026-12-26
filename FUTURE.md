@@ -29,3 +29,20 @@ Drawing only the rows on screen could save most of that, up to about 100 MB.
   because v90.18.0 changed this list after the figures above were taken.
 - Scrolling stays smooth, and "Show less", sorting, favourites, row buttons and the playing highlight still work.
 - It works with covers on and off, in dark, light and glass, and at 400px wide.
+
+## Bring back the Billboard Hot 100
+
+**Why:** v92.0.0 removed the Global library, which was the only way to the chart. The chart itself was fine; it needs
+a new place, for example a section on the Playlists tab or a chart playlist.
+
+**Where**
+
+- The data is still refreshed daily: `scripts/update-billboard.js`, run by `.github/workflows/update-billboard.yml`, fills the
+  Supabase tables `billboard_hot_100` and `billboard_top_3`. If the chart is not coming back, delete both files.
+- The old code is in git: `git show 833781b:public/script.js`, `openBillboardHot100Modal()` and
+  `createBillboardSongElementInModal()`, with the `.billboard-*` rules in `style.css`.
+
+**Done when**
+
+- The chart opens from its new place, plays and adds songs, and is not requested in offline mode.
+- It is back in the tutorial, introduction, `llms.txt` and README.

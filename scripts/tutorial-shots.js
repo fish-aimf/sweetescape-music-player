@@ -286,7 +286,7 @@ const scenes = {
     const page = await boot(ctx);
     await frost(page);
     await page.fill('#librarySearch', 'mr blue sky electric light orchestra');
-    await page.press('#librarySearch', 'Enter');
+    await page.click('#libYoutubeBtn');
     await sleep(6000);
     await save(page, 'youtube-search', '.player-area', 8);
   },
@@ -307,20 +307,17 @@ const scenes = {
     await sleep(400);
     await save(page, 'share-songs', '.ui-overlay:last-of-type .ui-modal', 0);
   },
-  async global(ctx) {
+  async suggest(ctx) {
     const page = await boot(ctx);
-    await frost(page);
-    await page.click('#findSongsBtn');
-    await sleep(6000);
-    await page.fill('#globalLibraryDebouncedSearchBar', 'queen');
-    await sleep(4000);
-    await save(page, 'global-library-search');
-    await page.click('.global-library-suggestion-artist-card');
-    await sleep(5000);
-    await save(page, 'global-library-artist');
-    await page.evaluate(() => musicPlayer.openBillboardHot100Modal());
-    await sleep(4000);
-    await save(page, 'billboard-chart');
+    await page.evaluate(() => musicPlayer.switchTab('library'));
+    await page.fill('#librarySearch', 'queen');
+    await page.waitForSelector('.search-hint[data-index="3"]');
+    await sleep(2500);
+    await save(page, 'search-suggestions', '.player-area', 8);
+    await page.evaluate(() => musicPlayer._pickSearchHint(musicPlayer.searchHints.rows.find(row => row.type === 'artist')));
+    await page.waitForSelector('.search-head ~ .search-hints__list .search-hint[data-index="5"]');
+    await sleep(2500);
+    await save(page, 'search-artist', '.player-area', 8);
   },
   async mixlab(ctx) {
     const page = await boot(ctx);

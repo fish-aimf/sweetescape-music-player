@@ -168,12 +168,13 @@
                <div class="tab-content">
                   <div class="tab-pane active" id="library">
                      <div class="library-manager">
-                        <div class="search-section" title="find some premade playlists from famous artists">
+                        <div class="search-section">
                            <div class="library-search-wrap">
-                               <input type="text" id="librarySearch" placeholder="Search songs..." autocomplete="off">
+                               <input type="text" id="librarySearch" placeholder="Search or add songs" autocomplete="off">
                                <div class="lib-search-progress" id="librarySearchProgress" aria-hidden="true"></div>
-                               <button class="lib-filter-btn lib-topic-btn" id="libTopicBtn" title='Appends "topic" to the search — topic videos significantly reduce data charges, audio quality and playback speed' aria-label='Toggle "topic" keyword'>"topic"</button>
-
+                               <button type="button" class="lib-filter-btn lib-youtube-btn" id="libYoutubeBtn" title="Search YouTube" aria-label="Search YouTube for what you typed">
+                                   <i class="fab fa-youtube"></i>
+                               </button>
                                <button class="lib-filter-btn" id="libFilterBtn" title="Filter library" aria-label="Filter library">
                                    <i class="fas fa-filter"></i>
                                </button>
@@ -211,9 +212,6 @@
                                    <div class="lib-filter-lang-list" id="libFilterLangList" hidden></div>
                                </div>
                            </div>
-                           <button id="findSongsBtn" class="action-button find-songs-btn" title="Global library">
-                           <i class="fas fa-search"></i><span>Global library</span>
-                           </button>
                            <div class="modify-library-container">
                               <button id="modifyLibraryBtn" class="action-button"
                                  title="Add songs from a YouTube link, or share, import and back up songs">
@@ -248,7 +246,30 @@
                         </div>
                         <div id="mixView" class="mix-view">
                            <button type="button" id="mixBackBtn" class="ui-btn ui-btn--ghost ui-btn--sm mix-view__back" title="Back to your playlists (Esc)"><i class="fas fa-arrow-left"></i> Playlists</button>
-                           <div id="mixHost" class="mix-view__body"></div>
+                           <div class="mix-view__body">
+                              <section id="mixLab" class="mix-lab" aria-labelledby="mixLabTitle">
+                                 <div class="mix-lab__head">
+                                    <h3 id="mixLabTitle" class="mix-lab__title">Make a mix</h3>
+                                    <p class="mix-lab__subtitle">Choose a few songs you like, or a mood. You get a playlist of new songs that go with them.</p>
+                                 </div>
+                                 <div class="mix-lab__composer">
+                                    <div class="mix-lab__bar">
+                                       <div class="mix-lab__field">
+                                          <i class="fas fa-magnifying-glass mix-lab__field-icon"></i>
+                                          <input type="text" id="mixLabInput" class="ui-input mix-lab__input" placeholder="Search your songs, or type a mood or artist" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mixLabSuggest" aria-label="Add a song from your library, or a mood, genre or artist">
+                                          <div id="mixLabSuggest" class="mix-lab__suggest" role="listbox" aria-label="Suggestions" hidden></div>
+                                       </div>
+                                       <button type="button" id="mixLabMakeBtn" class="ui-btn ui-btn--primary mix-lab__make" data-mix-action="make" disabled>Make mix</button>
+                                    </div>
+                                    <div id="mixLabPicked" class="mix-lab__picked" hidden>
+                                       <div id="mixLabSeeds" class="mix-lab__seeds" aria-live="polite"></div>
+                                       <span id="mixLabCount" class="mix-lab__count"></span>
+                                    </div>
+                                    <div id="mixLabStarters" class="mix-lab__starters" aria-label="Suggestions"></div>
+                                 </div>
+                                 <div id="mixLabResults" class="mix-lab__results" aria-live="polite"></div>
+                              </section>
+                           </div>
                         </div>
                      </div>
                   </div>
@@ -1107,7 +1128,7 @@
                      </div>
                   </div>
                   <div class="tab-panel" id="privacyPanel" data-group="privacy" data-label="Privacy &amp; stats">
-                     <p class="privacy-note"><i class="fas fa-lock"></i><span>Your library, playlists, statistics and searches are stored only in this browser. There are no accounts, no ads and no analytics, and none of it is sent to a server.</span></p>
+                     <p class="privacy-note"><i class="fas fa-lock"></i><span>Your library, playlists, statistics and recent searches are stored only in this browser. There are no accounts, no ads and no analytics. Searching for new songs sends only what you type, to Deezer and YouTube.</span></p>
                      <div class="setting-group">
                         <label for="listeningStatsToggle">Track Listening Statistics:</label>
                         <div class="toggle-switch">
@@ -1127,6 +1148,16 @@
                            </label>
                         </div>
                         <p class="setting-description">Shows your last 8 searches when you click the empty search box. Turning this off deletes them.</p>
+                     </div>
+                     <div class="setting-group">
+                        <label for="searchHintsToggle">Show Song and Artist Suggestions:</label>
+                        <div class="toggle-switch">
+                           <input type="checkbox" id="searchHintsToggle" class="toggle-input" checked>
+                           <label for="searchHintsToggle" class="toggle-label">
+                           <span class="toggle-slider"></span>
+                           </label>
+                        </div>
+                        <p class="setting-description">Suggests songs and artists you can add as you type in the library search. What you type is sent to Deezer’s music catalog. Off while you’re offline.</p>
                      </div>
                   </div>
                   <div class="tab-panel" id="appPanel" data-group="app" data-label="App">
@@ -1182,62 +1213,6 @@
             <div class="ui-modal__body ui-modal__body--stack" id="recentlyPlayedContent">
             </div>
          </div>
-      </div>
-      <div id="findSongsDiv" class="find-songs-container" style="display: none;">
-      <div class="find-songs-content">
-         <div class="find-songs-header ui-modal__header">
-            <h2 class="ui-modal__title"><i class="fas fa-globe"></i> Find Songs from the Global Library</h2>
-            <button id="closeFindSongs" class="close-btn ui-modal__close" title="Close"><i class="fas fa-times"></i></button>
-         </div>
-         <div class="find-songs-body">
-            <div class="recommendations-panel" id="recommendationsPanel">
-               <div class="recommendation-section">
-                  <h3 class="recommendation-title" style="cursor: pointer;" data-call="openBillboardHot100Modal">
-                      Billboard Hot 100
-                      <div style="font-size: 10px; font-weight: normal; color: var(--text-secondary); margin-top: 2px;" id="billboardLastUpdated">Loading...</div>
-                  </h3>
-                  <div id="topSongsContainer" class="top-songs-container">
-                  </div>
-               </div>
-               <div class="recommendation-section">
-                  <h3 class="recommendation-title">Discover Something New</h3>
-                  <div id="randomSongsContainer" class="random-songs-container">
-                  </div>
-                  <button id="refreshRandomBtn" class="refresh-random-btn">Refresh</button>
-               </div>
-            </div>
-            <div class="find-songs-main-content">
-               <div class="global-library-search-wrapper">
-                  <input type="text" id="globalLibraryDebouncedSearchBar" class="global-library-debounced-search-bar" placeholder="Search for an artist or song...">
-                  <div id="globalLibrarySearchSuggestionsDropdown" class="global-library-search-suggestions-dropdown"></div>
-               </div>
-               <div id="globalLibrarySongDetailCard" class="global-library-song-detail-card"></div>
-               <div id="globalLibraryArtistSongsGrid" class="global-library-artist-songs-grid"></div>
-               <section id="mixLab" class="mix-lab" aria-labelledby="mixLabTitle">
-                  <div class="mix-lab__head">
-                     <h3 id="mixLabTitle" class="mix-lab__title">Make a mix</h3>
-                     <p class="mix-lab__subtitle">Choose a few songs you like, or a mood. You get a playlist of new songs that go with them.</p>
-                  </div>
-                  <div class="mix-lab__composer">
-                     <div class="mix-lab__bar">
-                        <div class="mix-lab__field">
-                           <i class="fas fa-magnifying-glass mix-lab__field-icon"></i>
-                           <input type="text" id="mixLabInput" class="ui-input mix-lab__input" placeholder="Search your songs, or type a mood or artist" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mixLabSuggest" aria-label="Add a song from your library, or a mood, genre or artist">
-                           <div id="mixLabSuggest" class="mix-lab__suggest" role="listbox" aria-label="Suggestions" hidden></div>
-                        </div>
-                        <button type="button" id="mixLabMakeBtn" class="ui-btn ui-btn--primary mix-lab__make" data-mix-action="make" disabled>Make mix</button>
-                     </div>
-                     <div id="mixLabPicked" class="mix-lab__picked" hidden>
-                        <div id="mixLabSeeds" class="mix-lab__seeds" aria-live="polite"></div>
-                        <span id="mixLabCount" class="mix-lab__count"></span>
-                     </div>
-                     <div id="mixLabStarters" class="mix-lab__starters" aria-label="Suggestions"></div>
-                  </div>
-                  <div id="mixLabResults" class="mix-lab__results" aria-live="polite"></div>
-               </section>
-            </div>
-         </div>
-      </div>
       </div>
       <div id="downloadModal" class="dl-overlay ui-overlay" style="display:none;" role="dialog" aria-modal="true" aria-label="Download songs">
         <div class="dl-modal ui-modal ui-modal--lg">
