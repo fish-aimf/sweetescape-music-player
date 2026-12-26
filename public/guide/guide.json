@@ -13,7 +13,8 @@
     "transport",
     "queue",
     "playlists",
-    "artist-playlist",
+    "endless-mix",
+    "new-playlist",
     "side-panel",
     "lyrics",
     "toolbar",
@@ -63,15 +64,15 @@
       "id": "find-songs",
       "target": "#findSongsBtn",
       "title": "Global library",
-      "body": "Somewhere to find new music: the Billboard Hot 100 top three, a few random picks, a search for artists, songs and premade playlists, and Mix Lab, which builds a mix of new songs from a few of yours. Click any song to hear a preview before adding it.",
+      "body": "Somewhere to find new music: the Billboard Hot 100 top three, a few random picks, a search for artists, songs and premade playlists, and Mixtape, which builds a mix of new songs from a few of yours. Click any song to hear a preview before adding it.",
       "tips": ["Click the \"Billboard Hot 100\" heading inside for the full chart."]
     },
     {
       "id": "mix-lab",
       "target": "#mixLab",
-      "title": "Mix Lab",
+      "title": "Mixtape",
       "body": "Pick up to five songs from your library, or type a mood, genre or artist like \"rainy day\" or \"songs like Daft Punk\", then Create mix. Play runs the whole mix in the player, all songs that aren't in your library yet; click a song to play from there.",
-      "tips": ["Shuffle plays the mix in random order, and New picks makes a fresh one.", "Import as playlist adds every song to your library and saves the mix as a playlist.", "Hover a song for + to add it to your library or x to hide it."]
+      "tips": ["Shuffle plays the mix in random order, and New picks makes a fresh one.", "Save mix keeps it in your playlists, where it goes on adding songs without touching your library.", "Import as playlist adds every song to your library and saves the mix as a playlist.", "Hover a song for + to add it to your library or x to hide it."]
     },
     {
       "id": "modify-library",
@@ -287,11 +288,46 @@
       "target": "#playlists",
       "prepare": { "tab": "playlists" },
       "title": "Playlists",
-      "body": "Every playlist as a cover tile, with Favorites first. Click one to play it. Hover it for the pencil (open the editor) and the bin (delete, after you confirm, with Undo). New playlist starts an empty one. The editor has a Name box for renaming, your songs on the left to drag, shuffle, reverse or remove, and your library on the right to add from. Changes save as you go.",
+      "body": "Every playlist as a cover tile, with Favorites first. Click one to play it. Hover it for the pencil (open the editor) and the bin (delete, after you confirm, with Undo). New starts an empty one, an endless mix, or one from an artist or YouTube. The editor has a Name box for renaming, your songs on the left to drag, shuffle, reverse or remove, and your library on the right to add from. Changes save as you go.",
       "tips": [
         "Drag a tile to reorder your playlists. The library shelf follows the same order once it is set to Your order with Customize this page.",
         "Right-click a cover to add the whole playlist to the queue.",
         "The search box also finds playlists by the songs and artists in them. Enter plays the top match."
+      ]
+    },
+    {
+      "id": "endless-mix",
+      "target": ".mix-start",
+      "fallback": "#mixtapeBtn",
+      "prepare": { "tab": "playlists" },
+      "title": "Endless mix",
+      "body": "Start a new mix makes a playlist of songs you don't have yet, picked from your favourites and recent plays, and plays it. It adds more songs near the end, so it never runs out. Click a mood to start from that instead.",
+      "tips": ["A mix is saved under Your mixes and picks up where you left it.", "Its songs are temporary. Open the pencil on a mix and press + on a song to add it to your library."]
+    },
+    {
+      "id": "mixtape-button",
+      "target": "#mixtapeBtn",
+      "prepare": { "tab": "playlists" },
+      "title": "Mixtape",
+      "body": "Choose up to five songs, moods, genres or artists yourself and get a mix built from them. It opens in place of your playlists; Playlists at the top, or Esc, brings them back."
+    },
+    {
+      "id": "customize-playlists",
+      "target": "#customizePlaylistsBtn",
+      "prepare": { "tab": "playlists" },
+      "title": "Customize this page",
+      "body": "Pick a ready-made look, or change covers, corners, panels and spacing, and move, rename, hide or restyle each part of the Playlists tab. It is separate from the Library's look."
+    },
+    {
+      "id": "new-playlist",
+      "target": "#newPlaylistBtn",
+      "prepare": { "tab": "playlists" },
+      "title": "New playlist",
+      "body": "Four ways to start: an empty playlist, an endless mix, every song by one artist in your library, or a YouTube playlist from its link.",
+      "tips": [
+        "From an artist counts featured artists too. Open it again after adding more of their songs and the row offers to add just the new ones.",
+        "A YouTube playlist link can also be pasted anywhere on the page. Songs you already have are never added twice.",
+        "In the YouTube list, Shift-click a tick box to tick or untick a whole range."
       ]
     },
     {
@@ -320,32 +356,6 @@
       "title": "Download this song",
       "body": "Adds the song to the Download dialog. With a folder chosen under Save to, the file is saved there and linked to the song, so it plays offline, and a card at the top right shows each step: converting, saving, linking. Hiding the card doesn't stop the download. Songs that already have a file don't show this button.",
       "fallback": ".song-item"
-    },
-    {
-      "id": "new-playlist",
-      "target": "#newPlaylistBtn",
-      "prepare": { "tab": "playlists" },
-      "title": "New playlist",
-      "body": "Name it and the editor opens, ready for you to add songs from your library."
-    },
-    {
-      "id": "artist-playlist",
-      "target": "#artistPlaylistBtn",
-      "prepare": { "tab": "playlists" },
-      "title": "Playlist from an artist",
-      "body": "Pick an artist and every song of theirs in your library becomes one playlist named after them. Featured artists count too, so a song by A ft. B lands in both. Open it again after adding more of their songs and the row offers to add just the new ones."
-    },
-    {
-      "id": "youtube-playlist",
-      "target": "#youtubePlaylistBtn",
-      "prepare": { "tab": "playlists" },
-      "title": "Import a YouTube playlist",
-      "body": "Paste a YouTube playlist link here, or anywhere on the page, and every song in it is listed, all ticked. Untick what you don't want and add the rest to your library, with a playlist of them made at the same time if you like.",
-      "tips": [
-        "Songs you already have are marked In library. They're never added twice, but still go into the new playlist.",
-        "Shift-click a tick box to tick or untick a whole range.",
-        "Import the same YouTube playlist again later and it offers to add only its new songs to the playlist you made."
-      ]
     },
     {
       "id": "side-panel",

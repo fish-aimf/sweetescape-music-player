@@ -324,19 +324,14 @@ const scenes = {
   },
   async mixlab(ctx) {
     const page = await boot(ctx);
-    await page.click('#findSongsBtn');
-    await sleep(4000);
     await page.evaluate(() => {
+      musicPlayer.openMixtape();
       musicPlayer.mixLab.seeds = [ 'Starboy', 'Take On Me' ].map(name => musicPlayer.mixLabSongSeed(musicPlayer.songLibrary.find(s => s.name === name)));
       musicPlayer.toggleMixLabMood('Road trip');
     });
     await page.click('#mixLabMakeBtn');
     await page.waitForSelector('.mix-lab-row[data-mix-key]', { timeout: 30000 });
     await sleep(4000);
-    await page.evaluate(() => {
-      const main = document.querySelector('.find-songs-main-content');
-      main.scrollTop += document.getElementById('mixLab').getBoundingClientRect().top - main.getBoundingClientRect().top - 16;
-    });
     await page.mouse.move(0, 0);
     await sleep(600);
     await save(page, 'mix-lab');
@@ -353,7 +348,8 @@ const scenes = {
     await sleep(1200);
     await save(page, 'playlists-search', '#playlists', 8);
     await page.fill('#playlistSearch', '');
-    await page.click('#artistPlaylistBtn');
+    await page.click('#newPlaylistBtn');
+    await page.click('[data-new="artist"]');
     await sleep(1500);
     await page.hover('.artist-pick-list .artist-row');
     await sleep(500);

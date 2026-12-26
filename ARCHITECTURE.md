@@ -163,10 +163,28 @@ The file has four layers, in order:
   get bigger covers, never past the area model's own size. It never makes the page scroll to reach the target. Song cards (`.lib-chip`)
   scale by `--lib-chip-zoom`: the pane's height in rem over `LIBRARY_CHIP_PANE`, between 1 and 1.5. Everything renders
   in pages behind an IntersectionObserver sentinel. Settings, Library and the welcome dialog only offer the presets.
-  A new section needs an entry in `LIBRARY_SECTIONS` and a builder in `_buildLibrarySection`; presets list only
+  The Playlists tab uses the same engine: `PAGES` describes both pages (tab, setting, sections, presets, fallback) and
+  `this.pages.library` / `this.pages.playlists` hold each one's layout, render state and whether it is being edited.
+  Section ids are unique across pages (`pl*` on Playlists), so `_sectionPage(id)` finds the page of a section. The
+  playlists page is drawn by `renderPlaylists()` and stored in `playlistsLayout`.
+  A new section needs an entry in `LIBRARY_SECTIONS` or `PLAYLIST_SECTIONS` and a builder in `_buildLibrarySection`; presets list only
   what they show. A new look option needs an entry in `LIBRARY_LOOK` and `.look-<key>-<value>` rules for both
   `.compact-library-view` and the preset thumbnails' `.library-sketch`.
 - No comments in source files; naming and this document carry the intent.
+
+### Mixes and Mixtape
+
+- Mixtape is the `#mixLab` section (code and CSS keep the `mixLab` / `mix-lab` names). There is one node: `openMixtape()`
+  moves it into `#mixtapeHost` on the Playlists tab and sets `.is-mixing` on `.playlist-manager`, which hides the rest;
+  `openFindSongs()` moves it to the Global library.
+- A mix is a normal playlist record with `mixLab: true`, `seeds` (what it is built from), `at` (where it resumes), `past`
+  (keys of songs that dropped off) and `mixPaused`. Its songs carry a `mixKey` and have no `videoId` until they are about
+  to play (`resolveMixLabTrack`, one lookup per song, to save YouTube quota), so code that reads playlist songs must
+  allow a missing `videoId`; use `_entryKey(entry)` to compare entries.
+- `prepareMixLabAhead()` refills when three songs are left. `_findMixTracks()` asks for the seeds again, then follows
+  artists from the last 30 songs, then allows songs that already dropped off. `_continueMix()` handles reaching the
+  end: it waits for a refill and starts over if there is none. `_trimMix()` keeps a mix near `MIX_LENGTH` songs by
+  dropping ones played more than `MIX_KEEP_PLAYED` songs ago, except songs in the library or added by hand.
 
 ### Adding a new dialog
 
@@ -416,7 +434,7 @@ usage (its rate limit only stops runaway scripts). Repeats are still served from
 
 - `api/youtube.js`, `api/deezer.js` and `api/lyrics.js` set `s-maxage` on successful
   responses only. Errors, quota failures and Deezer's `artist_radio` (random on purpose, it
-  powers Mix Lab's New picks) are never cached. Keep that split when adding a type.
+  powers the mixtape's New picks) are never cached. Keep that split when adding a type.
 - `api/lyrics.js` tries LRCLIB (free, often timed; first by the full title with only noise like "(Official Video)" removed, then by exact duration, and a words-only match is swapped for a timed record of the same song within 3 s and with no extra Remix/Live-style words; sends the `Lrclib-App-Id` header from `api/_lib/lrclib.js`; the client adds `v=2` so answers cached before that logic are skipped), then the RapidAPI services in quota order (Musixmatch scraper,
   Genius22, Genius Song Lyrics, lyrics.ovh, Musixmatch Song Lyrics), all inside an 8.5 s budget. One
   `RAPIDAPI_KEY_n` works for every RapidAPI service; a key that answers 401/403/429 is benched per host for an

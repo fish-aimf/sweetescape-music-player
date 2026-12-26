@@ -777,6 +777,153 @@ class AdvancedMusicPlayer {
       sections: [ [ 'songs', 'list', 'sorted', 'all' ] ]
     }
   };
+  static PLAYLIST_SECTIONS = {
+    plStart: {
+      name: 'Endless mix',
+      icon: 'fa-infinity',
+      styles: {
+        banner: 'Banner'
+      },
+      orders: {}
+    },
+    plMixes: {
+      name: 'Your mixes',
+      icon: 'fa-infinity',
+      empty: 'Mixes you start or save show up here.',
+      styles: {
+        row: 'Row',
+        grid: 'Grid',
+        list: 'List'
+      },
+      orders: {
+        recent: 'Newest first',
+        custom: 'Your order',
+        name: 'A to Z',
+        shuffle: 'Shuffled'
+      }
+    },
+    plLists: {
+      name: 'Playlists',
+      icon: 'fa-list',
+      styles: {
+        grid: 'Grid',
+        row: 'Row',
+        list: 'List'
+      },
+      orders: {
+        custom: 'Your order',
+        recent: 'Newest first',
+        name: 'A to Z',
+        shuffle: 'Shuffled'
+      }
+    },
+    plArtists: {
+      name: 'Artists',
+      icon: 'fa-microphone-lines',
+      empty: 'Artists show up here once your songs have one.',
+      styles: {
+        row: 'Row',
+        grid: 'Grid',
+        list: 'List'
+      },
+      orders: {
+        count: 'Most songs',
+        name: 'A to Z',
+        shuffle: 'Shuffled'
+      }
+    },
+    plRecent: {
+      name: 'Jump back in',
+      icon: 'fa-clock-rotate-left',
+      empty: 'Playlists you play show up here.',
+      styles: {
+        row: 'Row',
+        grid: 'Grid',
+        list: 'List'
+      },
+      orders: {}
+    }
+  };
+  static PLAYLIST_PRESETS = {
+    studio: {
+      name: 'Studio',
+      hint: 'Endless mix, playlists and artists',
+      look: {
+        frame: 'open',
+        headings: 'bold'
+      },
+      sections: [ [ 'plStart', 'banner', '' ], [ 'plLists', 'grid', 'custom', '2' ], [ 'plMixes', 'row', 'recent' ], [ 'plArtists', 'row', 'count' ] ]
+    },
+    covers: {
+      name: 'Covers',
+      hint: 'Big rounded covers, names on hover',
+      look: {
+        size: 'l',
+        corners: 'round',
+        frame: 'open',
+        headings: 'bold',
+        captions: 'hover',
+        spacing: 'airy'
+      },
+      sections: [ [ 'plLists', 'grid', 'custom', 'all' ], [ 'plMixes', 'row', 'recent' ], [ 'plArtists', 'row', 'count' ] ]
+    },
+    artists: {
+      name: 'Artists first',
+      hint: 'Your artists up top, playlists below',
+      look: {
+        frame: 'open',
+        headings: 'bold'
+      },
+      sections: [ [ 'plArtists', 'grid', 'count', '2' ], [ 'plLists', 'row', 'custom' ], [ 'plMixes', 'row', 'recent' ] ]
+    },
+    panels: {
+      name: 'Panels',
+      hint: 'Every part in its own card',
+      look: {},
+      sections: [ [ 'plRecent', 'row', '' ], [ 'plLists', 'grid', 'custom', '2' ], [ 'plMixes', 'row', 'recent' ], [ 'plArtists', 'row', 'count' ] ]
+    },
+    compact: {
+      name: 'Compact',
+      hint: 'Small covers, everything in lists',
+      look: {
+        size: 's',
+        frame: 'lines',
+        spacing: 'tight'
+      },
+      sections: [ [ 'plLists', 'list', 'custom', 'all' ], [ 'plMixes', 'list', 'recent', '2' ], [ 'plArtists', 'list', 'count', '3' ] ]
+    },
+    grid: {
+      name: 'Just playlists',
+      hint: 'One grid of playlists and mixes, nothing else',
+      look: {
+        frame: 'open',
+        headings: 'bold'
+      },
+      sections: [ [ 'plLists', 'grid', 'custom', 'all' ] ]
+    }
+  };
+  static PAGES = {
+    library: {
+      tab: 'library',
+      setting: 'libraryLayout',
+      title: 'Customize your Library',
+      layouts: 'Library layouts',
+      sections: this.LIBRARY_SECTIONS,
+      presets: this.LIBRARY_PRESETS,
+      fallback: 'classic',
+      main: null
+    },
+    playlists: {
+      tab: 'playlists',
+      setting: 'playlistsLayout',
+      title: 'Customize your Playlists',
+      layouts: 'Playlists layouts',
+      sections: this.PLAYLIST_SECTIONS,
+      presets: this.PLAYLIST_PRESETS,
+      fallback: 'studio',
+      main: 'plLists'
+    }
+  };
   static TOOLBAR_ITEMS = [ {
     id: 'themeToggle',
     name: 'Theme',
@@ -815,6 +962,8 @@ class AdvancedMusicPlayer {
   } ];
   static ARTWORK_SIZES = [ 'maxresdefault', 'sddefault', 'hqdefault' ];
   static BACKUP_LOCAL_KEYS = [ 'controlBarVisible', 'controlsLayout', 'disguiseCustomUrl', 'downloadHistory', 'faviconDisguise', 'lyricsStageMode', 'mixLabSeeds', 'musicPlayer_lastPosition', 'musicPlayer_listeningTime', 'musicPlayer_speed', 'musicPlayer_volume', 'playlistSidebarMode', 'playlistSidebarSides' ];
+  static MIX_KEEP_PLAYED = 40;
+  static MIX_LENGTH = 120;
   static MIX_LAB_MAX_SEEDS = 5;
   static MIX_LAB_PAGE_SIZE = 24;
   static MIX_LAB_MOODS = [ 'Rainy day', 'Workout', '90s R&B', 'Lofi study', 'Road trip', 'Feel good' ];
@@ -913,6 +1062,18 @@ class AdvancedMusicPlayer {
     this.disguiseDialog = null;
     this.webEmbedOverlay = null;
     this.dismissLayers = new Map();
+    this._mixRefills = new Map();
+    this._mixStarting = false;
+    this.pages = Object.fromEntries(Object.entries(AdvancedMusicPlayer.PAGES).map(([ key, spec ]) => [ key, {
+      key,
+      spec,
+      layout: null,
+      chosen: false,
+      editing: false,
+      expanded: null,
+      render: null,
+      cleanup: null
+    } ]));
     this.visualizerEnabled = true;
     this.batterySaver = this.getBatterySaverDefaults();
     this.dataSaver = this.getDataSaverDefaults();
@@ -1339,8 +1500,6 @@ class AdvancedMusicPlayer {
       libraryArtworkToggle: document.getElementById('libraryArtworkToggle'),
       playlistSearch: document.getElementById('playlistSearch'),
       newPlaylistBtn: document.getElementById('newPlaylistBtn'),
-      artistPlaylistBtn: document.getElementById('artistPlaylistBtn'),
-      youtubePlaylistBtn: document.getElementById('youtubePlaylistBtn'),
       songUrlPlaylistHint: document.getElementById('songUrlPlaylistHint'),
       songUrlEmbedWarning: document.getElementById('songUrlEmbedWarning'),
       statsButton: document.getElementById('statsButton'),
@@ -1425,9 +1584,7 @@ class AdvancedMusicPlayer {
           this.playTopPlaylistSearchResult();
         }
       },
-      newPlaylist: () => this.openNewPlaylistDialog(),
-      artistPlaylist: () => this.openArtistPlaylistDialog(),
-      youtubePlaylist: () => this.openYouTubePlaylistImport(),
+      newPlaylist: () => this.openNewPlaylistMenu(this.elements.newPlaylistBtn),
       songUrlPlaylistHint: () => this._importPlaylistFromSongUrl(),
       openSettings: this.handleOpenSettings.bind(this),
       closeSettings: this.handleCloseSettings.bind(this),
@@ -1459,7 +1616,7 @@ class AdvancedMusicPlayer {
       refreshRandomRecommendations: () => this.refreshRandomRecommendations(),
       visualizerToggle: e => this.handleVisualizerToggle(e)
     };
-    const simpleBindings = [ [ this.elements.addSongBtn, 'click', handlers.addSong ], [ this.elements.addSongToPlaylistBtn, 'click', handlers.addSongToPlaylist ], [ this.elements.playPauseBtn, 'click', handlers.togglePlayPause ], [ this.elements.prevBtn, 'click', handlers.playPrevious ], [ this.elements.nextBtn, 'click', handlers.playNext ], [ this.elements.loopBtn, 'click', handlers.toggleLoop ], [ this.elements.showPlaylistBtn, 'click', handlers.toggleSidebar ], [ this.elements.closeSidebarBtn, 'click', handlers.toggleSidebar ], [ this.elements.themeToggle, 'click', handlers.toggleTheme ], [ this.elements.autoplayBtn, 'click', handlers.toggleAutoplay ], [ this.elements.speedBtn, 'click', handlers.toggleSpeedOptions ], [ this.elements.volumeSlider, 'input', handlers.volumeChange ], [ this.elements.progressBar, 'click', handlers.seekMusic ], [ this.elements.currentSongName, 'contextmenu', handlers.songNameRightClick ], [ this.elements.modifyLibraryBtn, 'click', handlers.openLibraryModal ], [ this.elements.closeLibraryModalBtn, 'click', handlers.closeLibraryModal ], [ this.elements.loopPlaylistBtn, 'click', handlers.togglePlaylistLoop ], [ this.elements.discordButton, 'click', handlers.discordClick ], [ this.elements.librarySortToggle, 'change', handlers.librarySortToggle ], [ this.elements.libraryReverseToggle, 'change', handlers.libraryReverseToggle ], [ this.elements.libraryArtworkToggle, 'change', handlers.libraryArtworkToggle ], [ this.elements.playlistSearch, 'input', handlers.filterPlaylists ], [ this.elements.playlistSearch, 'keypress', handlers.playlistSearchEnter ], [ this.elements.newPlaylistBtn, 'click', handlers.newPlaylist ], [ this.elements.artistPlaylistBtn, 'click', handlers.artistPlaylist ], [ this.elements.youtubePlaylistBtn, 'click', handlers.youtubePlaylist ], [ this.elements.songUrlPlaylistHint, 'click', handlers.songUrlPlaylistHint ], [ this.elements.settingsButton, 'click', handlers.openSettings ], [ this.elements.settingsCloseBtn, 'click', handlers.closeSettings ], [ this.elements.settingsModal, 'click', handlers.settingsModalClick ], [ this.elements.themeMode, 'change', handlers.themeModeChange ], [ this.elements.saveDiscoverMoreSettings, 'click', handlers.saveDiscoverMoreSettings ], [ this.elements.visualizerToggle, 'change', handlers.visualizerToggle ], [ this.elements.visualizerStyleGrid, 'click', this.handleVisualizerStyleClick.bind(this) ], [ this.elements.visualizerGain, 'input', this.handleVisualizerGainInput.bind(this) ], [ this.elements.findSongsBtn, 'click', handlers.findSongsOpen ], [ this.elements.closeFindSongs, 'click', handlers.findSongsClose ], [ this.elements.statsButton, 'click', this.openStatsModal.bind(this) ], [ this.elements.disguiseButton, 'click', this.openDisguiseModal.bind(this) ], [ this.elements.lsPanel, 'click', this._handleStatsShowAllClick.bind(this) ], [ this.elements.lsPanel, 'input', this._handleStatsSearchInput.bind(this) ], [ this.elements.lsPanel, 'keydown', this._handleStatsRowKeydown.bind(this) ], [ document.getElementById('lsCloseBtn'), 'click', this.closeStatsModal.bind(this) ], [ this.elements.lsRangeTabs, 'click', this._handleStatsRangeToggle.bind(this) ], [ this.elements.listeningStatsToggle, 'change', this.handleListeningStatsToggle.bind(this) ], [ this.elements.libTopicBtn, 'click', handlers.toggleTopicKeyword ] ];
+    const simpleBindings = [ [ this.elements.addSongBtn, 'click', handlers.addSong ], [ this.elements.addSongToPlaylistBtn, 'click', handlers.addSongToPlaylist ], [ this.elements.playPauseBtn, 'click', handlers.togglePlayPause ], [ this.elements.prevBtn, 'click', handlers.playPrevious ], [ this.elements.nextBtn, 'click', handlers.playNext ], [ this.elements.loopBtn, 'click', handlers.toggleLoop ], [ this.elements.showPlaylistBtn, 'click', handlers.toggleSidebar ], [ this.elements.closeSidebarBtn, 'click', handlers.toggleSidebar ], [ this.elements.themeToggle, 'click', handlers.toggleTheme ], [ this.elements.autoplayBtn, 'click', handlers.toggleAutoplay ], [ this.elements.speedBtn, 'click', handlers.toggleSpeedOptions ], [ this.elements.volumeSlider, 'input', handlers.volumeChange ], [ this.elements.progressBar, 'click', handlers.seekMusic ], [ this.elements.currentSongName, 'contextmenu', handlers.songNameRightClick ], [ this.elements.modifyLibraryBtn, 'click', handlers.openLibraryModal ], [ this.elements.closeLibraryModalBtn, 'click', handlers.closeLibraryModal ], [ this.elements.loopPlaylistBtn, 'click', handlers.togglePlaylistLoop ], [ this.elements.discordButton, 'click', handlers.discordClick ], [ this.elements.librarySortToggle, 'change', handlers.librarySortToggle ], [ this.elements.libraryReverseToggle, 'change', handlers.libraryReverseToggle ], [ this.elements.libraryArtworkToggle, 'change', handlers.libraryArtworkToggle ], [ this.elements.playlistSearch, 'input', handlers.filterPlaylists ], [ this.elements.playlistSearch, 'keypress', handlers.playlistSearchEnter ], [ this.elements.newPlaylistBtn, 'click', handlers.newPlaylist ], [ this.elements.songUrlPlaylistHint, 'click', handlers.songUrlPlaylistHint ], [ this.elements.settingsButton, 'click', handlers.openSettings ], [ this.elements.settingsCloseBtn, 'click', handlers.closeSettings ], [ this.elements.settingsModal, 'click', handlers.settingsModalClick ], [ this.elements.themeMode, 'change', handlers.themeModeChange ], [ this.elements.saveDiscoverMoreSettings, 'click', handlers.saveDiscoverMoreSettings ], [ this.elements.visualizerToggle, 'change', handlers.visualizerToggle ], [ this.elements.visualizerStyleGrid, 'click', this.handleVisualizerStyleClick.bind(this) ], [ this.elements.visualizerGain, 'input', this.handleVisualizerGainInput.bind(this) ], [ this.elements.findSongsBtn, 'click', handlers.findSongsOpen ], [ this.elements.closeFindSongs, 'click', handlers.findSongsClose ], [ this.elements.statsButton, 'click', this.openStatsModal.bind(this) ], [ this.elements.disguiseButton, 'click', this.openDisguiseModal.bind(this) ], [ this.elements.lsPanel, 'click', this._handleStatsShowAllClick.bind(this) ], [ this.elements.lsPanel, 'input', this._handleStatsSearchInput.bind(this) ], [ this.elements.lsPanel, 'keydown', this._handleStatsRowKeydown.bind(this) ], [ document.getElementById('lsCloseBtn'), 'click', this.closeStatsModal.bind(this) ], [ this.elements.lsRangeTabs, 'click', this._handleStatsRangeToggle.bind(this) ], [ this.elements.listeningStatsToggle, 'change', this.handleListeningStatsToggle.bind(this) ], [ this.elements.libTopicBtn, 'click', handlers.toggleTopicKeyword ] ];
     simpleBindings.forEach(([element, event, handler]) => {
       if (element) {
         element.addEventListener(event, handler);
@@ -1587,7 +1744,7 @@ class AdvancedMusicPlayer {
         } else if (songElement?.dataset.playlistId) {
           const playlist = this.playlists.find(p => p.id == songElement.dataset.playlistId);
           if (playlist) {
-            playlist.songs.forEach(song => this.addToQueue(song));
+            playlist.songs.filter(song => song.videoId).forEach(song => this.addToQueue(song));
           }
         } else {
           const onclickStr = e.target.onclick?.toString() || e.target.closest('button')?.onclick?.toString();
@@ -1602,7 +1759,7 @@ class AdvancedMusicPlayer {
             } else if (playlistIdMatch) {
               const playlist = this.playlists.find(p => p.id == parseInt(playlistIdMatch[1]));
               if (playlist) {
-                playlist.songs.forEach(song => this.addToQueue(song));
+                playlist.songs.filter(song => song.videoId).forEach(song => this.addToQueue(song));
               }
             }
           }
@@ -2328,6 +2485,12 @@ class AdvancedMusicPlayer {
     this.importFullBackup(r.code, `SweetEscape RPC wants to restore the backup from ${when}${counts}.`);
   }
   sharePlaylist(playlistId) {
+    const playlist = this.playlists.find(p => p.id === playlistId);
+    if (playlist?.mixLab) {
+      return this.openShareLink('mix', null, {
+        seeds: playlist.seeds
+      });
+    }
     return this.openShareLink('songs', null, {
       playlistId
     });
@@ -3054,24 +3217,43 @@ class AdvancedMusicPlayer {
       ko2: [ '', 'k', 'k', 'k', 'n', 'n', 'n', 't', 'l', 'k', 'm', 'l', 'l', 'l', 'p', 'l', 'm', 'p', 'p', 't', 't', 'ng', 't', 't', 'k', 't', 'p', '' ]
     };
   }
+  get libraryLayout() {
+    return this.pages.library.layout;
+  }
+  _sectionPage(id) {
+    return Object.values(this.pages).find(page => Object.hasOwn(page.spec.sections, id));
+  }
+  _sectionSpec(id) {
+    return this._sectionPage(id).spec.sections[id];
+  }
+  _pagePane(page) {
+    return page.key === 'library' ? this.elements.songLibrary : this.elements.playlistContainer;
+  }
+  _drawPage(page) {
+    if (page.key === 'library') {
+      this.renderLibraryView();
+    } else {
+      this.renderPlaylists();
+    }
+  }
   renderLibraryView() {
     if (!this.elements.songLibrary) {
       return;
     }
     const searchTerm = this.elements.librarySearch ? this.elements.librarySearch.value.toLowerCase().trim() : '';
     if (searchTerm !== '') {
-      this.libraryEditing = false;
-      this._closeLibraryPanel();
+      this.pages.library.editing = false;
+      this._closeLibraryPanel(this.pages.library);
       this.renderSongLibrary(searchTerm);
       return;
     }
-    this._libraryCleanup?.();
+    this.pages.library.cleanup?.();
     this._destroyVirtualScroll();
-    const editing = this.libraryEditing === true;
+    const editing = this.pages.library.editing === true;
     const view = document.createElement('div');
     view.className = `compact-library-view ${this._libraryLookClasses(this.libraryLayout)}`;
-    const pass = this._startLibraryRender(view);
-    if (!editing && !this.libraryLayoutChosen && this.songLibrary.length > 0) {
+    const pass = this._startLibraryRender(view, this.pages.library);
+    if (!editing && !this.pages.library.chosen && this.songLibrary.length > 0) {
       view.appendChild(this._buildLibraryLayoutTip());
     }
     const sections = this.libraryLayout.sections.filter(section => section.show);
@@ -3089,7 +3271,7 @@ class AdvancedMusicPlayer {
     }
     this._bindLibraryTiles(view);
     if (!editing) {
-      this._closeLibraryPanel();
+      this._closeLibraryPanel(this.pages.library);
     }
     this._rememberLibraryView();
     const scrollTop = this.elements.songLibrary.scrollTop;
@@ -3107,8 +3289,9 @@ class AdvancedMusicPlayer {
   _libraryLookClasses(layout) {
     return Object.keys(AdvancedMusicPlayer.LIBRARY_LOOK).map(key => `look-${key}-${layout[key]}`).join(' ');
   }
-  _startLibraryRender(view) {
+  _startLibraryRender(view, page) {
     const render = {
+      page,
       view,
       cols: 0,
       chipCols: 0,
@@ -3133,6 +3316,9 @@ class AdvancedMusicPlayer {
         fills.filter(fill => !fill.fit).forEach(fill => fill.run());
         fills.filter(fill => fill.fit).forEach(fill => fill.run());
       }
+      if (page.key === 'playlists') {
+        this._syncExpandButtons(view);
+      }
     };
     const observer = new ResizeObserver(() => {
       if (view.clientWidth === width && view.clientHeight === height) {
@@ -3145,12 +3331,12 @@ class AdvancedMusicPlayer {
     observer.observe(view);
     render.observers.push(observer);
     render.pass = pass;
-    this._libraryRender = render;
-    this._libraryCleanup = () => {
+    page.render = render;
+    page.cleanup = () => {
       cancelAnimationFrame(frame);
       render.observers.forEach(item => item.disconnect());
       render.fills.clear();
-      this._libraryCleanup = null;
+      page.cleanup = null;
     };
     return pass;
   }
@@ -3166,7 +3352,7 @@ class AdvancedMusicPlayer {
     const width = body.clientWidth;
     const ratio = over / under || 1;
     const low = size('--lib-cover-min');
-    const pane = this.elements.songLibrary.clientHeight;
+    const pane = this._pagePane(render.page).clientHeight;
     const cover = Math.min(size('--lib-cover-max'), Math.max(low, pane * size('--lib-share')));
     const zoom = Math.min(1.5, Math.max(1, pane / this._rootFontSize() / AdvancedMusicPlayer.LIBRARY_CHIP_PANE));
     const colsFor = height => Math.max(2, Math.round((width + gap) / (height * ratio + gap)));
@@ -3203,7 +3389,7 @@ class AdvancedMusicPlayer {
     }
     const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
     const text = grid ? first.offsetHeight - thumb : first.offsetHeight;
-    const pane = this.elements.songLibrary;
+    const pane = this._pagePane(render.page);
     const space = list.parentElement.clientHeight - Math.max(0, pane.scrollHeight - pane.clientHeight);
     const coverFor = rows => (space + coverRows * thumb - rows * text - (rows - 1) * gap) / (coverRows + (grid ? rows : 0));
     const smallest = ((render.width + render.gap) / render.maxCols - render.gap) / render.ratio;
@@ -3229,25 +3415,33 @@ class AdvancedMusicPlayer {
       favorites: '_buildFavoritesSection',
       playlists: '_buildPlaylistsSection',
       artists: '_buildArtistsSection',
-      songs: '_buildSongsSection'
+      songs: '_buildSongsSection',
+      plStart: '_buildMixStarter',
+      plMixes: '_buildMixesSection',
+      plLists: '_buildPlaylistShelf',
+      plArtists: '_buildPlaylistArtists',
+      plRecent: '_buildRecentPlaylists'
     }[section.id];
     return this[build](section);
   }
   _refreshLibrarySection(...ids) {
     ids.forEach(id => {
-      const current = this.elements.songLibrary?.querySelector(`.compact-library-view > [data-library-section="${id}"]`);
-      const section = this.libraryLayout.sections.find(item => item.id === id);
-      if (current && section?.show) {
-        this._releaseLibraryObservers(current);
+      const page = this._sectionPage(id);
+      const current = this._pagePane(page)?.querySelector(`.compact-library-view > [data-library-section="${id}"]`);
+      const section = page.layout?.sections.find(item => item.id === id);
+      if (current && section?.show && page.expanded !== id) {
+        this._releaseLibraryObservers(current, page);
         current.replaceWith(this._buildLibrarySection(section));
       }
     });
-    const view = this.elements.songLibrary?.querySelector('.compact-library-view');
-    view?.classList.toggle('has-expanded', Boolean(view.querySelector(':scope > .lib-sec.is-expanded')));
-    this._libraryRender?.pass();
+    new Set(ids.map(id => this._sectionPage(id))).forEach(page => {
+      const view = this._pagePane(page)?.querySelector('.compact-library-view');
+      view?.classList.toggle('has-expanded', Boolean(view.querySelector(':scope > .lib-sec.is-expanded')));
+      page.render?.pass();
+    });
   }
-  _releaseLibraryObservers(root) {
-    const render = this._libraryRender;
+  _releaseLibraryObservers(root, page) {
+    const render = page.render;
     if (!render) {
       return;
     }
@@ -3261,7 +3455,7 @@ class AdvancedMusicPlayer {
     render.fills.forEach(fill => root.contains(fill.node) && render.fills.delete(fill));
   }
   _buildLibraryShell(section, { count = null, actions = [], cover = null, sub = '' } = {}) {
-    const spec = AdvancedMusicPlayer.LIBRARY_SECTIONS[section.id];
+    const spec = this._sectionSpec(section.id);
     const shell = UI.el('section', `lib-sec lib-sec--${section.style}`, `<div class="lib-sec__head"><h3 class="lib-sec__title"><i class="fas ${spec.icon}" aria-hidden="true"></i><span class="lib-sec__name"></span></h3><div class="lib-sec__actions"></div></div>`);
     shell.dataset.librarySection = section.id;
     const head = shell.firstChild;
@@ -3307,10 +3501,11 @@ class AdvancedMusicPlayer {
     return empty;
   }
   _fillLibraryBody(section, body, items, { tile, chip, extra = null, empty = '' }) {
-    const render = this._libraryRender;
+    const page = this._sectionPage(section.id);
+    const render = page.render;
     const form = section.style;
     if (items.length === 0 && !extra) {
-      body.appendChild(this._buildLibraryEmpty(AdvancedMusicPlayer.LIBRARY_SECTIONS[section.id].icon, empty));
+      body.appendChild(this._buildLibraryEmpty(this._sectionSpec(section.id).icon, empty));
       return;
     }
     if (form === 'row') {
@@ -3374,7 +3569,7 @@ class AdvancedMusicPlayer {
         }
       };
       const observer = new IntersectionObserver(entries => entries.some(entry => entry.isIntersecting) && step(), {
-        root: this.elements.songLibrary,
+        root: this._pagePane(page),
         rootMargin: '0px 0px 800px 0px'
       });
       render?.observers.push({
@@ -3439,7 +3634,7 @@ class AdvancedMusicPlayer {
       body = UI.el('div', 'lib-sec__body');
       shell.appendChild(body);
     }
-    this._releaseLibraryObservers(body);
+    this._releaseLibraryObservers(body, this.pages.library);
     body.classList.remove('is-clipped');
     body.replaceChildren(expanded);
     this.elements.songLibrary.scrollTop = 0;
@@ -3460,7 +3655,7 @@ class AdvancedMusicPlayer {
       rootMargin: '300px 0px'
     });
     covers.forEach((song, cover) => observer.observe(cover));
-    this._libraryRender?.observers.push({
+    this.pages.library.render?.observers.push({
       body: expanded,
       disconnect: () => observer.disconnect()
     });
@@ -3516,28 +3711,30 @@ class AdvancedMusicPlayer {
     }));
     return tip;
   }
-  customizeLibrary() {
+  customizeLibrary(key = 'library') {
+    const page = this.pages[key];
     if (this.elements.settingsModal?.style.display === 'flex') {
       this.handleCloseSettings();
     }
     this.closeThemeEditor();
-    const search = this.elements.librarySearch;
+    const search = key === 'library' ? this.elements.librarySearch : this.elements.playlistSearch;
     if (search?.value) {
       search.value = '';
       search.dispatchEvent(new Event('input'));
     }
-    this.switchTab('library');
-    this.libraryEditing = true;
-    this.renderLibraryView();
-    this._openLibraryPanel();
+    this.switchTab(page.spec.tab);
+    page.editing = true;
+    page.expanded = null;
+    this._drawPage(page);
+    this._openLibraryPanel(page);
   }
-  finishLibraryEditing() {
-    if (!this.libraryEditing) {
+  finishLibraryEditing(page = this.pages.library) {
+    if (!page.editing) {
       return;
     }
-    this.libraryEditing = false;
-    this._closeLibraryPanel();
-    this._setLibraryLayout(this.libraryLayout);
+    page.editing = false;
+    this._closeLibraryPanel(page);
+    this._setLibraryLayout(page.layout, page);
   }
   _libraryTabsHtml(edit, options, value, label) {
     return `<div class="ui-tabs library-edit-tabs" role="radiogroup" aria-label="${label}">${Object.entries(options).map(([ key, text ]) => `<button type="button" class="ui-tab${key === value ? ' active' : ''}" role="radio" aria-checked="${key === value}" data-edit="${edit}" data-value="${key}">${text}</button>`).join('')}</div>`;
@@ -3545,11 +3742,12 @@ class AdvancedMusicPlayer {
   _librarySelectHtml(edit, options, value, label) {
     return `<select class="ui-select library-edit-select" data-edit="${edit}" aria-label="${label}">${Object.entries(options).map(([ key, text ]) => `<option value="${key}"${key === value ? ' selected' : ''}>${text}</option>`).join('')}</select>`;
   }
-  _openLibraryPanel() {
+  _openLibraryPanel(page) {
     let panel = document.querySelector('.library-panel');
     if (!panel) {
-      panel = this._openFloatPanel('library-panel', 'Customize your Library', () => this.finishLibraryEditing());
-      this._bindLibraryPanel(panel);
+      panel = this._openFloatPanel('library-panel', page.spec.title, () => this.finishLibraryEditing(page));
+      panel.dataset.page = page.key;
+      this._bindLibraryPanel(panel, page);
       this._renderLibraryPanel(panel);
       this._placeFloatPanel(panel);
     } else {
@@ -3559,9 +3757,9 @@ class AdvancedMusicPlayer {
       preventScroll: true
     });
   }
-  _closeLibraryPanel() {
-    document.querySelector('.library-panel')?.remove();
-    this._spotlightLibrarySection(null);
+  _closeLibraryPanel(page) {
+    document.querySelector(`.library-panel[data-page="${page.key}"]`)?.remove();
+    this._spotlightLibrarySection(page, null);
   }
   _openFloatPanel(className, label, onClose) {
     const panel = UI.el('section', `float-panel ${className}`);
@@ -3638,10 +3836,11 @@ class AdvancedMusicPlayer {
     if (!panel) {
       return;
     }
-    const layout = this.libraryLayout;
+    const page = this.pages[panel.dataset.page];
+    const layout = page.layout;
     const scroll = panel.querySelector('.float-panel__body')?.scrollTop || 0;
     const shelf = panel.querySelector('.library-presets')?.scrollLeft || 0;
-    const head = this._buildFloatPanelHead(panel, 'Customize your Library', 'The page behind updates as you go.', 'data-edit="done"');
+    const head = this._buildFloatPanelHead(panel, page.spec.title, 'The page behind updates as you go.', 'data-edit="done"');
     const label = text => {
       const node = UI.el('h3', 'float-panel__label');
       node.textContent = text;
@@ -3649,8 +3848,8 @@ class AdvancedMusicPlayer {
     };
     const presets = UI.el('div', 'library-presets is-compact');
     presets.setAttribute('role', 'group');
-    presets.setAttribute('aria-label', 'Library layouts');
-    presets.append(...this._buildLibraryPresetCards());
+    presets.setAttribute('aria-label', page.spec.layouts);
+    presets.append(...this._buildLibraryPresetCards(null, page));
     const fields = Object.entries(AdvancedMusicPlayer.LIBRARY_LOOK).map(([ key, spec ]) => `<div class="library-panel__field"><span>${spec.label}</span>${this._libraryTabsHtml(key, spec.options, layout[key], spec.label)}</div>`).join('');
     const sections = UI.el('div', 'library-panel__sections');
     layout.sections.forEach((section, index) => sections.appendChild(this._buildLibraryPanelSection(section, index)));
@@ -3672,11 +3871,11 @@ class AdvancedMusicPlayer {
     presets.scrollLeft = shelf;
   }
   _buildLibraryPanelSection(section, index) {
-    const spec = AdvancedMusicPlayer.LIBRARY_SECTIONS[section.id];
+    const spec = this._sectionSpec(section.id);
     const card = UI.el('div', section.show ? 'library-panel__section' : 'library-panel__section is-hidden');
     card.dataset.id = section.id;
     const name = this.escapeHtml(this._librarySectionTitle(section));
-    const last = this.libraryLayout.sections.length - 1;
+    const last = this._sectionPage(section.id).layout.sections.length - 1;
     const icon = (edit, glyph, text, disabled) => `<button type="button" class="ui-btn ui-btn--ghost ui-btn--sm float-panel__icon" data-edit="${edit}" title="${text}" aria-label="${text}: ${name}"${disabled ? ' disabled' : ''}><i class="fas ${glyph}"></i></button>`;
     card.innerHTML = `<div class="library-panel__row"><i class="fas ${spec.icon} library-panel__glyph" aria-hidden="true"></i><input type="text" class="ui-input library-panel__name" data-edit="name" maxlength="40" autocomplete="off" spellcheck="false" title="Type to rename" aria-label="Name for ${spec.name}">${icon('up', 'fa-arrow-up', 'Move up', index === 0)}${icon('down', 'fa-arrow-down', 'Move down', index === last)}${icon('toggle', section.show ? 'fa-eye' : 'fa-eye-slash', section.show ? 'Hide' : 'Show', false)}</div>`;
     const input = card.querySelector('input');
@@ -3690,8 +3889,8 @@ class AdvancedMusicPlayer {
     }
     return card;
   }
-  _spotlightLibrarySection(id, reveal = false) {
-    const view = this.elements.songLibrary;
+  _spotlightLibrarySection(page, id, reveal = false) {
+    const view = this._pagePane(page);
     view?.querySelectorAll('.lib-sec.is-spotlit').forEach(node => node.classList.remove('is-spotlit'));
     const target = id ? view?.querySelector(`.compact-library-view > [data-library-section="${id}"]`) : null;
     target?.classList.add('is-spotlit');
@@ -3702,12 +3901,12 @@ class AdvancedMusicPlayer {
       });
     }
   }
-  _bindLibraryPanel(panel) {
-    const sectionOf = element => this.libraryLayout.sections.find(section => section.id === element.closest('.library-panel__section')?.dataset.id);
+  _bindLibraryPanel(panel, page) {
+    const sectionOf = element => page.layout.sections.find(section => section.id === element.closest('.library-panel__section')?.dataset.id);
     panel.addEventListener('click', e => {
       const preset = e.target.closest('[data-preset]');
       if (preset) {
-        this.applyLibraryPreset(preset.dataset.preset);
+        this.applyLibraryPreset(preset.dataset.preset, page);
         this._renderLibraryPanel(panel);
         this._focusLibraryEdit(null, 'preset', preset.dataset.preset);
         return;
@@ -3719,19 +3918,19 @@ class AdvancedMusicPlayer {
       const { edit, value } = control.dataset;
       const section = sectionOf(control);
       if (edit === 'done') {
-        this.finishLibraryEditing();
+        this.finishLibraryEditing(page);
         return;
       }
       if (edit === 'reset') {
-        this.libraryLayout = this._libraryPresetLayout('classic');
+        page.layout = this._libraryPresetLayout(page.spec.fallback, page);
       } else if (edit === 'surprise') {
-        this._surpriseLibraryLayout();
+        this._surpriseLibraryLayout(page);
       } else if (Object.hasOwn(AdvancedMusicPlayer.LIBRARY_LOOK, edit)) {
-        this.libraryLayout[edit] = value;
+        page.layout[edit] = value;
       } else if (!section) {
         return;
       } else if (edit === 'up' || edit === 'down') {
-        const sections = this.libraryLayout.sections;
+        const sections = page.layout.sections;
         const from = sections.indexOf(section);
         sections.splice(from, 1);
         sections.splice(from + (edit === 'up' ? -1 : 1), 0, section);
@@ -3740,14 +3939,14 @@ class AdvancedMusicPlayer {
       } else if (edit === 'style') {
         section.style = value;
       }
-      this._commitLibraryEdit(section?.id, edit, value);
+      this._commitLibraryEdit(page, section?.id, edit, value);
     });
     panel.addEventListener('change', e => {
       const edit = e.target.dataset.edit;
       if (edit === 'order' || edit === 'rows') {
         const section = sectionOf(e.target);
         section[edit] = e.target.value;
-        this._commitLibraryEdit(section.id, edit);
+        this._commitLibraryEdit(page, section.id, edit);
       }
     });
     panel.addEventListener('input', e => {
@@ -3756,11 +3955,11 @@ class AdvancedMusicPlayer {
       }
       const section = sectionOf(e.target);
       section.title = this._cleanLibraryTitle(e.target.value);
-      const shown = this.elements.songLibrary?.querySelector(`[data-library-section="${section.id}"] .lib-sec__name`);
+      const shown = this._pagePane(page)?.querySelector(`[data-library-section="${section.id}"] .lib-sec__name`);
       if (shown) {
         shown.textContent = this._librarySectionTitle(section);
       }
-      this._storeLibraryLayout();
+      this._storeLibraryLayout(page);
     });
     panel.addEventListener('keydown', e => {
       if (e.key === 'Enter' && e.target.dataset.edit === 'name') {
@@ -3768,16 +3967,16 @@ class AdvancedMusicPlayer {
         e.target.blur();
       }
     });
-    panel.addEventListener('pointerover', e => this._spotlightLibrarySection(e.target.closest('.library-panel__section')?.dataset.id));
-    panel.addEventListener('pointerleave', () => this._spotlightLibrarySection(null));
-    panel.addEventListener('focusin', e => this._spotlightLibrarySection(e.target.closest('.library-panel__section')?.dataset.id, true));
+    panel.addEventListener('pointerover', e => this._spotlightLibrarySection(page, e.target.closest('.library-panel__section')?.dataset.id));
+    panel.addEventListener('pointerleave', () => this._spotlightLibrarySection(page, null));
+    panel.addEventListener('focusin', e => this._spotlightLibrarySection(page, e.target.closest('.library-panel__section')?.dataset.id, true));
   }
-  _commitLibraryEdit(id, edit, value) {
-    this._setLibraryLayout(this.libraryLayout);
+  _commitLibraryEdit(page, id, edit, value) {
+    this._setLibraryLayout(page.layout, page);
     this._renderLibraryPanel();
     this._focusLibraryEdit(id, edit, value);
     if (id) {
-      this._spotlightLibrarySection(id, true);
+      this._spotlightLibrarySection(page, id, true);
     }
   }
   _focusLibraryEdit(id, edit, value) {
@@ -3807,16 +4006,19 @@ class AdvancedMusicPlayer {
       });
     }
   }
-  _surpriseLibraryLayout() {
+  _surpriseLibraryLayout(page) {
     const any = options => {
       const keys = Object.keys(options);
       return keys[Math.floor(Math.random() * keys.length)];
     };
-    const layout = this.libraryLayout;
+    const layout = page.layout;
     Object.entries(AdvancedMusicPlayer.LIBRARY_LOOK).forEach(([ key, spec ]) => {
       layout[key] = any(spec.options);
     });
     const rank = new Map(layout.sections.map(section => [ section.id, Math.random() ]));
+    if (page.spec.main) {
+      rank.set(page.spec.main, Math.random() * Math.min(...rank.values()));
+    }
     layout.sections.sort((a, b) => rank.get(a.id) - rank.get(b.id));
     const count = 2 + Math.floor(Math.random() * 3);
     layout.sections.forEach((section, index) => {
@@ -3824,9 +4026,9 @@ class AdvancedMusicPlayer {
     });
     const shown = layout.sections.filter(section => section.show);
     shown.forEach((section, index) => {
-      const spec = AdvancedMusicPlayer.LIBRARY_SECTIONS[section.id];
+      const spec = this._sectionSpec(section.id);
       const last = index === shown.length - 1;
-      section.style = any(last ? {
+      section.style = any(last && spec.styles.grid ? {
         grid: 1,
         list: 1
       } : spec.styles);
@@ -3839,13 +4041,13 @@ class AdvancedMusicPlayer {
     });
   }
   _librarySectionTitle(section) {
-    return section.title || AdvancedMusicPlayer.LIBRARY_SECTIONS[section.id].name;
+    return section.title || this._sectionSpec(section.id).name;
   }
   _cleanLibraryTitle(text) {
     return String(text).replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, 40);
   }
-  _libraryPresetLayout(key) {
-    const preset = AdvancedMusicPlayer.LIBRARY_PRESETS[key];
+  _libraryPresetLayout(key, page = this.pages.library) {
+    const preset = page.spec.presets[key];
     return this._normalizeLibraryLayout({
       ...preset.look,
       sections: preset.sections.map(([ id, style, order, rows ]) => ({
@@ -3855,10 +4057,10 @@ class AdvancedMusicPlayer {
         rows,
         show: true
       }))
-    });
+    }, page);
   }
   _libraryLayoutSection(id, item = {}, show = true) {
-    const spec = AdvancedMusicPlayer.LIBRARY_SECTIONS[id];
+    const spec = this._sectionSpec(id);
     const aliases = AdvancedMusicPlayer.LIBRARY_STYLE_ALIASES;
     const pick = (value, options) => typeof value === 'string' && Object.hasOwn(options, value) ? value : Object.keys(options)[0] || '';
     const style = pick(typeof item.style === 'string' && Object.hasOwn(aliases, item.style) ? aliases[item.style] : item.style, spec.styles);
@@ -3872,11 +4074,11 @@ class AdvancedMusicPlayer {
       title: typeof item.title === 'string' ? this._cleanLibraryTitle(item.title) : ''
     };
   }
-  _normalizeLibraryLayout(raw) {
+  _normalizeLibraryLayout(raw, page = this.pages.library) {
     if (!raw || typeof raw !== 'object' || !Array.isArray(raw.sections)) {
       return null;
     }
-    const specs = AdvancedMusicPlayer.LIBRARY_SECTIONS;
+    const specs = page.spec.sections;
     const sections = [];
     raw.sections.slice(0, 20).forEach(item => {
       if (item && typeof item === 'object' && typeof item.id === 'string' && Object.hasOwn(specs, item.id) && !sections.some(section => section.id === item.id)) {
@@ -3897,39 +4099,41 @@ class AdvancedMusicPlayer {
     layout.sections = sections;
     return layout;
   }
-  async loadLibraryLayout() {
-    const saved = await this.getSetting('libraryLayout');
-    this.libraryLayout = this._normalizeLibraryLayout(saved) || this._libraryPresetLayout('classic');
-    this.libraryLayoutChosen = saved !== undefined;
+  loadLibraryLayout() {
+    return Promise.all(Object.values(this.pages).map(async page => {
+      const saved = await this.getSetting(page.spec.setting);
+      page.layout = this._normalizeLibraryLayout(saved, page) || this._libraryPresetLayout(page.spec.fallback, page);
+      page.chosen = saved !== undefined;
+    }));
   }
-  _storeLibraryLayout() {
-    this.libraryLayoutChosen = true;
-    this.saveSetting('libraryLayout', JSON.parse(JSON.stringify(this.libraryLayout))).catch(error => console.warn('Could not save the library layout:', error));
+  _storeLibraryLayout(page) {
+    page.chosen = true;
+    this.saveSetting(page.spec.setting, JSON.parse(JSON.stringify(page.layout))).catch(error => console.warn('Could not save the page layout:', error));
   }
-  _setLibraryLayout(layout) {
-    this.libraryLayout = layout;
-    this._storeLibraryLayout();
-    this.renderLibraryView();
+  _setLibraryLayout(layout, page = this.pages.library) {
+    page.layout = layout;
+    this._storeLibraryLayout(page);
+    this._drawPage(page);
   }
-  _libraryPresetKey(layout = this.libraryLayout) {
+  _libraryPresetKey(page) {
     const keys = Object.keys(AdvancedMusicPlayer.LIBRARY_LOOK);
     const shape = item => keys.map(key => item[key]).join(' ') + '|' + item.sections.filter(section => section.show).map(({id, style, order, rows}) => `${id} ${style} ${order} ${style === 'grid' || style === 'list' ? rows : ''}`).join('|');
-    const current = shape(layout);
-    return Object.keys(AdvancedMusicPlayer.LIBRARY_PRESETS).find(key => shape(this._libraryPresetLayout(key)) === current) || null;
+    const current = shape(page.layout);
+    return Object.keys(page.spec.presets).find(key => shape(this._libraryPresetLayout(key, page)) === current) || null;
   }
-  applyLibraryPreset(key) {
-    const titles = new Map(this.libraryLayout.sections.map(section => [ section.id, section.title ]));
-    const layout = this._libraryPresetLayout(key);
+  applyLibraryPreset(key, page = this.pages.library) {
+    const titles = new Map(page.layout.sections.map(section => [ section.id, section.title ]));
+    const layout = this._libraryPresetLayout(key, page);
     layout.sections.forEach(section => {
       section.title = titles.get(section.id) || '';
     });
-    this._setLibraryLayout(layout);
+    this._setLibraryLayout(layout, page);
     this.renderLibraryLayoutPanel();
   }
-  _buildLibraryPresetCards(onPick = null) {
-    const current = this._libraryPresetKey();
-    const cards = Object.entries(AdvancedMusicPlayer.LIBRARY_PRESETS).map(([ key, preset ]) => {
-      const card = this._buildLibraryPresetCard(preset.name, preset.hint, this._libraryPresetLayout(key), key === current);
+  _buildLibraryPresetCards(onPick = null, page = this.pages.library) {
+    const current = this._libraryPresetKey(page);
+    const cards = Object.entries(page.spec.presets).map(([ key, preset ]) => {
+      const card = this._buildLibraryPresetCard(preset.name, preset.hint, this._libraryPresetLayout(key, page), key === current);
       card.dataset.preset = key;
       if (onPick) {
         card.addEventListener('click', () => onPick(key));
@@ -3937,7 +4141,7 @@ class AdvancedMusicPlayer {
       return card;
     });
     if (!current) {
-      cards.push(this._buildLibraryPresetCard('Custom', 'Your own arrangement', this.libraryLayout, true));
+      cards.push(this._buildLibraryPresetCard('Custom', 'Your own arrangement', page.layout, true));
     }
     return cards;
   }
@@ -3961,7 +4165,7 @@ class AdvancedMusicPlayer {
       l: 4
     }[layout.size] || 5) - (layout.shape === 'wide' ? 2 : 0);
     layout.sections.filter(section => section.show).forEach(section => {
-      const part = UI.el('span', `library-sketch__part library-sketch__part--${section.style} library-sketch__part--${section.id}`);
+      const part = UI.el('span', `library-sketch__part library-sketch__part--${section.style} library-sketch__part--${section.id.replace(/^pl(?=[A-Z])/, '').toLowerCase()}`);
       const fill = section.rows === 'fit' || section.rows === 'all';
       const rows = fill ? 6 : Number(section.rows) || 1;
       const count = {
@@ -3994,7 +4198,8 @@ class AdvancedMusicPlayer {
   }
   _setupLibraryLayout() {
     document.getElementById('libraryCustomizeBtn')?.addEventListener('click', () => this.customizeLibrary());
-    document.getElementById('customizeLibraryBtn')?.addEventListener('click', () => this.libraryEditing ? this.finishLibraryEditing() : this.customizeLibrary());
+    document.getElementById('customizeLibraryBtn')?.addEventListener('click', () => this.pages.library.editing ? this.finishLibraryEditing() : this.customizeLibrary());
+    document.getElementById('customizePlaylistsBtn')?.addEventListener('click', () => this.pages.playlists.editing ? this.finishLibraryEditing(this.pages.playlists) : this.customizeLibrary('playlists'));
   }
   _stableShuffle(list, store, key) {
     const rank = this[store] ||= new Map();
@@ -4054,7 +4259,7 @@ class AdvancedMusicPlayer {
     this._fillLibraryBody(section, body, entries, {
       tile: entry => entry.song ? this._buildSongShelfTile(entry.song) : this._buildPlaylistTile(entry.playlist, library, entry.playlist === favorites),
       chip: entry => entry.song ? this._buildSongChip(entry.song) : this._buildPlaylistChip(entry.playlist, library),
-      empty: AdvancedMusicPlayer.LIBRARY_SECTIONS.recent.empty
+      empty: this._sectionSpec('recent').empty
     });
     return shell;
   }
@@ -4183,7 +4388,7 @@ class AdvancedMusicPlayer {
   _buildPlaylistChip(playlist, library) {
     const cover = this._buildPlaylistCover(playlist, library);
     cover.classList.add('lib-chip__cover');
-    const chip = this._buildLibraryChip(cover, playlist.name, this._songCountText(playlist.songs.length));
+    const chip = this._buildLibraryChip(cover, playlist.name, playlist.mixLab ? this._mixBasisLabel(playlist) : this._songCountText(playlist.songs.length));
     chip.dataset.playlistId = playlist.id;
     chip.classList.toggle('is-playing', this.currentPlaylist?.id === playlist.id);
     this._bindPlaylistItem(chip, playlist);
@@ -4250,7 +4455,7 @@ class AdvancedMusicPlayer {
     this._fillLibraryBody(section, body, artists, {
       tile: artist => this._buildArtistTile(artist),
       chip: artist => this._buildArtistChip(artist),
-      empty: AdvancedMusicPlayer.LIBRARY_SECTIONS.artists.empty
+      empty: this._sectionSpec('artists').empty
     });
     return shell;
   }
@@ -4425,10 +4630,10 @@ class AdvancedMusicPlayer {
     tile.setAttribute('role', 'button');
     tile.classList.toggle('is-playing', this.currentPlaylist?.id === playlist.id);
     const cover = this._buildPlaylistCover(playlist, library);
-    const badge = isFavorites ? '<span class="playlist-tile-badge" title="Favourites"><i class="fas fa-star"></i></span>' : '';
+    const badge = isFavorites ? '<span class="playlist-tile-badge" title="Favourites"><i class="fas fa-star"></i></span>' : playlist.mixLab ? '<span class="playlist-tile-badge is-mix" title="Mix"><i class="fas fa-infinity"></i></span>' : '';
     const deleteBtn = isFavorites ? '' : '<button type="button" class="playlist-tile-btn delete-btn" title="Delete"><i class="fas fa-trash"></i></button>';
     cover.insertAdjacentHTML('beforeend', `<div class="playlist-shelf-play-overlay play-btn"><i class="fas ${playlist.songs.length ? 'fa-play' : 'fa-plus'}"></i></div>${badge}<div class="playlist-tile-actions"><button type="button" class="playlist-tile-btn edit-btn" title="Edit"><i class="fas fa-pen"></i></button>${deleteBtn}</div>`);
-    const meta = this._buildTileMeta(playlist.name, this._songCountText(playlist.songs.length));
+    const meta = this._buildTileMeta(playlist.name, playlist.mixLab ? this._mixBasisLabel(playlist) : this._songCountText(playlist.songs.length));
     meta.firstChild.title = playlist.name;
     tile.append(cover, meta);
     this._bindPlaylistItem(tile, playlist);
@@ -4443,8 +4648,9 @@ class AdvancedMusicPlayer {
       if (picks.length === 4) {
         break;
       }
-      if (!seen.has(song.videoId)) {
-        seen.add(song.videoId);
+      const key = this._entryKey(song);
+      if (!seen.has(key)) {
+        seen.add(key);
         picks.push(library.get(song.videoId) || song);
       }
     }
@@ -4502,7 +4708,7 @@ class AdvancedMusicPlayer {
   _rememberLibraryView() {
     const list = this.elements.songLibrary;
     const view = list.querySelector(':scope > .compact-library-view');
-    if (view && !this.libraryEditing) {
+    if (view && !this.pages.library.editing) {
       this._libraryReturn = {
         expanded: view.querySelector('.lib-sec.is-expanded')?.dataset.librarySection,
         scrollTop: list.scrollTop
@@ -6177,7 +6383,7 @@ class AdvancedMusicPlayer {
       icon: 'fa-music',
       size: 'md',
       className: 'welcome-modal',
-      onClose: () => this.libraryLayoutChosen || this._setLibraryLayout(this.libraryLayout)
+      onClose: () => this.pages.library.chosen || this._setLibraryLayout(this.libraryLayout)
     });
     const instructions = UI.el('div', 'welcome-instructions');
     this.loadInstructions(instructions);
@@ -6321,108 +6527,313 @@ class AdvancedMusicPlayer {
     if (!container) {
       return;
     }
+    const page = this.pages.playlists;
     const term = this.elements.playlistSearch ? this.elements.playlistSearch.value.trim() : '';
     const library = this._libraryByVideoId();
-    container.replaceChildren(term ? this._buildPlaylistResults(term, library) : this._buildPlaylistsHome(library));
+    const scrollTop = container.scrollTop;
+    page.cleanup?.();
+    container.classList.toggle('is-compact-view', !term);
+    if (term) {
+      page.editing = false;
+      page.expanded = null;
+      this._closeLibraryPanel(page);
+      container.replaceChildren(this._buildPlaylistResults(term, library));
+      return;
+    }
+    const view = UI.el('div', `compact-library-view ${this._libraryLookClasses(page.layout)}`);
+    const pass = this._startLibraryRender(view, page);
+    const hasMixes = this._savedMixes().length > 0;
+    const shown = page.layout.sections.filter(section => section.show && (page.editing || hasMixes || section.id !== 'plMixes'));
+    const expanded = shown.find(section => section.id === page.expanded);
+    if (expanded) {
+      const shell = this._buildLibrarySection({
+        ...expanded,
+        style: expanded.style === 'list' ? 'list' : 'grid',
+        rows: 'all'
+      });
+      shell.classList.add('is-expanded');
+      view.classList.add('has-expanded');
+      view.appendChild(shell);
+    } else {
+      page.expanded = null;
+      view.append(...shown.map(section => this._buildLibrarySection(section)));
+    }
+    if (shown.length === 0) {
+      const empty = UI.el('div', 'compact-empty-state', '<i class="fas fa-eye-slash"></i><span>Every part of this page is hidden.</span>');
+      if (!page.editing) {
+        empty.appendChild(UI.button('Customize this page', {
+          size: 'sm',
+          icon: 'fa-pen',
+          onClick: () => this.customizeLibrary('playlists')
+        }));
+      }
+      view.appendChild(empty);
+    }
+    container.replaceChildren(view);
+    pass();
+    container.scrollTop = scrollTop;
+  }
+  _savedMixes() {
+    return this._sortedPlaylists().filter(playlist => playlist.mixLab);
+  }
+  _playlistExpandButton(id, count) {
+    const page = this.pages.playlists;
+    const open = page.expanded === id;
+    const button = this._libraryHeadButton(open ? 'Show less' : 'Show all', open ? 'fa-chevron-up' : 'fa-chevron-down', () => {
+      page.expanded = open ? null : id;
+      this.renderPlaylists();
+      this.elements.playlistContainer.scrollTop = 0;
+    });
+    if (!open) {
+      button.hidden = true;
+      button.dataset.expandTotal = count;
+    }
+    return button;
+  }
+  _syncExpandButtons(view) {
+    view.querySelectorAll('[data-expand-total]').forEach(button => {
+      const body = button.closest('.lib-sec').querySelector('.lib-sec__body');
+      const row = body.querySelector('.lib-row');
+      const list = body.querySelector('.lib-grid, .lib-list');
+      button.hidden = row ? row.scrollWidth <= row.clientWidth + 1 : !list || Boolean(body.querySelector('.lib-sentinel')) || list.childElementCount >= Number(button.dataset.expandTotal);
+    });
+  }
+  _buildPlaylistGroup(section, playlists, { actions = [] } = {}) {
+    const library = this._libraryByVideoId();
+    const favorites = this.getFavoritesPlaylist();
+    const { shell, body } = this._buildLibraryShell(section, {
+      count: playlists.length,
+      actions: [ ...actions, this._playlistExpandButton(section.id, playlists.length) ]
+    });
+    const sortable = section.order === 'custom';
+    const item = (node, playlist) => {
+      node.draggable = sortable && playlist !== favorites;
+      return node;
+    };
+    this._fillLibraryBody(section, body, playlists, {
+      tile: playlist => item(this._buildPlaylistTile(playlist, library, playlist === favorites), playlist),
+      chip: playlist => item(this._buildPlaylistChip(playlist, library), playlist),
+      empty: this._sectionSpec(section.id).empty
+    });
+    if (sortable) {
+      this._bindPlaylistDrag(body);
+    }
+    return shell;
+  }
+  _buildPlaylistShelf(section) {
+    const favorites = this.getFavoritesPlaylist();
+    const mixesShown = this.pages.playlists.layout.sections.some(item => item.id === 'plMixes' && item.show);
+    const playlists = this._orderPlaylists(this._sortedPlaylists().filter(playlist => playlist !== favorites && !(mixesShown && playlist.mixLab)), section.order);
+    if (favorites) {
+      playlists.unshift(favorites);
+    }
+    if (playlists.length === 0) {
+      const { shell, body } = this._buildLibraryShell(section);
+      body.appendChild(this._buildPlaylistsEmpty());
+      return shell;
+    }
+    return this._buildPlaylistGroup(section, playlists);
+  }
+  _buildPlaylistsEmpty() {
+    const empty = UI.el('div', 'ui-empty playlists-empty', `<i class="fas fa-list"></i><strong>No playlists yet</strong><span>Start one from scratch, gather every song by one artist, or bring one in from YouTube.</span>`);
+    const actions = UI.el('div', 'playlists-empty-actions');
+    actions.append(UI.button('New playlist', {
+      variant: 'primary',
+      size: 'sm',
+      icon: 'fa-plus',
+      onClick: () => this.openNewPlaylistDialog()
+    }), UI.button('From artist', {
+      size: 'sm',
+      icon: 'fa-microphone-lines',
+      onClick: () => this.openArtistPlaylistDialog()
+    }), UI.button('From YouTube', {
+      size: 'sm',
+      icon: 'fab fa-youtube',
+      onClick: () => this.openYouTubePlaylistImport()
+    }));
+    empty.appendChild(actions);
+    return empty;
+  }
+  _buildMixesSection(section) {
+    return this._buildPlaylistGroup(section, this._orderPlaylists(this._savedMixes(), section.order), {
+      actions: [ this._libraryHeadButton('New mix', 'fa-plus', () => this.startNewMix()) ]
+    });
+  }
+  _onActivate(node, run) {
+    node.addEventListener('click', run);
+    node.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target === node) {
+        e.preventDefault();
+        run(e);
+      }
+    });
+    return node;
+  }
+  _buildRecentPlaylists(section) {
+    const playlists = this.recentlyPlayedPlaylists.map(item => this.playlists.find(playlist => playlist.id === item.id)).filter(Boolean);
+    return this._buildPlaylistGroup(section, playlists);
+  }
+  _buildMixStarter(section) {
+    const shell = UI.el('section', 'lib-sec lib-sec--banner mix-start', '<div class="mix-start__main"><span class="mix-start__icon" aria-hidden="true"><i class="fas fa-infinity"></i></span><div class="lib-banner__text"><h3 class="lib-sec__title"><span class="lib-sec__name"></span></h3><small class="lib-banner__sub">New songs picked from what you like. It keeps adding more for as long as you listen.</small></div><div class="mix-start__actions"></div></div><div class="mix-start__moods" role="group" aria-label="Start a mix from a mood"></div>');
+    shell.dataset.librarySection = section.id;
+    shell.querySelector('.lib-sec__name').textContent = this._librarySectionTitle(section);
+    const start = UI.button('Start a new mix', {
+      variant: 'primary',
+      icon: 'fa-play',
+      onClick: () => this.startNewMix()
+    });
+    start.dataset.mixStart = '';
+    shell.querySelector('.mix-start__actions').append(start, UI.button('Make a mixtape', {
+      variant: 'ghost',
+      icon: 'fa-record-vinyl',
+      onClick: () => this.openMixtape()
+    }));
+    shell.querySelector('.mix-start__moods').append(...AdvancedMusicPlayer.MIX_LAB_MOODS.map(mood => {
+      const chip = UI.el('button', 'mix-lab__starter');
+      chip.type = 'button';
+      chip.dataset.mixStart = '';
+      chip.title = `Start an endless ${mood} mix`;
+      chip.textContent = mood;
+      chip.addEventListener('click', () => this.startNewMix([ this.mixLabMoodSeed(mood) ]));
+      return chip;
+    }));
+    shell.querySelectorAll('[data-mix-start]').forEach(button => {
+      button.disabled = this._mixStarting;
+    });
+    return shell;
+  }
+  _buildPlaylistArtists(section) {
+    const order = section.order;
+    const artists = order === 'shuffle' ? this._stableShuffle([ ...this._artistIndex() ], '_shelfArtistRank', artist => artist.key) : [ ...this._artistIndex() ].sort((a, b) => order === 'name' ? this._compareText(a.name, b.name) : 0);
+    const { shell, body } = this._buildLibraryShell(section, {
+      count: artists.length,
+      actions: [ this._playlistExpandButton(section.id, artists.length) ]
+    });
+    const bind = (node, artist) => {
+      node.title = `Play ${artist.name}`;
+      node.dataset.artistKey = artist.key;
+      return this._onActivate(node, e => {
+        const action = e.target.closest('[data-artist-action]')?.dataset.artistAction;
+        if (action === 'mix') {
+          this.startNewMix([ this._artistMixSeed(artist.name) ]);
+        } else if (action === 'save') {
+          this.saveArtistPlaylist(artist);
+        } else {
+          this.playArtist(artist);
+        }
+      });
+    };
+    this._fillLibraryBody(section, body, artists, {
+      tile: artist => {
+        const { playlist, missing } = this._artistPlaylistState(artist);
+        const tile = this._buildArtistTile(artist);
+        const save = missing.length ? `<button type="button" class="playlist-tile-btn edit-btn" data-artist-action="save" title="${playlist ? `Add ${this._songCountText(missing.length)} to the playlist` : 'Save as a playlist'}"><i class="fas fa-plus"></i></button>` : '';
+        tile.firstChild.insertAdjacentHTML('beforeend', '<div class="playlist-shelf-play-overlay"><i class="fas fa-play"></i></div>');
+        tile.insertAdjacentHTML('beforeend', `<div class="playlist-tile-actions"><button type="button" class="playlist-tile-btn edit-btn" data-artist-action="mix" title="Start an endless mix like this artist"><i class="fas fa-infinity"></i></button>${save}</div>`);
+        return bind(tile, artist);
+      },
+      chip: artist => bind(this._buildArtistChip(artist), artist),
+      empty: this._sectionSpec(section.id).empty
+    });
+    return shell;
+  }
+  playArtist(artist) {
+    const { playlist, missing } = this._artistPlaylistState(artist);
+    if (playlist && missing.length === 0) {
+      this.playPlaylist(playlist.id);
+      return;
+    }
+    this._startPlaylist({
+      id: `artist-${artist.key}`,
+      name: artist.name,
+      songs: artist.songs.map(song => this._newPlaylistEntry(song))
+    });
+  }
+  openNewPlaylistMenu(anchor) {
+    const menu = UI.el('div', 'atp-menu', '<div class="atp-list"></div>');
+    menu.setAttribute('role', 'dialog');
+    menu.setAttribute('aria-label', 'New playlist');
+    const options = [ [ 'empty', 'fas fa-plus', 'Empty playlist', 'Name it, then add songs', () => this.openNewPlaylistDialog() ], [ 'mix', 'fas fa-infinity', 'Endless mix', 'Starts playing and never runs out', () => this.startNewMix() ], [ 'artist', 'fas fa-microphone-lines', 'From an artist', 'Every song of theirs you have', () => this.openArtistPlaylistDialog() ], [ 'youtube', 'fab fa-youtube', 'From YouTube', 'Paste a playlist link', () => this.openYouTubePlaylistImport() ] ];
+    menu.firstChild.append(...options.map(([ key, icon, name, hint, run ]) => {
+      const row = UI.el('button', 'atp-row atp-new', `<span class="atp-new-icon"><i class="${icon}"></i></span><span class="atp-text"><span class="atp-name">${name}</span><span class="atp-count">${hint}</span></span>`);
+      row.type = 'button';
+      row.dataset.new = key;
+      row.addEventListener('click', () => {
+        this._addMenu?.close();
+        run();
+      });
+      return row;
+    }));
+    if (this._openAnchoredMenu(menu, anchor)) {
+      menu.querySelector('.atp-row').focus();
+    }
   }
   _sortedPlaylists() {
     return this.playlists.map((playlist, index) => [ playlist, playlist.position ?? this.playlists.length + index ]).sort((a, b) => a[1] - b[1]).map(([playlist]) => playlist);
   }
-  _buildPlaylistsHome(library) {
-    const card = document.createElement('div');
-    card.className = 'playlists-shelf';
-    const favorites = this.getFavoritesPlaylist();
-    const playlists = this._sortedPlaylists().filter(p => p !== favorites);
-    if (favorites) {
-      playlists.unshift(favorites);
-    }
-    card.innerHTML = `<div class="shelf-header"><div class="discovery-header-left"><span class="shelf-title"><i class="fas fa-list"></i> Playlists</span><span class="discovery-count">${playlists.length}</span></div></div>`;
-    if (playlists.length === 0) {
-      const empty = UI.el('div', 'ui-empty playlists-empty', `<i class="fas fa-list"></i><strong>No playlists yet</strong><span>Start one from scratch, gather every song by one artist, or bring one in from YouTube.</span>`);
-      const actions = UI.el('div', 'playlists-empty-actions');
-      actions.append(UI.button('New playlist', {
-        variant: 'primary',
-        size: 'sm',
-        icon: 'fa-plus',
-        onClick: () => this.openNewPlaylistDialog()
-      }), UI.button('From artist', {
-        size: 'sm',
-        icon: 'fa-microphone-lines',
-        onClick: () => this.openArtistPlaylistDialog()
-      }), UI.button('From YouTube', {
-        size: 'sm',
-        icon: 'fab fa-youtube',
-        onClick: () => this.openYouTubePlaylistImport()
-      }));
-      empty.appendChild(actions);
-      card.appendChild(empty);
-      return card;
-    }
-    const grid = document.createElement('div');
-    grid.className = 'playlist-grid';
-    playlists.forEach(playlist => {
-      const tile = this._buildPlaylistTile(playlist, library, playlist === favorites);
-      tile.draggable = playlist !== favorites;
-      grid.appendChild(tile);
-    });
-    this._bindPlaylistGridDrag(grid);
-    card.appendChild(grid);
-    return card;
-  }
-  _bindPlaylistGridDrag(grid) {
+  _bindPlaylistDrag(body) {
+    const selector = '[data-playlist-id][draggable="true"]';
     let dragged = null;
-    let before = '';
-    const order = () => [ ...grid.children ].map(tile => tile.dataset.playlistId).join();
-    grid.addEventListener('dragstart', e => {
-      dragged = e.target.closest('.playlist-shelf-tile[draggable="true"]');
+    let before = null;
+    body.addEventListener('dragstart', e => {
+      dragged = e.target.closest(selector);
       if (!dragged) {
         return;
       }
-      before = order();
+      before = dragged.nextElementSibling;
       e.dataTransfer.effectAllowed = 'move';
       e.dataTransfer.setData('text/plain', dragged.dataset.playlistId);
       requestAnimationFrame(() => dragged?.classList.add('dragging'));
     });
-    grid.addEventListener('dragover', e => {
+    body.addEventListener('dragover', e => {
       if (!dragged) {
         return;
       }
       e.preventDefault();
       e.dataTransfer.dropEffect = 'move';
-      const over = e.target.closest('.playlist-shelf-tile[draggable="true"]');
+      const over = e.target.closest(selector);
       if (!over || over === dragged) {
         return;
       }
       const box = over.getBoundingClientRect();
       const next = e.clientX > box.left + box.width / 2 ? over.nextElementSibling : over;
       if (next !== dragged && next !== dragged.nextElementSibling) {
-        grid.insertBefore(dragged, next);
+        dragged.parentElement.insertBefore(dragged, next);
       }
     });
-    grid.addEventListener('drop', e => {
+    body.addEventListener('drop', e => {
       if (dragged) {
         e.preventDefault();
       }
     });
-    grid.addEventListener('dragend', () => {
+    body.addEventListener('dragend', () => {
       if (!dragged) {
         return;
       }
-      dragged.classList.remove('dragging');
+      const node = dragged;
       dragged = null;
-      if (order() === before) {
-        return;
+      node.classList.remove('dragging');
+      if (node.nextElementSibling !== before) {
+        this._movePlaylist(node.dataset.playlistId, node.nextElementSibling?.dataset.playlistId, node.previousElementSibling?.dataset.playlistId);
       }
-      [ ...grid.children ].forEach((tile, index) => {
-        const playlist = this.playlists.find(p => String(p.id) === tile.dataset.playlistId);
-        if (playlist) {
-          playlist.position = index;
-        }
-      });
-      this.savePlaylists().then(() => this._refreshLibrarySection('playlists', 'recent')).catch(error => {
-        console.error('Error saving playlist positions:', error);
-        alert('Failed to save playlist order. Please try again.');
-      });
+    });
+  }
+  _movePlaylist(id, nextId, previousId) {
+    const order = this._sortedPlaylists();
+    const find = key => order.findIndex(playlist => String(playlist.id) === key);
+    const from = find(id);
+    if (from === -1) {
+      return;
+    }
+    const [ playlist ] = order.splice(from, 1);
+    const next = find(nextId);
+    order.splice(next === -1 ? find(previousId) + 1 : next, 0, playlist);
+    order.forEach((item, index) => {
+      item.position = index;
+    });
+    this.savePlaylists().then(() => this._refreshLibrarySection('playlists', 'recent')).catch(error => {
+      console.error('Error saving playlist positions:', error);
+      this.showNotification('Couldn’t save the new order. Please try again.', 'error');
     });
   }
   _searchPlaylists(term, library) {
@@ -6725,7 +7136,7 @@ class AdvancedMusicPlayer {
     const isFavorites = playlist === this.getFavoritesPlaylist();
     const RESULT_LIMIT = 80;
     const dialog = UI.modal({
-      title: 'Edit playlist',
+      title: playlist.mixLab ? 'Edit mix' : 'Edit playlist',
       icon: 'fa-pen',
       size: 'xl',
       bodyClassName: 'ple-body',
@@ -6826,6 +7237,16 @@ class AdvancedMusicPlayer {
       nameInput.disabled = true;
       nameField.insertBefore(UI.el('p', 'ple-hint', 'Favorites keeps its name so it stays in step with your starred songs. Adding or removing a song here stars or unstars it.'), meta);
     }
+    if (playlist.mixLab) {
+      const row = UI.el('div', 'ple-dup ple-mix', `<div class="toggle-switch"><input type="checkbox" id="pleMixToggle" class="toggle-input"><label for="pleMixToggle" class="toggle-label"><span class="toggle-slider"></span></label></div><label for="pleMixToggle" class="ple-dup-text">Keep adding new songs while it plays</label>`);
+      const toggle = row.querySelector('input');
+      toggle.checked = !playlist.mixPaused;
+      toggle.addEventListener('change', () => {
+        playlist.mixPaused = !toggle.checked;
+        this._storeMix(playlist);
+      });
+      nameField.append(row, UI.el('p', 'ple-hint', 'Songs in a mix are temporary: they are not in your library, and they drop off some time after you have heard them. Press + on one to keep it.'));
+    }
     nameInput.addEventListener('input', () => showNote(nameError(nameInput.value.trim())));
     nameInput.addEventListener('change', commitName);
     nameInput.addEventListener('keydown', e => {
@@ -6874,10 +7295,11 @@ class AdvancedMusicPlayer {
       onClick: () => {
         const seen = new Set();
         this._editPlaylistSongs(playlist, playlist.songs.filter(entry => {
-          if (seen.has(entry.videoId)) {
+          const key = this._entryKey(entry);
+          if (seen.has(key)) {
             return false;
           }
-          seen.add(entry.videoId);
+          seen.add(key);
           return true;
         }));
       }
@@ -6968,7 +7390,7 @@ class AdvancedMusicPlayer {
         missing: artist ? artist.songs.filter(song => !counts.has(song.videoId)) : []
       };
     };
-    const rowTemplate = UI.el('div', 'ple-row', `<span class="ple-grip" aria-hidden="true"><i class="fas fa-grip-vertical"></i></span><span class="ple-index"></span><span class="ple-info"><span class="ple-title"></span><span class="ple-artist"></span></span><span class="ple-actions"><button type="button" class="ple-btn ple-play" title="Play from this song"><i class="fas fa-play"></i></button><button type="button" class="ple-btn ple-remove" title="Remove from playlist"><i class="fas fa-xmark"></i></button></span>`);
+    const rowTemplate = UI.el('div', 'ple-row', `<span class="ple-grip" aria-hidden="true"><i class="fas fa-grip-vertical"></i></span><span class="ple-index"></span><span class="ple-info"><span class="ple-title"></span><span class="ple-artist"></span></span><span class="ple-actions"><button type="button" class="ple-btn ple-keep" title="Add to your library" hidden><i class="fas fa-plus"></i></button><button type="button" class="ple-btn ple-play" title="Play from this song"><i class="fas fa-play"></i></button><button type="button" class="ple-btn ple-remove" title="Remove from playlist"><i class="fas fa-xmark"></i></button></span>`);
     rowTemplate.draggable = true;
     const rows = new WeakMap();
     const buildRow = entry => {
@@ -6978,6 +7400,7 @@ class AdvancedMusicPlayer {
       info.firstChild.textContent = song.name;
       info.lastChild.textContent = song.author || '';
       info.before(this._buildCoverImage(song, 'ple-art'));
+      row.querySelector('.ple-keep').hidden = song !== entry;
       return row;
     };
     const emptyList = UI.el('div', 'ui-empty ple-empty', `<i class="fas fa-music"></i><span>No songs yet. Add some from your library.</span>`);
@@ -6988,7 +7411,7 @@ class AdvancedMusicPlayer {
       const songs = playlist.songs;
       const byId = libraryNow().byId;
       counts.clear();
-      songs.forEach(entry => counts.set(entry.videoId, (counts.get(entry.videoId) || 0) + 1));
+      songs.forEach(entry => counts.set(this._entryKey(entry), (counts.get(this._entryKey(entry)) || 0) + 1));
       const count = songs.length;
       const key = [ ...counts.keys() ].slice(0, 4).join();
       if (key !== coverKey) {
@@ -7101,7 +7524,20 @@ class AdvancedMusicPlayer {
         return;
       }
       const index = Number(row.dataset.index);
-      if (button.classList.contains('ple-remove')) {
+      if (button.classList.contains('ple-keep')) {
+        const entry = playlist.songs[index];
+        button.disabled = true;
+        button.firstChild.className = 'fas fa-circle-notch fa-spin';
+        this.keepPlaylistSong(playlist, entry).then(() => {
+          rows.delete(entry);
+          if (this._playlistEditor?.dialog === dialog) {
+            this._playlistEditor.dirty = true;
+            syncMeta();
+            syncRows();
+            renderResults();
+          }
+        });
+      } else if (button.classList.contains('ple-remove')) {
         this._editPlaylistSongs(playlist, playlist.songs.filter((_, i) => i !== index));
       } else {
         dialog.close();
@@ -7263,6 +7699,43 @@ class AdvancedMusicPlayer {
       entryId: Date.now() + Math.random()
     };
   }
+  _entryKey(entry) {
+    return entry.videoId || entry.mixKey || entry.entryId;
+  }
+  async keepPlaylistSong(playlist, entry) {
+    try {
+      if (!entry.videoId) {
+        const row = await this.resolveMixLabTrack({
+          title: entry.name,
+          artist: entry.author,
+          searchKey: entry.searchKey
+        });
+        entry.videoId = row.yt_id;
+        this._storeMix(playlist);
+      }
+      if (!this._libraryByVideoId().has(entry.videoId)) {
+        let id = Date.now();
+        while (this.songLibrary.some(song => song.id === id)) {
+          id += 1;
+        }
+        await this.addImportedSongsOneByOne([ {
+          id,
+          name: entry.name,
+          author: entry.author || '',
+          videoId: entry.videoId,
+          favorite: false,
+          lyrics: '',
+          addedOn: new Date().toISOString()
+        } ]);
+        this._refreshLibraryAfterStars();
+        this.syncMixLabLibraryState();
+      }
+      this.showQueueNotification(`Added "${entry.name}" to your library`);
+    } catch (error) {
+      console.error('Could not keep a playlist song:', error);
+      this.showNotification(`Couldn’t add "${entry.name}". Please try again.`, 'error');
+    }
+  }
   downloadPlaylist(playlistId) {
     const playlist = this.playlists.find(p => p.id === playlistId);
     if (!playlist?.songs.length) {
@@ -7295,13 +7768,6 @@ class AdvancedMusicPlayer {
     }
   }
   openAddToPlaylistMenu(song, anchor) {
-    if (this._addMenu) {
-      const sameAnchor = this._addMenu.anchor === anchor;
-      this._addMenu.close();
-      if (sameAnchor) {
-        return;
-      }
-    }
     if (!song?.videoId || !anchor) {
       return;
     }
@@ -7322,7 +7788,7 @@ class AdvancedMusicPlayer {
     const createRow = UI.el('button', 'atp-row atp-new', `<span class="atp-new-icon"><i class="fas fa-plus"></i></span><span class="atp-name">New playlist</span>`);
     createRow.type = 'button';
     createRow.addEventListener('click', () => {
-      close();
+      this._addMenu?.close();
       this.openNewPlaylistDialog({
         songs: [ this._newPlaylistEntry(source) ]
       });
@@ -7384,6 +7850,18 @@ class AdvancedMusicPlayer {
       menu.appendChild(search);
     }
     menu.appendChild(list);
+    if (this._openAnchoredMenu(menu, anchor)) {
+      (search || createRow).focus();
+    }
+  }
+  _openAnchoredMenu(menu, anchor) {
+    if (this._addMenu) {
+      const sameAnchor = this._addMenu.anchor === anchor;
+      this._addMenu.close();
+      if (sameAnchor) {
+        return false;
+      }
+    }
     document.body.appendChild(menu);
     const box = anchor.getBoundingClientRect();
     const left = Math.min(Math.max(8, box.right - menu.offsetWidth), innerWidth - menu.offsetWidth - 8);
@@ -7421,7 +7899,7 @@ class AdvancedMusicPlayer {
       anchor: anchor,
       close: close
     };
-    (search || createRow).focus();
+    return true;
   }
   showUndoToast(message, onUndo) {
     document.querySelector('.undo-toast')?.remove();
@@ -7568,12 +8046,15 @@ class AdvancedMusicPlayer {
       this.showNotification('Couldn’t restore the playlist. Please try again.', 'error');
     });
   }
-  playPlaylist(playlistId, startIndex = 0) {
+  playPlaylist(playlistId, startIndex = null) {
     const playlist = this.playlists.find(p => p.id === playlistId);
     if (!playlist || !playlist.songs.length) {
       alert('Playlist is empty');
       return;
     }
+    this._startPlaylist(playlist, startIndex ?? (playlist.mixLab ? playlist.at : 0) ?? 0);
+  }
+  _startPlaylist(playlist, startIndex = 0) {
     this.currentPlaylist = playlist;
     this.currentSongIndex = Math.min(Math.max(startIndex, 0), playlist.songs.length - 1);
     if (this.temporarilySkippedSongs.size > 0) {
@@ -7644,11 +8125,11 @@ class AdvancedMusicPlayer {
   }
   async playSongById(videoId) {
     const request = this._playRequest = Symbol(videoId);
-    if (this.currentSong && this.currentSong.mixKey && this.currentPlaylist && this.currentPlaylist.mixLab) {
-      if (!videoId) {
-        this.playMixLabSong(this.currentSong);
-        return;
-      }
+    if (!videoId && this.currentSong?.mixKey) {
+      this.playMixLabSong(this.currentSong);
+      return;
+    }
+    if (this.currentPlaylist?.mixLab) {
       this.prepareMixLabAhead();
     }
     if (!videoId) {
@@ -7838,6 +8319,10 @@ class AdvancedMusicPlayer {
       return;
     }
     if (index === -1) {
+      if (this.currentPlaylist?.mixLab && !this.currentPlaylist.mixPaused) {
+        this._continueMix(this.currentPlaylist);
+        return;
+      }
       this._haltPlayback();
       return;
     }
@@ -9156,9 +9641,7 @@ class AdvancedMusicPlayer {
     }, 50);
   }
   switchTab(tabName) {
-    if (tabName !== 'library' && this.libraryEditing) {
-      this.finishLibraryEditing();
-    }
+    Object.values(this.pages).filter(page => page.spec.tab !== tabName).forEach(page => this.finishLibraryEditing(page));
     this.elements.tabs.forEach(tab => tab.classList.remove('active'));
     this.elements.tabPanes.forEach(pane => pane.classList.remove('active'));
     document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add('active');
@@ -10031,7 +10514,7 @@ class AdvancedMusicPlayer {
     };
   }
   saveRecentlyPlayedPlaylist(playlist) {
-    if (!this.db || !playlist || playlist.mixLab) {
+    if (!this.db || !playlist || !this.playlists.some(item => item.id === playlist.id)) {
       return;
     }
     const currentSong = playlist.songs[this.currentSongIndex];
@@ -10057,7 +10540,7 @@ class AdvancedMusicPlayer {
           recentlyPlayedPlaylists = recentlyPlayedPlaylists.slice(0, 20);
         }
         this.recentlyPlayedPlaylists = recentlyPlayedPlaylists;
-        this._refreshLibrarySection('recent');
+        this._refreshLibrarySection('recent', 'plRecent');
         store.put({
           type: 'playlists',
           items: recentlyPlayedPlaylists
@@ -16987,6 +17470,7 @@ class AdvancedMusicPlayer {
     }
     this.elements.findSongsDiv.style.display = 'flex';
     this.watchGlobalLibraryInset(true);
+    this.mixLab?.home.appendChild(this.mixLab.root);
     this.renderMixLab();
     document.getElementById('globalLibraryDebouncedSearchBar')?.focus();
     await this.loadRecommendations();
@@ -17003,6 +17487,9 @@ class AdvancedMusicPlayer {
     this.closeGlobalLibrarySongDetailCard();
     this.closeGlobalLibraryArtistSongsGrid();
     this.closeMixLabSuggestions();
+    if (document.querySelector('.playlist-manager.is-mixing')) {
+      document.getElementById('mixtapeHost').appendChild(this.mixLab.root);
+    }
   }
   getControlBarInset() {
     const bar = document.querySelector('.now-playing');
@@ -17042,6 +17529,12 @@ class AdvancedMusicPlayer {
       saved = [];
     }
     this.mixLab = {
+      root,
+      home: root.parentElement,
+      playlistToken: -1,
+      savedToken: -1,
+      savedId: null,
+      saving: false,
       input: document.getElementById('mixLabInput'),
       suggest: document.getElementById('mixLabSuggest'),
       pickedEl: document.getElementById('mixLabPicked'),
@@ -17083,6 +17576,8 @@ class AdvancedMusicPlayer {
     lab.input.addEventListener('blur', () => this.closeMixLabSuggestions());
     lab.suggest.addEventListener('mousedown', event => event.preventDefault());
     root.addEventListener('click', event => this.handleMixLabClick(event));
+    document.getElementById('mixtapeBtn').addEventListener('click', () => this.openMixtape());
+    document.getElementById('mixtapeBackBtn').addEventListener('click', () => this.closeMixtape());
   }
   cleanupMixLab() {
     const lab = this.mixLab;
@@ -17135,7 +17630,7 @@ class AdvancedMusicPlayer {
     };
   }
   mixLabSeedLabel(seed) {
-    return seed.kind === 'mood' ? seed.text : seed.name;
+    return seed.kind === 'mood' ? seed.label || seed.text : seed.name;
   }
   mixLabSeedThumbHtml(seed, className) {
     if (seed.kind === 'song' && seed.thumb) {
@@ -17153,7 +17648,7 @@ class AdvancedMusicPlayer {
         text: seed.text
       })));
     } catch (error) {
-      console.warn('Could not save Mix Lab picks:', error);
+      console.warn('Could not save the mixtape picks:', error);
     }
   }
   addMixLabSeed(seed) {
@@ -17162,7 +17657,7 @@ class AdvancedMusicPlayer {
       return false;
     }
     if (lab.seeds.length >= AdvancedMusicPlayer.MIX_LAB_MAX_SEEDS) {
-      this.showNotification(`Mix Lab takes up to ${AdvancedMusicPlayer.MIX_LAB_MAX_SEEDS} picks. Remove one to add another.`, 'error');
+      this.showNotification(`A mixtape takes up to ${AdvancedMusicPlayer.MIX_LAB_MAX_SEEDS} picks. Remove one to add another.`, 'error');
       return false;
     }
     lab.seeds.push(seed);
@@ -17379,6 +17874,8 @@ class AdvancedMusicPlayer {
       this.playMixLab(null, true);
     } else if (mixAction === 'next') {
       this.playNextSong();
+    } else if (mixAction === 'save') {
+      this.saveMixtape();
     } else if (mixAction === 'import') {
       this.importMixLabPlaylist();
     } else if (mixAction === 'share') {
@@ -17525,7 +18022,7 @@ class AdvancedMusicPlayer {
       tracks: tracks
     })).catch(error => {
       if (error.name !== 'AbortError') {
-        console.warn('Mix Lab could not use a pick:', seed, error);
+        console.warn('Mixtape could not use a pick:', seed, error);
       }
       return {
         seed: seed,
@@ -17670,39 +18167,233 @@ class AdvancedMusicPlayer {
       this.prefetchMixLabResolutions(picks, token);
     }
   }
-  async extendMixLabPlaylist(playlist) {
+  extendMixLabPlaylist(playlist) {
+    let refill = this._mixRefills.get(playlist);
+    if (!refill) {
+      refill = this._refillMix(playlist).finally(() => this._mixRefills.delete(playlist));
+      this._mixRefills.set(playlist, refill);
+    }
+    return refill;
+  }
+  async _findMixTracks(seeds, songs = [], past = []) {
+    const keys = songs.map(song => song.mixKey).filter(Boolean);
+    const known = new Set([ ...past, ...keys ]);
+    const outcomes = await this.fetchMixLabOutcomes(seeds);
+    const picks = this.rankMixLabTracks(outcomes, known);
+    if (picks.length < 8 && songs.length) {
+      const recent = [ ...new Set(songs.slice(-30).map(song => this.stripYouTubeTopicSuffix(song.author || '')).filter(Boolean)) ];
+      const drift = await this.fetchMixLabOutcomes(this._shuffleArray(recent).slice(0, 3).map(name => this._artistMixSeed(name)));
+      outcomes.push(...drift);
+      picks.push(...this.rankMixLabTracks(drift, new Set([ ...known, ...picks.map(track => track.key) ])));
+    }
+    return picks.length ? picks : this.rankMixLabTracks(outcomes, new Set(keys));
+  }
+  async _refillMix(playlist) {
     const lab = this.mixLab;
-    if (playlist.extending || playlist.exhausted) {
+    const picks = await this._findMixTracks(playlist.seeds, playlist.songs, playlist.past);
+    if (!picks.length) {
       return;
     }
-    playlist.extending = true;
+    playlist.songs.push(...picks.map(track => this.mixLabTrackSong(track)));
+    const dropped = this._trimMix(playlist);
+    if (playlist === lab.playlist && lab.playlistToken === lab.token && lab.status === 'ready') {
+      picks.forEach(track => lab.shown.add(track.key));
+      lab.results = [ ...lab.results.filter(track => !dropped.has(track.key)), ...picks ];
+      dropped.forEach(key => {
+        lab.rows.get(key)?.remove();
+        lab.rows.delete(key);
+      });
+      this.appendMixLabRows(picks);
+      this.updateMixLabSummary();
+      this.prefetchMixLabResolutions(picks, lab.token);
+    }
+    this._storeMix(playlist);
+    if (this._playlistEditor?.playlistId === playlist.id) {
+      this._playlistEditor.refresh();
+    }
+    if (this.currentPlaylist === playlist) {
+      this.updatePlayerUI();
+      if (this.isSidebarVisible) {
+        this.renderPlaylistSidebar();
+      }
+    }
+  }
+  _trimMix(playlist) {
+    const dropped = new Set();
+    const limit = this.currentSongIndex - AdvancedMusicPlayer.MIX_KEEP_PLAYED;
+    if (this.currentPlaylist !== playlist || playlist.songs.length <= AdvancedMusicPlayer.MIX_LENGTH || limit <= 0) {
+      return dropped;
+    }
+    const library = this._libraryByVideoId();
+    const current = playlist.songs[this.currentSongIndex];
+    playlist.songs = playlist.songs.filter((song, index) => {
+      const keep = index >= limit || !song.mixKey || Boolean(song.videoId && library.has(song.videoId));
+      if (!keep) {
+        dropped.add(song.mixKey);
+      }
+      return keep;
+    });
+    playlist.past = [ ...playlist.past || [], ...dropped ].slice(-300);
+    this.currentSongIndex = playlist.songs.indexOf(current);
+    playlist.at = this.currentSongIndex;
+    return dropped;
+  }
+  _storeMix(playlist) {
+    if (this.playlists.includes(playlist)) {
+      this.savePlaylist(playlist).catch(error => console.warn('Could not save a mix:', error));
+    }
+  }
+  async _continueMix(playlist) {
+    const from = this.currentSong;
     try {
-      const outcomes = await this.fetchMixLabOutcomes(playlist.seeds);
-      const picks = this.rankMixLabTracks(outcomes, new Set(playlist.songs.map(song => song.mixKey)));
-      if (!picks.length) {
-        playlist.exhausted = true;
+      await this.extendMixLabPlaylist(playlist);
+    } catch (error) {
+      console.warn('Could not add more songs to a mix:', error);
+    }
+    if (this.currentPlaylist !== playlist || this.currentSong !== from) {
+      return;
+    }
+    const next = this._playableIndex(1);
+    if (next === null) {
+      this._noPlayableSong();
+      return;
+    }
+    this._playSourceIndex(next === -1 ? 0 : next);
+  }
+  _artistMixSeed(name) {
+    return {
+      ...this.mixLabMoodSeed(`like ${name}`),
+      label: name
+    };
+  }
+  _mixBasisLabel(playlist) {
+    return playlist.seeds?.length ? `From ${this.mixLabBasisText(playlist.seeds)}` : 'Mix';
+  }
+  _autoMixSeeds() {
+    const byId = new Map(this.songLibrary.map(song => [ song.id, song ]));
+    const favorites = this._shuffleArray(this.songLibrary.filter(song => song.favorite)).slice(0, 2);
+    const recent = this._shuffleArray(this.recentlyPlayedSongs.map(item => byId.get(item.id)).filter(Boolean)).slice(0, 2);
+    const songs = [ ...new Set([ ...favorites, ...recent, ...this._shuffleArray([ ...this.songLibrary ]).slice(0, 4) ]) ].slice(0, 4);
+    if (songs.length) {
+      return songs.map(song => this.mixLabSongSeed(song));
+    }
+    return [ this.mixLabMoodSeed(this._shuffleArray([ ...AdvancedMusicPlayer.MIX_LAB_MOODS ])[0]) ];
+  }
+  _setMixStarting(starting) {
+    this._mixStarting = starting;
+    document.querySelectorAll('[data-mix-start]').forEach(button => {
+      button.disabled = starting;
+    });
+  }
+  async startNewMix(seeds = null) {
+    if (this._mixStarting) {
+      return;
+    }
+    this._setMixStarting(true);
+    this.showQueueNotification('Finding songs for your mix…');
+    try {
+      const picked = seeds || this._autoMixSeeds();
+      const tracks = await this._findMixTracks(picked);
+      if (!tracks.length) {
+        this.showNotification('Couldn’t find songs for this mix. Check your connection, or try another mood.', 'error');
         return;
       }
-      playlist.songs.push(...picks.map(track => this.mixLabTrackSong(track)));
-      if (playlist === lab.playlist && playlist.token === lab.token && lab.status === 'ready') {
-        picks.forEach(track => lab.shown.add(track.key));
-        lab.results.push(...picks);
-        this.appendMixLabRows(picks);
-        this.updateMixLabSummary();
-        this.prefetchMixLabResolutions(picks, lab.token);
+      const playlist = await this.createPlaylist(this.uniquePlaylistName(this.mixLabTitle(picked)), tracks.map(track => this.mixLabTrackSong(track)), {
+        mixLab: true,
+        seeds: picked,
+        past: [],
+        at: 0
+      });
+      this.prefetchMixLabResolutions(tracks, null);
+      if (!this.isAutoplayEnabled) {
+        this.toggleAutoplay();
       }
-      if (this.currentPlaylist === playlist) {
-        this.updatePlayerUI();
+      this.playPlaylist(playlist.id);
+    } catch (error) {
+      console.error('Could not start a mix:', error);
+      this.showNotification('Couldn’t start a mix. Please try again.', 'error');
+    } finally {
+      this._setMixStarting(false);
+    }
+  }
+  async saveMixtape() {
+    const lab = this.mixLab;
+    if (!lab.results.length || lab.saving || this._mixtapeSaved()) {
+      return;
+    }
+    lab.saving = true;
+    const token = lab.token;
+    try {
+      const played = lab.playlist && lab.playlistToken === token ? lab.playlist : null;
+      if (played) {
+        await this._mixRefills.get(played)?.catch(() => {});
+      }
+      const seeds = lab.basis.slice();
+      const songs = played ? played.songs : lab.results.map(track => this.mixLabTrackSong(track));
+      const active = played && this.currentPlaylist === played;
+      const saved = await this.createPlaylist(this.uniquePlaylistName(this.mixLabTitle(seeds)), songs, {
+        mixLab: true,
+        seeds,
+        past: played?.past || [],
+        at: active ? this.currentSongIndex : 0
+      });
+      if (lab.token === token) {
+        lab.playlist = saved;
+        lab.playlistToken = token;
+        lab.savedId = saved.id;
+        lab.savedToken = token;
+      }
+      if (active && this.currentPlaylist === played) {
+        this.currentPlaylist = saved;
         if (this.isSidebarVisible) {
           this.renderPlaylistSidebar();
         }
       }
+      this.syncMixLabPlayback();
+      this.showQueueNotification(`Saved "${saved.name}" to your playlists`);
+    } catch (error) {
+      console.error('Could not save the mix:', error);
+      this.showNotification('Couldn’t save this mix. Please try again.', 'error');
     } finally {
-      playlist.extending = false;
+      lab.saving = false;
+      this.syncMixLabImportButton();
     }
   }
+  _mixtapeSaved() {
+    const lab = this.mixLab;
+    return lab.savedToken === lab.token && this.playlists.some(playlist => playlist.id === lab.savedId);
+  }
+  openMixtape() {
+    const lab = this.mixLab;
+    if (!lab) {
+      return;
+    }
+    if (this.elements.findSongsDiv.style.display === 'flex') {
+      this.closeFindSongs();
+    }
+    this.finishLibraryEditing(this.pages.playlists);
+    this.switchTab('playlists');
+    const view = document.getElementById('mixtapeView');
+    view.parentElement.classList.add('is-mixing');
+    document.getElementById('mixtapeHost').appendChild(lab.root);
+    this.addDismissLayer(view, () => this.closeMixtape());
+    this.renderMixLab();
+    this.syncMixLabImportButton();
+    if (!lab.results.length && window.matchMedia('(hover: hover)').matches) {
+      lab.input.focus({
+        preventScroll: true
+      });
+      this.closeMixLabSuggestions();
+    }
+  }
+  closeMixtape() {
+    this.closeMixLabSuggestions();
+    document.getElementById('mixtapeView').parentElement.classList.remove('is-mixing');
+    this.mixLab.home.appendChild(this.mixLab.root);
+    this.renderPlaylists();
+  }
   revealMixLabResults() {
-    const container = this.mixLab.resultsEl.closest('.find-songs-main-content');
+    const container = this.mixLab.resultsEl.closest('.find-songs-main-content, .mixtape-view__body');
     if (!container) {
       return;
     }
@@ -17766,7 +18457,7 @@ class AdvancedMusicPlayer {
     const art = (covers.length === 4 ? covers : covers.slice(0, 1)).map(src => `<img src="${this.escapeHtml(src)}" alt="" decoding="async">`).join('');
     const title = this.escapeHtml(this.mixLabTitle(lab.basis));
     const notes = lab.notes.length ? `<p class="mix-lab__note">Nothing found for ${this.escapeHtml(lab.notes.join(', '))}, so ${lab.notes.length === 1 ? 'it was' : 'they were'} left out.</p>` : '';
-    el.innerHTML = `<div class="mix-lab-hero"><div class="mix-lab-hero__art${covers.length === 4 ? ' mix-lab-hero__art--grid' : ''}">${art}</div><div class="mix-lab-hero__info"><span class="mix-lab-hero__eyebrow">Mix</span><h4 class="mix-lab-hero__title">${title}</h4><p class="mix-lab-hero__meta">${this.escapeHtml(this.mixLabBasisText(lab.basis))}<span class="mix-lab-hero__dot" aria-hidden="true">·</span><span class="mix-lab-hero__summary">${this.mixLabSummaryText()}</span></p><div class="mix-lab-hero__actions"><button type="button" class="mix-lab-hero__play" data-mix-action="play" aria-label="Play mix" title="Play"><i class="fas fa-play"></i></button><button type="button" class="mix-lab-hero__next" data-mix-action="next" aria-label="Next song" title="Next song"><i class="fas fa-forward-step"></i></button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="shuffle"><i class="fas fa-shuffle"></i> Shuffle</button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="refresh"><i class="fas fa-rotate-right"></i> New picks</button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm mix-lab-hero__import" data-mix-action="import"></button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="share"><i class="fas fa-share-nodes"></i> Share</button></div></div></div>${notes}<div class="mix-lab-list__head" aria-hidden="true"><span>#</span><span>Title</span><span>From</span><span><i class="far fa-clock"></i></span><span></span></div><ol class="mix-lab-list"></ol>`;
+    el.innerHTML = `<div class="mix-lab-hero"><div class="mix-lab-hero__art${covers.length === 4 ? ' mix-lab-hero__art--grid' : ''}">${art}</div><div class="mix-lab-hero__info"><span class="mix-lab-hero__eyebrow">Mix</span><h4 class="mix-lab-hero__title">${title}</h4><p class="mix-lab-hero__meta">${this.escapeHtml(this.mixLabBasisText(lab.basis))}<span class="mix-lab-hero__dot" aria-hidden="true">·</span><span class="mix-lab-hero__summary">${this.mixLabSummaryText()}</span></p><div class="mix-lab-hero__actions"><button type="button" class="mix-lab-hero__play" data-mix-action="play" aria-label="Play mix" title="Play"><i class="fas fa-play"></i></button><button type="button" class="mix-lab-hero__next" data-mix-action="next" aria-label="Next song" title="Next song"><i class="fas fa-forward-step"></i></button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="shuffle"><i class="fas fa-shuffle"></i> Shuffle</button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="refresh"><i class="fas fa-rotate-right"></i> New picks</button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm mix-lab-hero__save" data-mix-action="save"></button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm mix-lab-hero__import" data-mix-action="import"></button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-mix-action="share"><i class="fas fa-share-nodes"></i> Share</button></div></div></div>${notes}<div class="mix-lab-list__head" aria-hidden="true"><span>#</span><span>Title</span><span>From</span><span><i class="far fa-clock"></i></span><span></span></div><ol class="mix-lab-list"></ol>`;
     this.appendMixLabRows(lab.results);
     this.syncMixLabImportButton();
     this.syncMixLabPlayback();
@@ -17777,13 +18468,19 @@ class AdvancedMusicPlayer {
     if (!button) {
       return;
     }
+    const save = lab.resultsEl.querySelector('.mix-lab-hero__save');
+    const saved = this._mixtapeSaved();
+    save.disabled = saved;
+    save.classList.toggle('is-saved', saved);
+    save.title = saved ? 'This mix is in your playlists' : 'Keep this mix in your playlists. It goes on adding songs, and your library stays as it is';
+    save.innerHTML = saved ? '<i class="fas fa-check"></i> Saved' : '<i class="fas fa-infinity"></i> Save mix';
     const importing = lab.importing && lab.importing.token === lab.token ? lab.importing : null;
     const imported = lab.importedToken === lab.token;
     button.disabled = Boolean(importing || imported || lab.importing);
     button.classList.toggle('is-busy', Boolean(importing));
     button.classList.toggle('is-saved', imported);
-    button.title = imported ? 'This mix is in your playlists' : 'Add every song to your library and save them as a playlist';
-    button.innerHTML = importing ? `<i class="fas fa-circle-notch fa-spin"></i> Importing ${importing.done} of ${importing.total}` : imported ? '<i class="fas fa-check"></i> Saved as playlist' : '<i class="fas fa-file-import"></i> Import as playlist';
+    button.title = imported ? 'These songs are in your library' : 'Add every song to your library and save them as a playlist';
+    button.innerHTML = importing ? `<i class="fas fa-circle-notch fa-spin"></i> Importing ${importing.done} of ${importing.total}` : imported ? '<i class="fas fa-check"></i> Imported' : '<i class="fas fa-file-import"></i> Import as playlist';
   }
   uniquePlaylistName(base) {
     const taken = new Set(this.playlists.map(playlist => playlist.name.toLowerCase()));
@@ -19085,7 +19782,7 @@ class AdvancedMusicPlayer {
         try {
           rows[index] = await this.resolveMixLabTrack(tracks[index]);
         } catch (error) {
-          console.warn('Mix Lab could not find a song to import:', tracks[index].title, error);
+          console.warn('Mixtape could not find a song to import:', tracks[index].title, error);
         }
         lab.importing.done += 1;
         this.syncMixLabImportButton();
@@ -19149,7 +19846,7 @@ class AdvancedMusicPlayer {
       const missing = tracks.length - entries.length;
       this.showNotification(`Saved "${name}" to your playlists with ${entries.length} songs${missing ? `, ${missing} couldn’t be found` : ''}`, 'success');
     } catch (error) {
-      console.error('Mix Lab import failed:', error);
+      console.error('Mixtape import failed:', error);
       this.showNotification('Couldn’t save this mix. Please try again.', 'error');
     } finally {
       lab.importing = null;
@@ -19226,7 +19923,7 @@ class AdvancedMusicPlayer {
         this.syncMixLabLibraryState();
       }
     } catch (error) {
-      console.warn('Mix Lab cache lookup failed:', error);
+      console.warn('Mixtape cache lookup failed:', error);
     }
   }
   async resolveMixLabTrack(track) {
@@ -19258,7 +19955,7 @@ class AdvancedMusicPlayer {
       }
       this.populateAddSongToLibraryModalFromGlobalLibrary(row, () => this.syncMixLabLibraryState());
     } catch (error) {
-      console.error('Mix Lab add failed:', error);
+      console.error('Mixtape add failed:', error);
       this.showNotification(`Couldn't find "${track.title}" on YouTube`, 'error');
     } finally {
       track.busy = null;
@@ -19283,6 +19980,7 @@ class AdvancedMusicPlayer {
         if (index < this.currentSongIndex) {
           this.currentSongIndex -= 1;
         }
+        this._storeMix(playlist);
         this.updatePlayerUI();
         if (this.isSidebarVisible) {
           this.renderPlaylistSidebar();
@@ -19308,7 +20006,7 @@ class AdvancedMusicPlayer {
   }
   isMixLabActive() {
     const lab = this.mixLab;
-    return Boolean(lab && lab.playlist && this.currentPlaylist === lab.playlist && lab.playlist.token === lab.token);
+    return Boolean(lab && lab.playlist && this.currentPlaylist === lab.playlist && lab.playlistToken === lab.token);
   }
   toggleMixLabPlayback() {
     if (this.isMixLabActive()) {
@@ -19341,11 +20039,11 @@ class AdvancedMusicPlayer {
       id: 'mix-lab',
       name: this.mixLabTitle(lab.basis),
       mixLab: true,
-      token: lab.token,
       seeds: lab.basis.slice(),
       songs: tracks.map(track => this.mixLabTrackSong(track))
     };
     lab.playlist = playlist;
+    lab.playlistToken = lab.token;
     this._endSongLoop();
     this.currentPlaylist = playlist;
     this.currentSongIndex = Math.max(0, key ? playlist.songs.findIndex(song => song.mixKey === key) : 0);
@@ -19358,7 +20056,6 @@ class AdvancedMusicPlayer {
     this._discordScheduleSend();
   }
   async playMixLabSong(song) {
-    const playlist = this.currentPlaylist;
     if (this.ytPlayer && this.ytPlayerReady && this.isPlaying && !this.isLocalPlayback) {
       try {
         this.ytPlayer.pauseVideo();
@@ -19375,7 +20072,7 @@ class AdvancedMusicPlayer {
         searchKey: song.searchKey
       });
     } catch (error) {
-      console.warn('Mix Lab could not find a song on YouTube:', song.name, error);
+      console.warn('Mixtape could not find a song on YouTube:', song.name, error);
       if (this.currentSong !== song) {
         return;
       }
@@ -19392,25 +20089,30 @@ class AdvancedMusicPlayer {
     }
     this.mixLabMisses = 0;
     song.videoId = song.videoId || row.yt_id;
-    if (this.currentSong === song && this.currentPlaylist === playlist) {
+    this._storeMix(this.currentPlaylist);
+    if (this.currentSong === song) {
       this.playSongById(song.videoId);
       this.updateCurrentSongDisplay();
     }
   }
   prepareMixLabAhead() {
     const playlist = this.currentPlaylist;
+    if (!this._queueSongPlaying()) {
+      playlist.at = this.currentSongIndex;
+      this._storeMix(playlist);
+    }
     const next = playlist.songs[this.currentSongIndex + 1];
-    if (next && !next.videoId) {
+    if (next?.mixKey && !next.videoId) {
       this.resolveMixLabTrack({
         title: next.name,
         artist: next.author,
         searchKey: next.searchKey
       }).then(row => {
         next.videoId = next.videoId || row.yt_id;
-      }).catch(error => console.warn('Mix Lab could not look up the next song:', error));
+      }).catch(error => console.warn('Mixtape could not look up the next song:', error));
     }
-    if (this.currentSongIndex >= playlist.songs.length - 3) {
-      this.extendMixLabPlaylist(playlist).catch(error => console.warn('Mix Lab could not add more songs:', error));
+    if (!playlist.mixPaused && this.currentSongIndex >= playlist.songs.length - 3) {
+      this.extendMixLabPlaylist(playlist).catch(error => console.warn('Mixtape could not add more songs:', error));
     }
   }
   syncMixLabPlayback() {
@@ -23879,7 +24581,7 @@ class AdvancedMusicPlayer {
   }
   cleanupDiscoveryObserver() {
     try {
-      this._libraryCleanup?.();
+      Object.values(this.pages).forEach(page => page.cleanup?.());
     } catch (error) {
       console.warn('Error disconnecting discovery observer:', error.message);
     }

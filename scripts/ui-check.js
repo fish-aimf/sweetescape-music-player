@@ -62,6 +62,33 @@ async function toolbarIcons(page) {
   bad.forEach(id => fail('toolbar', `#${id} shows no icon`));
 }
 
+async function playlistsTab(page, theme) {
+  const where = `playlists tab (${theme})`;
+  const shown = selector => page.locator(selector).first().isVisible();
+  await page.evaluate(() => musicPlayer.switchTab('playlists'));
+  await page.click('#mixtapeBtn');
+  await page.waitForTimeout(400);
+  if (!await shown('#mixLab')) fail(where, 'Mixtape did not open');
+  for (const selector of [ '#playlistSearch', '#newPlaylistBtn', '#playlistContainer' ]) {
+    if (await shown(selector)) fail(where, `${selector} still shows while Mixtape is open`);
+  }
+  await iconsRender(page, where);
+  await page.keyboard.press('Escape');
+  if (await shown('#mixtapeView') || !await shown('#playlistContainer')) fail(where, 'Esc did not go back to the playlists');
+  const painted = await page.evaluate(async () => {
+    const entry = { name: 'Kept', author: 'Someone', videoId: 'aaaaaaaaaaa', entryId: 1 };
+    await musicPlayer.addImportedSongsOneByOne([ { id: 1, name: 'Kept', author: 'Someone', videoId: 'aaaaaaaaaaa' } ]);
+    const playlist = await musicPlayer.createPlaylist('UI check', [ entry ]);
+    musicPlayer.openPlaylistEditModal(playlist.id);
+    const button = document.querySelector('.ple-list .ple-keep');
+    const visible = button.getClientRects().length > 0;
+    musicPlayer.closePlaylistModal();
+    return visible;
+  });
+  if (painted) fail(where, 'a song already in the library still offers to be added to it');
+  await page.evaluate(() => musicPlayer.switchTab('library'));
+}
+
 async function notificationsStack(page, theme) {
   const messages = [ 'First', 'Second is a longer message that has to wrap when the window is narrow, and it keeps going', 'Same', 'Same' ];
   for (const width of [ 1920, 1280, 400 ]) {
@@ -104,6 +131,7 @@ async function notificationsStack(page, theme) {
     await toolbarIcons(page);
     await iconsRender(page, `the main page (${theme})`);
     await pairedSpeedControls(page);
+    await playlistsTab(page, theme);
     await notificationsStack(page, theme);
     await page.evaluate(() => musicPlayer.handleOpenSettings());
     await page.waitForTimeout(300);

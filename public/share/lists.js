@@ -4,9 +4,9 @@ const FORMAT = 1;
 
 const MAX_QUEUE = 500;
 
-export function start(player, { kind, code = null } = {}) {
+export function start(player, { kind, code = null, seeds = null } = {}) {
   const mix = kind === 'mix';
-  return run(player, () => code === null ? (mix ? shareMix : shareQueue)(player) : (mix ? receiveMix : receiveQueue)(player, code));
+  return run(player, () => code === null ? (mix ? shareMix : shareQueue)(player, seeds) : (mix ? receiveMix : receiveQueue)(player, code));
 }
 
 async function shareQueue(player) {
@@ -129,9 +129,9 @@ async function receiveQueue(player, code) {
   playBtn.focus();
 }
 
-async function shareMix(player) {
+async function shareMix(player, saved) {
   const lab = player.mixLab;
-  const seeds = lab?.seeds?.length ? lab.seeds : lab?.basis || [];
+  const seeds = saved?.length ? saved : lab?.seeds?.length ? lab.seeds : lab?.basis || [];
   const m = seeds.map(seed => {
     if (seed.kind === 'mood') {
       return [ 'm', text(seed.text, 60) ];
@@ -140,7 +140,7 @@ async function shareMix(player) {
     return owned && VIDEO_ID.test(owned.videoId || '') ? [ 's', owned.videoId, text(owned.name), text(owned.author) ] : null;
   }).filter(Boolean);
   if (!m.length) {
-    fail(player, 'Pick songs or moods in Mix Lab first.');
+    fail(player, 'Pick songs or moods for a mixtape first.');
     return;
   }
   await showLink(player, {
@@ -152,7 +152,7 @@ async function shareMix(player) {
     title: 'Share mix',
     icon: 'fa-shuffle',
     shareTitle: 'SweetEscape mix',
-    intro: 'Anyone who opens this link gets a Mix Lab mix built from the same picks. The songs it finds are picked fresh each time.',
+    intro: 'Anyone who opens this link gets a mix built from the same picks. The songs it finds are picked fresh each time.',
     before: [ picks(m) ]
   });
 }
@@ -195,10 +195,10 @@ async function receiveMix(player, code) {
     title: 'Shared mix',
     icon: 'fa-shuffle'
   });
-  view.body.append(note('A Mix Lab mix built from these picks:'), picks(m), note(missing.length ? `${missing.length} of these songs ${missing.length === 1 ? 'is' : 'are'} not in your library yet. Mix Lab starts from songs in your library, so ${missing.length === 1 ? 'it is' : 'they are'} added when you open the mix.` : 'The songs it finds are picked fresh, so they may differ from what the sender heard.'));
-  const openBtn = UI.button('Open in Mix Lab', {
+  view.body.append(note('A mix built from these picks:'), picks(m), note(missing.length ? `${missing.length} of these songs ${missing.length === 1 ? 'is' : 'are'} not in your library yet. A mixtape starts from songs in your library, so ${missing.length === 1 ? 'it is' : 'they are'} added when you open the mix.` : 'The songs it finds are picked fresh, so they may differ from what the sender heard.'));
+  const openBtn = UI.button('Open in Mixtape', {
     variant: 'primary',
-    icon: 'fa-flask',
+    icon: 'fa-record-vinyl',
     onClick: async () => {
       view.close();
       state.busy = true;
@@ -238,6 +238,6 @@ async function openMix(player, m, missing) {
     return owned ? player.mixLabSongSeed(owned) : null;
   }).filter(Boolean);
   player.saveMixLabSeeds();
-  player.openFindSongs();
+  player.openMixtape();
   player.buildMixLab(false);
 }

@@ -35,7 +35,7 @@ const CUSTOM_DEFAULTS = {
 
 const KIND = Object.fromEntries([ [ 'boolean', 'allowDuplicates autoplay confirmLeave explorerFit isLooping isPlaylistLooping libraryListArtwork libraryReverseOrder librarySortAlphabetically listeningStatsEnabled visualizerEnabled backgroundAlbumArt' ], [ 'number', 'volume playbackSpeed recentlyPlayedLimit visualizerGain glassTint glassBlur glassSat backgroundDim backgroundBlur albumArtBlur albumArtSat' ], [ 'object', 'batterySaver dataSaver toolbarLayout searchHistory' ], [ 'array', 'sectionOrder' ] ].flatMap(([kind, keys]) => keys.split(' ').map(key => [ key, kind ])));
 
-const GROUPS = [ [ 'Theme', 'fa-palette', /^(themeMode|savedThemes|custom[A-Z])/ ], [ 'Appearance', 'fa-image', /^(surfaceStyle|glass|background|albumArt)/ ], [ 'Visualizer', 'fa-wave-square', /^visualizer/ ], [ 'Playback', 'fa-play', /^(volume|playbackSpeed|isLooping|isPlaylistLooping|autoplay|allowDuplicates)$/ ], [ 'Home & library', 'fa-house', /DisplayLimit$|^(recentlyPlayedLimit|sectionOrder|libraryLayout|librarySortAlphabetically|libraryReverseOrder|libraryListArtwork|explorerFit)$/ ], [ 'Layout', 'fa-table-columns', /^(toolbarLayout|controlBarVisible|controlsLayout|playlistSidebar|lyricsStageMode)/ ], [ 'Battery & data saver', 'fa-battery-half', /^(batterySaver|dataSaver)$/ ], [ 'Privacy', 'fa-user-shield', /^(confirmLeave|searchHistory|listeningStatsEnabled|faviconDisguise)$/ ], [ 'Keyboard shortcuts', 'fa-keyboard', /^keybinds$/ ] ];
+const GROUPS = [ [ 'Theme', 'fa-palette', /^(themeMode|savedThemes|custom[A-Z])/ ], [ 'Appearance', 'fa-image', /^(surfaceStyle|glass|background|albumArt)/ ], [ 'Visualizer', 'fa-wave-square', /^visualizer/ ], [ 'Playback', 'fa-play', /^(volume|playbackSpeed|isLooping|isPlaylistLooping|autoplay|allowDuplicates)$/ ], [ 'Home & library', 'fa-house', /DisplayLimit$|^(recentlyPlayedLimit|sectionOrder|libraryLayout|playlistsLayout|librarySortAlphabetically|libraryReverseOrder|libraryListArtwork|explorerFit)$/ ], [ 'Layout', 'fa-table-columns', /^(toolbarLayout|controlBarVisible|controlsLayout|playlistSidebar|lyricsStageMode)/ ], [ 'Battery & data saver', 'fa-battery-half', /^(batterySaver|dataSaver)$/ ], [ 'Privacy', 'fa-user-shield', /^(confirmLeave|searchHistory|listeningStatsEnabled|faviconDisguise)$/ ], [ 'Keyboard shortcuts', 'fa-keyboard', /^keybinds$/ ] ];
 
 export function start(player, { kind = 'settings', code = null } = {}) {
   const scope = kind === 'theme' ? 'theme' : 'settings';
@@ -120,6 +120,9 @@ function cleanSetting(player, key, value) {
   }
   if (key === 'libraryLayout') {
     return player._normalizeLibraryLayout(value) || undefined;
+  }
+  if (key === 'playlistsLayout') {
+    return player._normalizeLibraryLayout(value, player.pages.playlists) || undefined;
   }
   if (key === 'searchHistory') {
     return isPlain(value) ? {

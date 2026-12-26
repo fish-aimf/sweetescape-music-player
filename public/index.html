@@ -239,17 +239,19 @@
                            <div class="library-search-wrap">
                               <input type="text" id="playlistSearch" placeholder="Search playlists, songs or artists..." autocomplete="off">
                            </div>
-                           <button id="newPlaylistBtn" class="playlist-tool-btn" title="Make an empty playlist">
-                           <i class="fas fa-plus"></i><span>New playlist</span>
+                           <button id="mixtapeBtn" class="playlist-tool-btn" title="Pick songs, moods or artists and get a mix of new songs">
+                           <i class="fas fa-record-vinyl"></i><span>Mixtape</span>
                            </button>
-                           <button id="artistPlaylistBtn" class="playlist-tool-btn" title="Make a playlist of every song by one artist">
-                           <i class="fas fa-microphone-lines"></i><span>From artist</span>
+                           <button id="newPlaylistBtn" class="playlist-tool-btn" title="New playlist: empty, an endless mix, from an artist or from YouTube" aria-haspopup="dialog">
+                           <i class="fas fa-plus"></i><span>New</span>
                            </button>
-                           <button id="youtubePlaylistBtn" class="playlist-tool-btn" title="Import a playlist from YouTube">
-                           <i class="fab fa-youtube"></i><span>From YouTube</span>
-                           </button>
+                           <button type="button" id="customizePlaylistsBtn" class="playlist-tool-btn" title="Customize this page" aria-label="Customize this page"><i class="fas fa-sliders"></i></button>
                         </div>
                         <div id="playlistContainer" class="playlist-container">
+                        </div>
+                        <div id="mixtapeView" class="mixtape-view">
+                           <button type="button" id="mixtapeBackBtn" class="ui-btn ui-btn--ghost ui-btn--sm mixtape-view__back" title="Back to your playlists (Esc)"><i class="fas fa-arrow-left"></i> Playlists</button>
+                           <div id="mixtapeHost" class="mixtape-view__body"></div>
                         </div>
                      </div>
                   </div>
@@ -1069,7 +1071,7 @@
                      </div>
                      <div class="setting-group">
                         <label>Share What's Playing:</label>
-                        <p class="setting-description">A queue link plays the same songs in the same order, without adding them to a library. A mix link rebuilds your Mix Lab picks.</p>
+                        <p class="setting-description">A queue link plays the same songs in the same order, without adding them to a library. A mix link rebuilds your Mixtape picks.</p>
                         <div class="settings-actions">
                            <button type="button" id="shareQueueBtn" class="ui-btn"><i class="fas fa-list-ol"></i> Share queue</button>
                            <button type="button" id="shareMixBtn" class="ui-btn"><i class="fas fa-shuffle"></i> Share mix</button>
@@ -1216,7 +1218,7 @@
                <div id="globalLibraryArtistSongsGrid" class="global-library-artist-songs-grid"></div>
                <section id="mixLab" class="mix-lab" aria-labelledby="mixLabTitle">
                   <div class="mix-lab__head">
-                     <h3 id="mixLabTitle" class="mix-lab__title">Mix Lab</h3>
+                     <h3 id="mixLabTitle" class="mix-lab__title">Mixtape</h3>
                      <p class="mix-lab__subtitle">Start from songs you like or a mood, and play a mix of songs that aren't in your library yet.</p>
                   </div>
                   <div class="mix-lab__composer">
