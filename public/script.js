@@ -644,6 +644,7 @@ class AdvancedMusicPlayer {
     list: 3
   };
   static LIBRARY_CHIP_PANE = 34;
+  static WHOLE_LIST_ROWS = 60;
   static LIBRARY_LOOK = {
     size: {
       label: 'Covers',
@@ -3706,7 +3707,6 @@ class AdvancedMusicPlayer {
     const expanded = UI.el('div', 'lib-expanded');
     const list = songs();
     const look = art || (this.libraryListArtwork ? 'mini' : null);
-    expanded.append(...list.map(song => this.createSongElement(song, look)));
     let body = shell.querySelector('.lib-sec__body');
     if (!body) {
       body = UI.el('div', 'lib-sec__body');
@@ -3716,29 +3716,155 @@ class AdvancedMusicPlayer {
     body.classList.remove('is-clipped');
     body.replaceChildren(expanded);
     this.elements.songLibrary.scrollTop = 0;
-    if (look === 'mini') {
-      this._watchMiniCovers(expanded, list);
-    }
+    this._mountSongRows(expanded, list, look);
   }
-  _watchMiniCovers(expanded, songs) {
-    const covers = new Map(songs.map((song, index) => [ expanded.children[index].firstElementChild, song ]));
-    const observer = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
-      if (isIntersecting) {
-        this._fillMiniCover(target, covers.get(target));
-      } else {
-        this._clearMiniCover(target);
+  _mountSongRows(host, songs, art) {
+    const pane = this.elements.songLibrary;
+    const all = songs.length <= AdvancedMusicPlayer.WHOLE_LIST_ROWS;
+    const rows = new Map();
+    let tops = null;
+    let size = '';
+    let anchor = null;
+    let frame = 0;
+    host.setAttribute('role', 'list');
+    host.style.position = 'relative';
+    host.style.overflowAnchor = 'none';
+    const sizeKey = () => `${host.clientWidth} ${this._rootFontSize()}`;
+    const indexAt = y => {
+      let low = 0;
+      let high = songs.length - 1;
+      while (low < high) {
+        const middle = low + high + 1 >> 1;
+        if (tops[middle] <= y) {
+          low = middle;
+        } else {
+          high = middle - 1;
+        }
       }
-    }), {
-      root: this.elements.songLibrary,
-      rootMargin: '300px 0px'
+      return low;
+    };
+    const offset = () => pane.getBoundingClientRect().top - host.getBoundingClientRect().top;
+    const measure = () => {
+      size = sizeKey();
+      tops = this._measureSongRows(host, songs, art);
+      host.style.height = `${tops[songs.length]}px`;
+      rows.forEach((row, index) => {
+        row.style.top = `${tops[index]}px`;
+      });
+      if (anchor && pane.scrollTop > 0) {
+        pane.scrollTop += tops[anchor.index] + anchor.shift - offset();
+      }
+    };
+    const draw = () => {
+      if (!host.clientWidth) {
+        return;
+      }
+      if (size !== sizeKey()) {
+        measure();
+      }
+      const view = offset();
+      const spare = Math.max(pane.clientHeight / 2, 240);
+      const top = indexAt(view);
+      const start = all ? 0 : indexAt(view - spare);
+      const end = all ? songs.length : indexAt(view + pane.clientHeight + spare) + 1;
+      anchor = {
+        index: top,
+        shift: view - tops[top]
+      };
+      const focused = host.contains(document.activeElement) ? document.activeElement.closest('.song-item') : null;
+      rows.forEach((row, index) => {
+        if ((index < start || index >= end) && row !== focused) {
+          observer.unobserve(row);
+          if (art === 'mini') {
+            this._clearMiniCover(row.firstElementChild);
+          }
+          row.remove();
+          rows.delete(index);
+        }
+      });
+      let next = host.firstElementChild;
+      if (next && Number(next.getAttribute('aria-posinset')) <= start) {
+        next = next.nextElementSibling;
+      }
+      for (let index = start; index < end; index++) {
+        const old = rows.get(index);
+        if (old) {
+          next = old.nextElementSibling;
+          continue;
+        }
+        const row = this.createSongElement(songs[index], art);
+        row.setAttribute('role', 'listitem');
+        row.setAttribute('aria-setsize', songs.length);
+        row.setAttribute('aria-posinset', index + 1);
+        row.style.cssText = `position:absolute;left:0;right:0;top:${tops[index]}px;`;
+        if (art === 'mini') {
+          this._fillMiniCover(row.firstElementChild, songs[index], all);
+        }
+        host.insertBefore(row, next);
+        rows.set(index, row);
+        observer.observe(row);
+      }
+    };
+    const resized = row => {
+      const index = Number(row.getAttribute('aria-posinset')) - 1;
+      const height = row.getBoundingClientRect().height;
+      return height > 0 && Math.abs(tops[index + 1] - tops[index] - height - tops.gap) > 0.5;
+    };
+    const observer = new ResizeObserver(entries => {
+      if (entries.some(entry => entry.target === pane)) {
+        draw();
+      } else if (!frame && entries.some(entry => entry.target.isConnected && resized(entry.target))) {
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          if (host.clientWidth) {
+            measure();
+            draw();
+          }
+        });
+      }
     });
-    covers.forEach((song, cover) => observer.observe(cover));
+    draw();
+    observer.observe(pane);
+    pane.addEventListener('scroll', draw, {
+      passive: true
+    });
     this.pages.library.render?.observers.push({
-      body: expanded,
-      disconnect: () => observer.disconnect()
+      body: host,
+      disconnect: () => {
+        cancelAnimationFrame(frame);
+        observer.disconnect();
+        pane.removeEventListener('scroll', draw);
+      }
     });
   }
-  _fillMiniCover(cover, song) {
+  _measureSongRows(host, songs, art) {
+    const sizer = UI.el('div');
+    sizer.style.cssText = 'position:absolute;top:0;left:0;right:0;visibility:hidden;pointer-events:none;';
+    host.appendChild(sizer);
+    const sides = new Map();
+    const sideOf = song => {
+      const kind = !!this._songDownloadBtnHtml(song);
+      if (!sides.has(kind)) {
+        const sample = this.createSongElement(song);
+        sizer.appendChild(sample);
+        const box = sample.querySelector('.song-item-right').getBoundingClientRect();
+        sides.set(kind, `<div class="song-item-right" style="width:${box.width}px;height:${box.height}px"></div>`);
+        sample.remove();
+      }
+      return sides.get(kind);
+    };
+    const look = art ? ` song-item--${art === 'mini' ? 'thumb' : art}` : '';
+    const cover = art ? `<span class="song-item-art${art === 'mini' ? ' is-mini' : ''}"></span>` : '';
+    sizer.innerHTML = songs.map(song => `<div class="song-item${look}">${cover}${this._songNameHtml(song, art)}${sideOf(song)}</div>`).join('');
+    const tops = new Float64Array(songs.length + 1);
+    tops.gap = parseFloat(getComputedStyle(sizer.firstElementChild).marginBottom) || 0;
+    [ ...sizer.children ].forEach((row, index) => {
+      tops[index + 1] = tops[index] + row.getBoundingClientRect().height + tops.gap;
+    });
+    sizer.remove();
+    return tops;
+  }
+  _fillMiniCover(cover, song, lazy = false) {
     if (cover.firstChild) {
       return;
     }
@@ -3753,6 +3879,7 @@ class AdvancedMusicPlayer {
     }
     const img = document.createElement('img');
     img.alt = '';
+    img.loading = lazy ? 'lazy' : 'eager';
     img.decoding = 'async';
     img.draggable = false;
     img.classList.toggle('is-boxed', !!id);
@@ -4900,7 +5027,7 @@ class AdvancedMusicPlayer {
     }
     const isFav = song.favorite;
     const indicatorsHtml = this._songIndicatorsHtml(song);
-    songElement.innerHTML = `\n\t        <span class="song-name" data-song-id="${this.escapeHtml(song.id)}">\n\t            ${art ? `<span class="song-item-title">${this.escapeHtml(song.name)}</span>` : this.escapeHtml(song.name)}\n\t            ${song.author ? `<small class="song-author">by ${this.escapeHtml(song.author)}</small>` : ''}\n\t        </span>\n\t        <div class="song-item-right">\n\t            ${indicatorsHtml}\n\t            <div class="song-actions">\n\t                <button class="song-card-btn favorite-btn" data-song-id="${this.escapeHtml(song.id)}" title="${isFav ? 'Unfavourite' : 'Favourite'}">\n\t                    <i class="${isFav ? 'fas fa-star' : 'far fa-star'}"></i>\n\t                </button>\n\t                <button class="song-card-btn play-btn" data-song-id="${this.escapeHtml(song.id)}" title="Play">\n\t                    <i class="fas fa-play"></i>\n\t                </button>\n\t                <button class="song-card-btn playlist-add-btn" data-song-id="${this.escapeHtml(song.id)}" title="Add to playlist">\n\t                    <i class="fas fa-plus"></i>\n\t                </button>${this._songDownloadBtnHtml(song)}\n\t                <button class="song-card-btn delete-btn" data-song-id="${this.escapeHtml(song.id)}" title="Delete">\n\t                    <i class="fas fa-trash"></i>\n\t                </button>\n\t                <button class="song-card-btn edit-btn" data-song-id="${this.escapeHtml(song.id)}" title="Edit">\n\t                    <i class="fas fa-pen"></i>\n\t                </button>\n\t            </div>\n\t        </div>\n\t    `;
+    songElement.innerHTML = `\n\t        ${this._songNameHtml(song, art)}\n\t        <div class="song-item-right">\n\t            ${indicatorsHtml}\n\t            <div class="song-actions">\n\t                <button class="song-card-btn favorite-btn" data-song-id="${this.escapeHtml(song.id)}" title="${isFav ? 'Unfavourite' : 'Favourite'}">\n\t                    <i class="${isFav ? 'fas fa-star' : 'far fa-star'}"></i>\n\t                </button>\n\t                <button class="song-card-btn play-btn" data-song-id="${this.escapeHtml(song.id)}" title="Play">\n\t                    <i class="fas fa-play"></i>\n\t                </button>\n\t                <button class="song-card-btn playlist-add-btn" data-song-id="${this.escapeHtml(song.id)}" title="Add to playlist">\n\t                    <i class="fas fa-plus"></i>\n\t                </button>${this._songDownloadBtnHtml(song)}\n\t                <button class="song-card-btn delete-btn" data-song-id="${this.escapeHtml(song.id)}" title="Delete">\n\t                    <i class="fas fa-trash"></i>\n\t                </button>\n\t                <button class="song-card-btn edit-btn" data-song-id="${this.escapeHtml(song.id)}" title="Edit">\n\t                    <i class="fas fa-pen"></i>\n\t                </button>\n\t            </div>\n\t        </div>\n\t    `;
     if (art === 'mini') {
       const cover = UI.el('span', 'song-item-art is-mini');
       cover.dataset.songId = song.id;
@@ -4921,6 +5048,9 @@ class AdvancedMusicPlayer {
       songElement.prepend(img);
     }
     return songElement;
+  }
+  _songNameHtml(song, art) {
+    return `<span class="song-name" data-song-id="${this.escapeHtml(song.id)}">\n\t            ${art ? `<span class="song-item-title">${this.escapeHtml(song.name)}</span>` : this.escapeHtml(song.name)}\n\t            ${song.author ? `<small class="song-author">by ${this.escapeHtml(song.author)}</small>` : ''}\n\t        </span>`;
   }
   _songIndicatorsHtml(song) {
     const badges = (song.lyrics?.trim() ? '<span class="song-lyrics-indicator" title="Has lyrics"><i class="fas fa-closed-captioning"></i></span>' : '') + (song.localFileHandle ? '<span class="song-dl-indicator" title="Downloaded"><i class="fas fa-download"></i></span>' : '') + (song.favorite ? '<span class="song-fav-indicator" title="Favourited"><i class="fas fa-star"></i></span>' : '');
@@ -5940,7 +6070,7 @@ class AdvancedMusicPlayer {
         if (songItem) {
           const nameSpan = songItem.querySelector('.song-name');
           if (nameSpan) {
-            nameSpan.childNodes[0].textContent = newName;
+            (nameSpan.querySelector('.song-item-title') || nameSpan.childNodes[0]).textContent = newName;
             let authorEl = nameSpan.querySelector('.song-author');
             if (newAuthor) {
               if (!authorEl) {
