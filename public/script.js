@@ -14679,11 +14679,7 @@ class AdvancedMusicPlayer {
     if (!v.canvas) {
       return;
     }
-    v.ctx = v.canvas.getContext('2d', {
-      alpha: true,
-      desynchronized: true,
-      willReadFrequently: true
-    });
+    v.ctx = v.canvas.getContext('2d');
     if (!v.ctx) {
       return;
     }
@@ -15206,9 +15202,7 @@ class AdvancedMusicPlayer {
       const sprite = document.createElement('canvas');
       sprite.width = size;
       sprite.height = size;
-      const ctx = sprite.getContext('2d', {
-        willReadFrequently: true
-      });
+      const ctx = sprite.getContext('2d');
       const half = size / 2;
       const gradient = ctx.createRadialGradient(half, half, 0, half, half, half);
       gradient.addColorStop(0, 'rgba(255,255,255,1)');
@@ -20412,7 +20406,7 @@ class AdvancedMusicPlayer {
     } catch (error) {
       console.warn('Ignoring an unreadable saved chart:', error);
     }
-    hot.body = document.getElementById('chartBody');
+    hot.body = document.getElementById('chartBody') || UI.el('div');
     hot.body.addEventListener('click', event => this._onHot100Click(event));
     hot.body.addEventListener('contextmenu', event => {
       const row = event.target.closest('[data-chart-rank]');
@@ -20421,7 +20415,7 @@ class AdvancedMusicPlayer {
         this.queueHot100Song(Number(row.dataset.chartRank));
       }
     });
-    document.getElementById('chartBackBtn').addEventListener('click', () => this.closeHot100());
+    document.getElementById('chartBackBtn')?.addEventListener('click', () => this.closeHot100());
     window.addEventListener('online', () => this.syncHot100Offline());
     window.addEventListener('offline', () => this.syncHot100Offline());
   }
@@ -20754,9 +20748,13 @@ class AdvancedMusicPlayer {
     }
   }
   openHot100() {
+    const view = document.getElementById('chartView');
+    if (!view) {
+      this.showNotification('Refresh the page to open the chart.', 'info');
+      return;
+    }
     this.finishLibraryEditing(this.pages.playlists);
     this.switchTab('playlists');
-    const view = document.getElementById('chartView');
     this.closeMixLabSuggestions();
     view.parentElement.classList.remove('is-mixing');
     view.parentElement.classList.add('is-charting');

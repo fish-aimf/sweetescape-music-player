@@ -90,6 +90,11 @@ async function playlistsTab(page, theme) {
   await page.evaluate(() => musicPlayer.switchTab('library'));
 }
 
+async function visualizerCanvas(page, theme) {
+  const { desynchronized, willReadFrequently } = await page.evaluate(() => musicPlayer.visualizer.ctx.getContextAttributes());
+  if (desynchronized && willReadFrequently) fail(`visualizer (${theme})`, 'Chrome 159 never shows a canvas that is both desynchronized and willReadFrequently');
+}
+
 async function explorerOffline(page, theme) {
   const titles = await page.evaluate(() => {
     const { hot100, dataSaver } = musicPlayer;
@@ -224,6 +229,7 @@ async function notificationsStack(page, theme) {
     await iconsRender(page, `the main page (${theme})`);
     await pairedSpeedControls(page);
     await playlistsTab(page, theme);
+    await visualizerCanvas(page, theme);
     await explorerOffline(page, theme);
     await librarySearch(page, theme);
     await notificationsStack(page, theme);
