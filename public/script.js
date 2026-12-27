@@ -962,6 +962,16 @@ class AdvancedMusicPlayer {
   } ];
   static ARTWORK_SIZES = [ 'maxresdefault', 'sddefault', 'hqdefault' ];
   static BACKUP_LOCAL_KEYS = [ 'controlBarVisible', 'controlsLayout', 'disguiseCustomUrl', 'downloadHistory', 'faviconDisguise', 'lyricsStageMode', 'mixLabSeeds', 'musicPlayer_lastPosition', 'musicPlayer_listeningTime', 'musicPlayer_speed', 'musicPlayer_volume', 'playlistSidebarMode', 'playlistSidebarSides' ];
+  static HOT100_NAME = 'Billboard Hot 100';
+  static HOT100_FRESH_MS = 6 * 60 * 60 * 1e3;
+  static HOT100_RETRY_MS = 5 * 60 * 1e3;
+  static HOT100_STAND_INS = {
+    recentlyAdded: 'Recently Added',
+    suggested: 'Suggested',
+    yourPicks: 'Your Picks',
+    none: 'Nothing'
+  };
+  static HOT100_NO_COVER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90'%3E%3Crect width='120' height='90' fill='%23333'/%3E%3Cg fill='%23999'%3E%3Ccircle cx='51' cy='59' r='8'/%3E%3Cpath d='M55 59V29l20-5v6l-16 4v25z'/%3E%3C/g%3E%3C/svg%3E";
   static MIX_KEEP_PLAYED = 40;
   static MIX_LENGTH = 120;
   static MIX_LAB_MAX_SEEDS = 5;
@@ -1046,8 +1056,23 @@ class AdvancedMusicPlayer {
     this.suggestedSongsDisplayLimit = 0;
     this.yourPicksDisplayLimit = 0;
     this.recentlyPlayedPlaylistsDisplayLimit = 3;
-    this.recentlyAddedDisplayLimit = 3;
+    this.hot100DisplayLimit = 3;
+    this.hot100OfflineSection = 'recentlyAdded';
+    this.recentlyAddedDisplayLimit = 0;
     this.explorerFit = true;
+    this.hot100 = {
+      chart: null,
+      fetchedAt: 0,
+      failedAt: 0,
+      request: null,
+      queued: false,
+      offline: false,
+      saving: false,
+      body: null,
+      rows: new Map(),
+      adding: new Set(),
+      playing: null
+    };
     this.longPressTimer = null;
     this.isLongPressing = false;
     this.appTimer = null;
@@ -1278,6 +1303,7 @@ class AdvancedMusicPlayer {
     this.syncInstallButton();
     this.setupNavigationGuards();
     this.setupGuideHotkey();
+    this.initHot100();
     this.renderInitialState();
     this.renderAdditionalDetails();
     this.setupLyricsTabContextMenu();
@@ -2076,7 +2102,7 @@ class AdvancedMusicPlayer {
   }
   saveSongLibrary(singleSong = null) {
     this._artistIndexCache = null;
-    this._queueRecentlyAddedRefresh();
+    this._queueLibraryFollowUp();
     return new Promise((resolve, reject) => {
       if (!this.db) {
         reject(new Error('Database not initialized'));
@@ -2127,7 +2153,7 @@ class AdvancedMusicPlayer {
   }
   saveSingleSong(song) {
     this._artistIndexCache = null;
-    this._queueRecentlyAddedRefresh();
+    this._queueLibraryFollowUp();
     return new Promise((resolve, reject) => {
       if (!this.db) {
         reject(new Error('Database not initialized'));
@@ -2609,12 +2635,12 @@ class AdvancedMusicPlayer {
   async loadDiscoverMoreSettingsOnStartup() {
     try {
       if (!this.db || !this.db.objectStoreNames.contains('settings')) {
-        this.setDefaultDiscoverMoreValuesOnStartup();
+        this.setDefaultDiscoverMoreValues();
         return;
       }
       const transaction = this.db.transaction([ 'settings' ], 'readonly');
       const store = transaction.objectStore('settings');
-      const settingKeys = [ 'recentlyPlayedLimit', 'recentlyPlayedDisplayLimit', 'suggestedSongsDisplayLimit', 'yourPicksDisplayLimit', 'recentlyPlayedPlaylistsDisplayLimit', 'recentlyAddedDisplayLimit', 'sectionOrder', 'explorerFit' ];
+      const settingKeys = [ 'recentlyPlayedLimit', 'recentlyPlayedDisplayLimit', 'suggestedSongsDisplayLimit', 'yourPicksDisplayLimit', 'recentlyPlayedPlaylistsDisplayLimit', 'recentlyAddedDisplayLimit', 'hot100DisplayLimit', 'hot100OfflineSection', 'sectionOrder', 'explorerFit' ];
       const requests = settingKeys.map(key => {
         const request = store.get(key);
         return new Promise(resolve => {
@@ -2656,31 +2682,38 @@ class AdvancedMusicPlayer {
           this.explorerFit = result.value ?? true;
           break;
 
-         case 'recentlyAddedDisplayLimit':
-          this.recentlyAddedDisplayLimit = result.value ?? 3;
+         case 'hot100OfflineSection':
+          this.hot100OfflineSection = Object.hasOwn(AdvancedMusicPlayer.HOT100_STAND_INS, result.value) ? result.value : 'recentlyAdded';
           break;
 
          case 'sectionOrder':
-          this.sectionOrder = Array.isArray(result.value) ? [ ...result.value.filter(key => defaultOrder.includes(key)), ...defaultOrder.filter(key => !result.value.includes(key)) ] : defaultOrder;
+          this.sectionOrder = Array.isArray(result.value) ? this._completeSectionOrder(result.value) : defaultOrder;
           break;
         }
       });
+      const saved = Object.fromEntries(results.map(result => [ result.key, result.value ]));
+      const added = saved.recentlyAddedDisplayLimit ?? 3;
+      const firstRun = saved.hot100DisplayLimit == null;
+      this.hot100DisplayLimit = firstRun ? added === 0 ? 0 : 3 : saved.hot100DisplayLimit;
+      this.recentlyAddedDisplayLimit = firstRun && added === 3 ? 0 : added;
     } catch (error) {
       console.error('Error loading discover more settings on startup:', error);
-      this.setDefaultDiscoverMoreValuesOnStartup();
+      this.setDefaultDiscoverMoreValues();
     }
   }
-  setDefaultDiscoverMoreValuesOnStartup() {
-    this.recentlyAddedDisplayLimit = 3;
-    this.recentlyPlayedLimit = this.recentlyPlayedLimit || 20;
-    this.recentlyPlayedDisplayLimit = 4;
-    this.suggestedSongsDisplayLimit = 0;
-    this.yourPicksDisplayLimit = 0;
-    this.recentlyPlayedPlaylistsDisplayLimit = 3;
-    this.sectionOrder = this._getDefaultSectionOrder().map(s => s.key);
+  _completeSectionOrder(saved) {
+    const known = this._getDefaultSectionOrder().map(def => def.key);
+    const order = saved.filter(key => known.includes(key));
+    order.push(...known.filter(key => key !== 'hot100' && !order.includes(key)));
+    if (!order.includes('hot100')) {
+      order.splice(order.indexOf('recentlyAdded'), 0, 'hot100');
+    }
+    return order;
   }
   setDefaultDiscoverMoreValues() {
-    this.recentlyAddedDisplayLimit = 3;
+    this.hot100DisplayLimit = 3;
+    this.hot100OfflineSection = 'recentlyAdded';
+    this.recentlyAddedDisplayLimit = 0;
     this.recentlyPlayedLimit = this.recentlyPlayedLimit || 20;
     this.recentlyPlayedDisplayLimit = 4;
     this.suggestedSongsDisplayLimit = 0;
@@ -2720,7 +2753,8 @@ class AdvancedMusicPlayer {
       const oldRecentlyPlayedLimit = this.recentlyPlayedLimit;
       this.recentlyPlayedLimit = recentlyPlayedStorageLimit;
       Object.assign(this, newLimits);
-      await Promise.all([ this.saveSetting('recentlyPlayedLimit', recentlyPlayedStorageLimit), ...Object.entries(newLimits).map(([key, value]) => this.saveSetting(key, value)), this.saveSetting('sectionOrder', this.sectionOrder) ]);
+      this.hot100OfflineSection = document.getElementById('hot100OfflineSection').value;
+      await Promise.all([ this.saveSetting('recentlyPlayedLimit', recentlyPlayedStorageLimit), this.saveSetting('hot100OfflineSection', this.hot100OfflineSection), ...Object.entries(newLimits).map(([key, value]) => this.saveSetting(key, value)), this.saveSetting('sectionOrder', this.sectionOrder) ]);
       if (oldRecentlyPlayedLimit !== recentlyPlayedStorageLimit && this.recentlyPlayedSongs.length > recentlyPlayedStorageLimit) {
         this.recentlyPlayedSongs = this.recentlyPlayedSongs.slice(0, recentlyPlayedStorageLimit);
         if (this.db) {
@@ -2764,6 +2798,12 @@ class AdvancedMusicPlayer {
       limitKey: 'recentlyPlayedPlaylistsDisplayLimit',
       max: 5,
       suffix: 'playlists'
+    }, {
+      key: 'hot100',
+      label: AdvancedMusicPlayer.HOT100_NAME,
+      limitKey: 'hot100DisplayLimit',
+      max: 10,
+      suffix: 'songs'
     }, {
       key: 'recentlyAdded',
       label: 'Recently Added',
@@ -2821,8 +2861,18 @@ class AdvancedMusicPlayer {
       row.appendChild(label);
       row.appendChild(input);
       row.appendChild(suffix);
+      if (key === 'hot100') {
+        row.appendChild(this._buildHot100OfflinePicker());
+      }
       container.appendChild(row);
     });
+  }
+  _buildHot100OfflinePicker() {
+    const line = UI.el('label', 'section-order-note', '<span>When offline, show</span><select id="hot100OfflineSection" class="ui-select"></select>');
+    const select = line.lastChild;
+    select.append(...Object.entries(AdvancedMusicPlayer.HOT100_STAND_INS).map(([ value, name ]) => new Option(name, value)));
+    select.value = this.hot100OfflineSection;
+    return line;
   }
   _moveSectionOrderRow(key, direction) {
     const order = [ ...this.sectionOrder || this._getDefaultSectionOrder().map(s => s.key) ];
@@ -3026,6 +3076,7 @@ class AdvancedMusicPlayer {
       this.currentSongIndex -= this.songLibrary.slice(0, this.currentSongIndex + 1).filter(song => ids.has(song.id)).length;
     }
     this.songLibrary = this.songLibrary.filter(song => !ids.has(song.id));
+    this._queueLibraryFollowUp();
   }
   removeSong(songId) {
     const song = this.songLibrary.find(song => song.id === songId);
@@ -6548,6 +6599,7 @@ class AdvancedMusicPlayer {
   }
   renderPlaylists(alsoLibrary = true) {
     this._playlistsPending = false;
+    this.syncHot100Save();
     if (alsoLibrary) {
       this._refreshLibrarySection('playlists', 'recent');
     }
@@ -6716,7 +6768,7 @@ class AdvancedMusicPlayer {
       variant: 'ghost',
       icon: 'fa-music',
       onClick: () => this.openMixMaker()
-    }));
+    }), this._buildHot100Entry());
     shell.querySelector('.mix-start__moods').append(...AdvancedMusicPlayer.MIX_LAB_MOODS.map(mood => {
       const chip = UI.el('button', 'mix-lab__starter');
       chip.type = 'button';
@@ -6877,10 +6929,11 @@ class AdvancedMusicPlayer {
       }
       const seen = new Set();
       const songs = playlist.songs.filter(entry => {
-        if (seen.has(entry.videoId)) {
+        const key = this._entryKey(entry);
+        if (seen.has(key)) {
           return false;
         }
-        seen.add(entry.videoId);
+        seen.add(key);
         const song = library.get(entry.videoId) || entry;
         return matches(song.name) || matches(song.author);
       });
@@ -8038,7 +8091,7 @@ class AdvancedMusicPlayer {
     }
     this._startPlaylist(playlist, startIndex ?? (playlist.mixLab ? playlist.at : 0) ?? 0);
   }
-  _startPlaylist(playlist, startIndex = 0) {
+  _startPlaylist(playlist, startIndex = 0, showPanel = true) {
     this.currentPlaylist = playlist;
     this.currentSongIndex = Math.min(Math.max(startIndex, 0), playlist.songs.length - 1);
     if (this.temporarilySkippedSongs.size > 0) {
@@ -8061,8 +8114,12 @@ class AdvancedMusicPlayer {
     this.currentSong = currentSong;
     this.saveRecentlyPlayedSong(currentSong);
     this.playSongById(currentSong.videoId);
-    this.showSidebar();
-    this.renderPlaylistSidebar();
+    if (showPanel) {
+      this.showSidebar();
+    }
+    if (this.isSidebarVisible) {
+      this.renderPlaylistSidebar();
+    }
     this.saveRecentlyPlayedPlaylist(playlist);
     this.updateCurrentSongDisplay();
   }
@@ -8089,6 +8146,21 @@ class AdvancedMusicPlayer {
     this.updateCurrentSongDisplay();
     this._discordScheduleSend();
   }
+  playRecentSong(item) {
+    const song = this.songLibrary.find(s => s.id === item.id) || this.songLibrary.find(s => s.videoId === item.videoId);
+    if (song) {
+      this.playSong(song.id);
+    } else if (item.videoId) {
+      this._startPlaylist({
+        id: `song-${item.videoId}`,
+        name: item.name,
+        songs: [ {
+          ...this._newPlaylistEntry(item),
+          thumbnailUrl: item.thumbnailUrl
+        } ]
+      });
+    }
+  }
   handleSongNameRightClick(event) {
     event.preventDefault();
     const songName = this.elements.currentSongName?.textContent || document.getElementById('currentSongName')?.textContent;
@@ -8109,10 +8181,11 @@ class AdvancedMusicPlayer {
   }
   async playSongById(videoId) {
     const request = this._playRequest = Symbol(videoId);
-    if (!videoId && this.currentSong?.mixKey) {
-      this.playMixLabSong(this.currentSong);
+    if (!videoId && this.currentSong?.name) {
+      this._playAfterLookup(this.currentSong);
       return;
     }
+    this._lookUpNextSong();
     if (this.currentPlaylist?.mixLab) {
       this.prepareMixLabAhead();
     }
@@ -9035,6 +9108,7 @@ class AdvancedMusicPlayer {
   updatePlayerUI() {
     this.syncAlbumArtBackdrop();
     this.syncMixLabPlayback();
+    this.syncHot100Playback();
     const currentSong = this._activeSong();
     this._syncBarCover(currentSong);
     if (!currentSong) {
@@ -9888,75 +9962,52 @@ class AdvancedMusicPlayer {
     currentSongDiv.innerHTML = `\n\t        <h4 class="current-song-title">Now Playing</h4>\n\t        <div class="current-song-container">\n\t            <div class="current-song-thumbnail"><img id="currentSongThumbnail" src="" alt="Current Song" /></div>\n\t            <div class="current-song-info">\n\t                <div class="current-song-name" id="currentSongName"></div>\n\t                <div class="current-song-author" id="currentSongAuthor"></div>\n\t            </div>\n\t        </div>`;
     this.elements.additionalDetails.appendChild(currentSongDiv);
     this.updateCurrentSongDisplay();
+    this._recentlyAddedKey = '';
     const defs = this._getDefaultSectionOrder();
     const order = this.sectionOrder || defs.map(s => s.key);
     order.forEach(key => {
-      switch (key) {
-       case 'recentlyListened':
-        {
-          const limit = this.recentlyPlayedDisplayLimit;
-          if (!limit || limit <= 0) {
-            return;
-          }
-          const items = this.getCombinedRecentlyPlayed();
-          if (items.length > 0) {
-            this.createDetailsSection('Recently Listened To', items.slice(0, limit), 'mixed');
-          }
-          break;
-        }
-
-       case 'recentlyAdded':
-        {
-          const songs = this._newestSongs(this.recentlyAddedDisplayLimit);
-          this._recentlyAddedKey = songs.map(song => song.id).join();
-          this.createDetailsSection('Recently Added', songs, 'song');
-          break;
-        }
-
-       case 'suggested':
-        {
-          const limit = this.suggestedSongsDisplayLimit;
-          if (!limit || limit <= 0) {
-            return;
-          }
-          if (this.songLibrary.length > 0) {
-            this.createDetailsSection('Suggested', this.getRandomItems(this.songLibrary, limit), 'song');
-          }
-          break;
-        }
-
-       case 'yourPicks':
-        {
-          const limit = this.yourPicksDisplayLimit;
-          if (!limit || limit <= 0) {
-            return;
-          }
-          const favoriteSongs = this.songLibrary.filter(s => s.favorite);
-          if (favoriteSongs.length > 0) {
-            this.createDetailsSection('Your Picks', this.getRandomItems(favoriteSongs, limit), 'song');
-          }
-          break;
-        }
-
-       case 'recentPlaylists':
-        {
-          const limit = this.recentlyPlayedPlaylistsDisplayLimit;
-          if (!limit || limit <= 0) {
-            return;
-          }
-          if (this.recentlyPlayedPlaylists.length > 0) {
-            this.createDetailsSection('Recently Played Playlists', this.recentlyPlayedPlaylists.slice(0, limit), 'playlist');
-          }
-          break;
-        }
+      const limit = this[defs.find(def => def.key === key)?.limitKey];
+      if (limit > 0) {
+        this._createExplorerSection(key, limit);
       }
     });
     this._scheduleExplorerFit();
+  }
+  _createExplorerSection(key, limit) {
+    switch (key) {
+     case 'recentlyListened':
+      return this.createDetailsSection('Recently Listened To', this.getCombinedRecentlyPlayed().slice(0, limit), 'mixed');
+
+     case 'recentlyAdded':
+      {
+        const songs = this._newestSongs(limit);
+        this._recentlyAddedKey = songs.map(song => song.id).join();
+        return this.createDetailsSection('Recently Added', songs, 'song');
+      }
+
+     case 'suggested':
+      return this.createDetailsSection('Suggested', this.getRandomItems(this.songLibrary, limit), 'song');
+
+     case 'yourPicks':
+      return this.createDetailsSection('Your Picks', this.getRandomItems(this.songLibrary.filter(song => song.favorite), limit), 'song');
+
+     case 'recentPlaylists':
+      return this.createDetailsSection('Recently Played Playlists', this.recentlyPlayedPlaylists.slice(0, limit), 'playlist');
+
+     case 'hot100':
+      return this._createHot100Slot(limit);
+    }
+    return null;
+  }
+  _explorerLimit(key) {
+    const own = this[this._getDefaultSectionOrder().find(def => def.key === key).limitKey];
+    return own > 0 ? own : this._hot100StandIn() === key ? this.hot100DisplayLimit : 0;
   }
   _scheduleExplorerFit() {
     this._explorerFitFrame ||= requestAnimationFrame(() => {
       this._explorerFitFrame = 0;
       this._fitExplorer();
+      this._requestHot100ForExplorer();
     });
   }
   _fitExplorer() {
@@ -10059,20 +10110,19 @@ class AdvancedMusicPlayer {
     }
     return top;
   }
-  _queueRecentlyAddedRefresh() {
-    if (this.recentlyAddedDisplayLimit > 0 && !this._recentlyAddedTimer) {
-      this._recentlyAddedTimer = setTimeout(() => {
-        this._recentlyAddedTimer = 0;
-        this._refreshRecentlyAdded();
-      }, 300);
-    }
+  _queueLibraryFollowUp() {
+    this._libraryFollowUpTimer ||= setTimeout(() => {
+      this._libraryFollowUpTimer = 0;
+      this._refreshRecentlyAdded();
+      this.syncHot100Library();
+    }, 300);
   }
   _refreshRecentlyAdded() {
     const box = this.elements.additionalDetails;
     if (!box || this.isAdditionalDetailsHidden) {
       return;
     }
-    const songs = this._newestSongs(this.recentlyAddedDisplayLimit);
+    const songs = this._newestSongs(this._explorerLimit('recentlyAdded'));
     const key = songs.map(song => song.id).join();
     if (key === this._recentlyAddedKey) {
       return;
@@ -10087,8 +10137,9 @@ class AdvancedMusicPlayer {
       return;
     }
     this._recentlyAddedKey = key;
-    this.createDetailsSection('Recently Added', songs, 'song');
-    old.replaceWith(box.lastElementChild);
+    const section = this.createDetailsSection('Recently Added', songs, 'song');
+    Object.assign(section.dataset, old.dataset);
+    old.replaceWith(section);
     this._scheduleExplorerFit();
   }
   getCombinedRecentlyPlayed() {
@@ -10110,7 +10161,7 @@ class AdvancedMusicPlayer {
   }
   createDetailsSection(title, items, type) {
     if (!items || items.length === 0) {
-      return;
+      return null;
     }
     const section = document.createElement('div');
     section.classList.add('additional-details-section');
@@ -10133,6 +10184,8 @@ class AdvancedMusicPlayer {
       sectionTitle.addEventListener('click', () => {
         this.refreshSpecificSection('Your Picks');
       });
+    } else if (title === AdvancedMusicPlayer.HOT100_NAME) {
+      this._fillHot100Heading(sectionTitle);
     }
     section.appendChild(sectionTitle);
     const itemsList = document.createElement('div');
@@ -10144,6 +10197,11 @@ class AdvancedMusicPlayer {
       if (actualType === 'song') {
         itemElement.setAttribute('data-video-id', item.videoId);
         itemElement.setAttribute('data-song-id', item.id);
+      }
+      if (item.chartRank) {
+        const rank = UI.el('span', 'details-item-rank');
+        rank.textContent = item.chartRank;
+        itemElement.appendChild(rank);
       }
       const thumbnail = document.createElement('div');
       thumbnail.classList.add('details-item-thumbnail');
@@ -10180,19 +10238,21 @@ class AdvancedMusicPlayer {
       itemName.classList.add('details-item-name');
       itemName.textContent = item.name;
       itemInfo.appendChild(itemName);
-      if (actualType === 'playlist' && item.currentSongName) {
-        const currentSongDiv = document.createElement('div');
-        currentSongDiv.classList.add('details-item-subtitle');
-        currentSongDiv.textContent = item.currentSongName;
-        currentSongDiv.style.fontSize = '0.85em';
-        currentSongDiv.style.color = 'var(--text-secondary, #888)';
-        currentSongDiv.style.marginTop = '4px';
-        itemInfo.appendChild(currentSongDiv);
+      const subtitle = actualType === 'playlist' ? item.currentSongName : item.chartRank && item.author;
+      if (subtitle) {
+        const subtitleDiv = document.createElement('div');
+        subtitleDiv.classList.add('details-item-subtitle');
+        subtitleDiv.textContent = subtitle;
+        itemInfo.appendChild(subtitleDiv);
       }
       itemElement.addEventListener('click', e => {
         e.preventDefault();
-        if (actualType === 'song') {
-          this.playSong(item.id);
+        if (item.chartRank) {
+          this.playHot100({
+            rank: item.chartRank
+          });
+        } else if (actualType === 'song') {
+          this.playRecentSong(item);
         } else {
           this.playPlaylist(item.id);
         }
@@ -10200,7 +10260,11 @@ class AdvancedMusicPlayer {
       if (actualType === 'song') {
         itemElement.addEventListener('contextmenu', e => {
           e.preventDefault();
-          this.addToQueue(item);
+          if (item.chartRank) {
+            this.queueHot100Song(item.chartRank);
+          } else {
+            this.addToQueue(item);
+          }
         });
         itemElement.style.cursor = 'pointer';
         itemElement.title = 'Left click to play, right click to add to queue';
@@ -10211,6 +10275,7 @@ class AdvancedMusicPlayer {
     });
     section.appendChild(itemsList);
     this.elements.additionalDetails.appendChild(section);
+    return section;
   }
   refreshSpecificSection(sectionTitle) {
     if (!this.elements.additionalDetails) {
@@ -10224,12 +10289,12 @@ class AdvancedMusicPlayer {
     let type = 'song';
     if (sectionTitle === 'Suggested') {
       if (this.songLibrary.length > 0) {
-        newItems = this.getRandomItems(this.songLibrary, this.suggestedSongsDisplayLimit || 2);
+        newItems = this.getRandomItems(this.songLibrary, this._explorerLimit('suggested') || 2);
       }
     } else if (sectionTitle === 'Your Picks') {
       const favoriteSongs = this.songLibrary.filter(song => song.favorite);
       if (favoriteSongs.length > 0) {
-        newItems = this.getRandomItems(favoriteSongs, this.yourPicksDisplayLimit || 2);
+        newItems = this.getRandomItems(favoriteSongs, this._explorerLimit('yourPicks') || 2);
       }
     }
     if (newItems.length === 0) {
@@ -10391,7 +10456,7 @@ class AdvancedMusicPlayer {
       songItem.appendChild(info);
       songItem.appendChild(removeBtn);
       songItem.addEventListener('click', () => {
-        this.playSong(song.id);
+        this.playRecentSong(song);
         this.hideRecentlyPlayedModal();
       });
       content.appendChild(songItem);
@@ -10470,6 +10535,7 @@ class AdvancedMusicPlayer {
     const songData = {
       id: song.id,
       name: song.name,
+      author: song.author || '',
       videoId: song.videoId,
       thumbnailUrl: song.thumbnailUrl || `https://i.ytimg.com/vi/${song.videoId}/default.jpg`,
       timestamp: Date.now()
@@ -12912,6 +12978,7 @@ class AdvancedMusicPlayer {
         return;
       }
       this.songLibrary = [ ...this.songLibrary, ...importedSongs ];
+      this._queueLibraryFollowUp();
       const transaction = this.db.transaction([ 'songLibrary' ], 'readwrite');
       const store = transaction.objectStore('songLibrary');
       let successCount = 0;
@@ -15658,6 +15725,7 @@ class AdvancedMusicPlayer {
   applyDataSaver() {
     this.renderDataSaverControls();
     this.syncDataSaverWorker();
+    this.syncHot100Offline();
     this.saveDataSaver();
     if (this.ytPlayerDeferred) {
       this.setupYouTubePlayer();
@@ -18012,6 +18080,7 @@ class AdvancedMusicPlayer {
     this.finishLibraryEditing(this.pages.playlists);
     this.switchTab('playlists');
     const view = document.getElementById('mixView');
+    view.parentElement.classList.remove('is-charting');
     view.parentElement.classList.add('is-mixing');
     this.addDismissLayer(view, () => this.closeMixMaker());
     this.renderMixLab();
@@ -20086,15 +20155,16 @@ class AdvancedMusicPlayer {
     }
     this._discordScheduleSend();
   }
-  async playMixLabSong(song) {
+  async _playAfterLookup(song) {
     if (this.ytPlayer && this.ytPlayerReady && this.isPlaying && !this.isLocalPlayback) {
       try {
         this.ytPlayer.pauseVideo();
       } catch (error) {
-        console.warn('Could not pause before the next mix song:', error);
+        console.warn('Could not pause before the next song:', error);
       }
     }
     this.syncMixLabPlayback();
+    this.syncHot100Playback();
     let row;
     try {
       row = await this.resolveMixLabTrack({
@@ -20103,44 +20173,55 @@ class AdvancedMusicPlayer {
         searchKey: song.searchKey
       });
     } catch (error) {
-      console.warn('The mix maker could not find a song on YouTube:', song.name, error);
+      console.warn('Could not find a song on YouTube:', song.name, error);
       if (this.currentSong !== song) {
         return;
       }
-      this.mixLabMisses = (this.mixLabMisses || 0) + 1;
-      if (this.mixLabMisses >= 3) {
-        this.mixLabMisses = 0;
+      this.lookupMisses = (this.lookupMisses || 0) + 1;
+      if (this.lookupMisses >= 3 && !this._getPreviewSource()[this._playableIndex(1)]?.videoId) {
+        this.lookupMisses = 0;
         this.isPlaying = false;
         this.updatePlayerUI();
-        this.showNotification('Couldn’t load the songs in this mix. Check your connection and try again.', 'error');
+        this.showNotification('Couldn’t load the next songs. Check your connection and try again.', 'error');
         return;
       }
       this.playNextSong();
       return;
     }
-    this.mixLabMisses = 0;
-    song.videoId = song.videoId || row.yt_id;
+    this.lookupMisses = 0;
+    this._setLookedUpVideo(song, row);
     this._storeMix(this.currentPlaylist);
     if (this.currentSong === song) {
       this.playSongById(song.videoId);
       this.updateCurrentSongDisplay();
     }
   }
+  _setLookedUpVideo(song, row) {
+    song.videoId = song.videoId || row.yt_id;
+    if (song.thumbnailUrl === AdvancedMusicPlayer.HOT100_NO_COVER) {
+      song.thumbnailUrl = `https://i.ytimg.com/vi/${song.videoId}/mqdefault.jpg`;
+    }
+  }
+  _lookUpNextSong() {
+    const playlist = this.currentPlaylist;
+    const next = playlist?.songs[this.currentSongIndex + 1];
+    if (!next?.name || next.videoId || this.isOffline()) {
+      return;
+    }
+    this.resolveMixLabTrack({
+      title: next.name,
+      artist: next.author,
+      searchKey: next.searchKey
+    }).then(row => {
+      this._setLookedUpVideo(next, row);
+      this._storeMix(playlist);
+    }).catch(error => console.warn('Could not look up the next song:', error));
+  }
   prepareMixLabAhead() {
     const playlist = this.currentPlaylist;
     if (!this._queueSongPlaying()) {
       playlist.at = this.currentSongIndex;
       this._storeMix(playlist);
-    }
-    const next = playlist.songs[this.currentSongIndex + 1];
-    if (next?.mixKey && !next.videoId) {
-      this.resolveMixLabTrack({
-        title: next.name,
-        artist: next.author,
-        searchKey: next.searchKey
-      }).then(row => {
-        next.videoId = next.videoId || row.yt_id;
-      }).catch(error => console.warn('The mix maker could not look up the next song:', error));
     }
     if (!playlist.mixPaused && this.currentSongIndex >= playlist.songs.length - 3) {
       this.extendMixLabPlaylist(playlist).catch(error => console.warn('The mix maker could not add more songs:', error));
@@ -20187,6 +20268,512 @@ class AdvancedMusicPlayer {
     row.classList.toggle('is-loading', loading);
     row.classList.toggle('is-playing', current && playing && !loading);
     row.querySelector('.mix-lab-row__play').className = `fas mix-lab-row__play ${loading ? 'fa-circle-notch fa-spin' : current && playing ? 'fa-pause' : 'fa-play'}`;
+  }
+  isOffline() {
+    return this.dataSaverActive('offline') || navigator.onLine === false;
+  }
+  initHot100() {
+    const hot = this.hot100;
+    hot.offline = this.isOffline();
+    try {
+      const saved = JSON.parse(localStorage.getItem('hot100Chart') || 'null');
+      hot.chart = this._cleanHot100(saved?.chart);
+      hot.fetchedAt = hot.chart && Number(saved.fetchedAt) || 0;
+    } catch (error) {
+      console.warn('Ignoring an unreadable saved chart:', error);
+    }
+    hot.body = document.getElementById('chartBody');
+    hot.body.addEventListener('click', event => this._onHot100Click(event));
+    hot.body.addEventListener('contextmenu', event => {
+      const row = event.target.closest('[data-chart-rank]');
+      if (row) {
+        event.preventDefault();
+        this.queueHot100Song(Number(row.dataset.chartRank));
+      }
+    });
+    document.getElementById('chartBackBtn').addEventListener('click', () => this.closeHot100());
+    window.addEventListener('online', () => this.syncHot100Offline());
+    window.addEventListener('offline', () => this.syncHot100Offline());
+  }
+  _cleanHot100(data) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data?.date) || Number.isNaN(Date.parse(data.date)) || !Array.isArray(data.songs)) {
+      return null;
+    }
+    const count = value => Number.isInteger(value) && value > 0 ? value : null;
+    const songs = data.songs.filter(song => count(song?.rank) && typeof song.title === 'string' && typeof song.artist === 'string').map(song => ({
+      rank: song.rank,
+      last: count(song.last),
+      peak: count(song.peak),
+      weeks: count(song.weeks),
+      title: song.title,
+      artist: song.artist,
+      videoId: /^[\w-]{11}$/.test(song.videoId) ? song.videoId : null
+    }));
+    return songs.length ? {
+      date: data.date,
+      songs
+    } : null;
+  }
+  _hot100Mode() {
+    const hot = this.hot100;
+    return hot.offline ? 'offline' : hot.chart ? 'ready' : hot.failedAt ? 'failed' : 'loading';
+  }
+  _hot100StandIn() {
+    const key = this.hot100OfflineSection;
+    if (!(this.hot100DisplayLimit > 0) || key === 'none' || ![ 'offline', 'failed' ].includes(this._hot100Mode())) {
+      return null;
+    }
+    return this[this._getDefaultSectionOrder().find(def => def.key === key).limitKey] > 0 ? null : key;
+  }
+  loadHot100(force = false) {
+    const hot = this.hot100;
+    if (hot.request) {
+      return hot.request;
+    }
+    const now = Date.now();
+    if (hot.offline || hot.chart && now - hot.fetchedAt < AdvancedMusicPlayer.HOT100_FRESH_MS || !force && now - hot.failedAt < AdvancedMusicPlayer.HOT100_RETRY_MS) {
+      return Promise.resolve();
+    }
+    const before = JSON.stringify([ this._hot100Mode(), hot.chart ]);
+    hot.request = this._fetchHot100().then(chart => {
+      hot.chart = chart;
+      hot.fetchedAt = Date.now();
+      hot.failedAt = 0;
+      try {
+        localStorage.setItem('hot100Chart', JSON.stringify({
+          chart,
+          fetchedAt: hot.fetchedAt
+        }));
+      } catch (error) {
+        console.warn('Could not keep a copy of the chart:', error);
+      }
+    }).catch(error => {
+      console.warn('Could not load the Billboard Hot 100:', error);
+      hot.failedAt = Date.now();
+    }).finally(() => {
+      hot.request = null;
+      const changed = before !== JSON.stringify([ this._hot100Mode(), hot.chart ]);
+      if (changed) {
+        this._refreshHot100Slot();
+      }
+      if (changed || !hot.chart) {
+        this.renderHot100();
+      }
+    });
+    return hot.request;
+  }
+  async _fetchHot100() {
+    const response = await this.apiFetch('/api/deezer?type=hot100', {
+      signal: AbortSignal.timeout(15e3)
+    });
+    if (!response.ok) {
+      throw new Error(`The chart request failed with ${response.status}`);
+    }
+    const chart = this._cleanHot100((await response.json()).data);
+    if (!chart) {
+      throw new Error('The chart was empty');
+    }
+    return chart;
+  }
+  _requestHot100ForExplorer() {
+    const hot = this.hot100;
+    if (hot.queued || !(this.hot100DisplayLimit > 0) || !this.elements.additionalDetails?.getClientRects().length) {
+      return;
+    }
+    hot.queued = true;
+    const load = () => {
+      hot.queued = false;
+      this.loadHot100();
+    };
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(load, {
+        timeout: 2e3
+      });
+    } else {
+      setTimeout(load, 500);
+    }
+  }
+  syncHot100Offline() {
+    const hot = this.hot100;
+    const offline = this.isOffline();
+    if (offline === hot.offline) {
+      return;
+    }
+    hot.offline = offline;
+    hot.failedAt = 0;
+    document.querySelectorAll('[data-chart-entry]').forEach(button => {
+      button.hidden = offline;
+    });
+    this._refreshHot100Slot();
+    if (hot.body.closest('.is-charting')) {
+      this.loadHot100();
+      this.renderHot100();
+    }
+  }
+  _createHot100Slot(limit) {
+    const mode = this._hot100Mode();
+    let section = null;
+    if (mode === 'ready') {
+      section = this.createDetailsSection(AdvancedMusicPlayer.HOT100_NAME, this._hot100Entries(limit), 'song');
+    } else if (mode === 'loading') {
+      section = this._createHot100Placeholder(limit);
+    } else if (this._hot100StandIn()) {
+      section = this._createExplorerSection(this.hot100OfflineSection, limit);
+    }
+    if (section) {
+      section.dataset.explorerSlot = 'hot100';
+    }
+    return section;
+  }
+  _createHot100Placeholder(limit) {
+    const section = UI.el('div', 'additional-details-section', `<h3 class="section-title"></h3><div class="details-items-list" aria-busy="true">${'<div class="details-item"><div class="details-item-thumbnail mix-lab-skeleton"></div><div class="details-item-info"><span class="mix-lab-skeleton mix-lab-skeleton--short"></span></div></div>'.repeat(limit)}</div>`);
+    section.dataset.sectionTitle = AdvancedMusicPlayer.HOT100_NAME;
+    this._fillHot100Heading(section.firstChild);
+    this.elements.additionalDetails.appendChild(section);
+    return section;
+  }
+  _fillHot100Heading(heading) {
+    const name = AdvancedMusicPlayer.HOT100_NAME;
+    heading.classList.add('chart-heading');
+    const play = this.hot100.chart ? `<button type="button" class="chart-heading__play" title="Play from number 1" aria-label="Play the ${name} from number 1"><i class="fas fa-play"></i></button>` : '';
+    heading.innerHTML = `<button type="button" class="chart-heading__open" title="See the whole chart">${name}<i class="fas fa-chevron-right" aria-hidden="true"></i></button>${play}`;
+    heading.firstChild.addEventListener('click', () => this.openHot100());
+    heading.querySelector('.chart-heading__play')?.addEventListener('click', () => this.playHot100());
+  }
+  _refreshHot100Slot() {
+    const box = this.elements.additionalDetails;
+    if (!box || this.isAdditionalDetailsHidden || !(this.hot100DisplayLimit > 0)) {
+      return;
+    }
+    const old = box.querySelector('[data-explorer-slot="hot100"]');
+    if (!old) {
+      this.renderAdditionalDetails();
+      return;
+    }
+    const section = this._createHot100Slot(this.hot100DisplayLimit);
+    if (section) {
+      old.replaceWith(section);
+    } else {
+      old.remove();
+    }
+    this._scheduleExplorerFit();
+  }
+  _buildHot100Entry() {
+    const button = UI.button(AdvancedMusicPlayer.HOT100_NAME, {
+      variant: 'ghost',
+      icon: 'fa-trophy',
+      onClick: () => this.openHot100()
+    });
+    button.dataset.chartEntry = '';
+    button.title = 'See and play this week’s chart';
+    button.hidden = this.hot100.offline;
+    return button;
+  }
+  _hot100Date(options) {
+    return new Date(`${this.hot100.chart.date}T00:00:00`).toLocaleDateString('en-US', {
+      day: 'numeric',
+      year: 'numeric',
+      ...options
+    });
+  }
+  _hot100Key(rank) {
+    return `hot100-${this.hot100.chart.date}-${rank}`;
+  }
+  _hot100Owned() {
+    const { songs } = this.hot100.chart;
+    const byId = this._libraryByVideoId();
+    const byTitle = new Map(songs.map(song => [ this.mixLabKey(song.title), [] ]));
+    this.songLibrary.forEach(song => byTitle.get(this.mixLabKey(song.name))?.push(song));
+    const owned = new Map();
+    songs.forEach(song => {
+      const artist = this.mixLabKey(song.artist);
+      const match = song.videoId && byId.get(song.videoId) || byTitle.get(this.mixLabKey(song.title)).find(item => this.mixLabArtistMatches(this.stripYouTubeTopicSuffix(item.author || ''), artist));
+      if (match) {
+        owned.set(song.rank, match);
+      }
+    });
+    return owned;
+  }
+  _hot100Entries(limit = Infinity) {
+    const owned = this._hot100Owned();
+    return this.hot100.chart.songs.slice(0, limit).map(song => {
+      const own = owned.get(song.rank);
+      const found = this.mixLab?.resolved.get(this.normalizeGlobalLibrarySearchKey(song.title, song.artist));
+      const videoId = own?.videoId || song.videoId || found?.yt_id || null;
+      return {
+        id: this._hot100Key(song.rank),
+        entryId: this._hot100Key(song.rank),
+        chartRank: song.rank,
+        name: own?.name || song.title,
+        author: own?.author || song.artist,
+        videoId,
+        thumbnailUrl: own?.thumbnailUrl || (videoId ? `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg` : AdvancedMusicPlayer.HOT100_NO_COVER)
+      };
+    });
+  }
+  _hot100PlaylistName() {
+    return `${AdvancedMusicPlayer.HOT100_NAME} (${this._hot100Date({
+      month: 'short'
+    })})`;
+  }
+  _isHot100Playing() {
+    return Boolean(this.hot100.chart && this.currentPlaylist?.chartDate === this.hot100.chart.date);
+  }
+  playHot100({ rank = null, shuffle = false } = {}) {
+    const hot = this.hot100;
+    if (!hot.chart) {
+      return;
+    }
+    const key = rank && this._hot100Key(rank);
+    if (key && this._isHot100Playing()) {
+      const index = this.currentPlaylist.songs.findIndex(entry => entry.entryId === key);
+      if (index !== -1) {
+        this.playSongFromPlaylist(index);
+        return;
+      }
+    }
+    let songs = this._hot100Entries();
+    if (hot.offline) {
+      const saved = this._offlineSongKeys();
+      songs = songs.filter(entry => entry.videoId && saved.has(entry.videoId));
+    }
+    if (!songs.length) {
+      return;
+    }
+    if (shuffle) {
+      this._shuffleArray(songs);
+    }
+    if (!this.isAutoplayEnabled) {
+      this.toggleAutoplay();
+    }
+    this._startPlaylist({
+      id: `hot100-${hot.chart.date}`,
+      name: this._hot100PlaylistName(),
+      chartDate: hot.chart.date,
+      songs
+    }, Math.max(0, songs.findIndex(entry => entry.entryId === key)), !hot.body.getClientRects().length);
+  }
+  async queueHot100Song(rank) {
+    const entry = this._hot100Entries().find(item => item.chartRank === rank);
+    const own = entry && this._hot100Owned().get(rank);
+    if (!entry) {
+      return;
+    }
+    try {
+      if (!entry.videoId) {
+        this._setLookedUpVideo(entry, await this.resolveMixLabTrack({
+          title: entry.name,
+          artist: entry.author
+        }));
+      }
+      this.addToQueue(own || entry);
+    } catch (error) {
+      console.warn('Could not find a chart song to queue:', error);
+      this.showNotification(`Couldn’t find "${entry.name}" on YouTube.`, 'error');
+    }
+  }
+  async addHot100Song(rank) {
+    const hot = this.hot100;
+    const entry = this._hot100Entries().find(item => item.chartRank === rank);
+    if (!entry || hot.adding.has(entry.entryId)) {
+      return;
+    }
+    hot.adding.add(entry.entryId);
+    this.syncHot100Library();
+    await this.keepPlaylistSong(null, entry);
+    hot.adding.delete(entry.entryId);
+    this.syncHot100Library();
+  }
+  _savedHot100() {
+    const { chart } = this.hot100;
+    return chart && this.playlists.find(playlist => playlist.chartDate === chart.date) || null;
+  }
+  async saveHot100() {
+    const hot = this.hot100;
+    const saved = this._savedHot100();
+    if (saved) {
+      this.openPlaylistEditModal(saved.id);
+      return;
+    }
+    if (hot.saving) {
+      return;
+    }
+    hot.saving = true;
+    try {
+      const entries = this._hot100Entries();
+      const playing = this._isHot100Playing() ? this.currentPlaylist : null;
+      const inOrder = playing?.songs.length === entries.length && entries.every((entry, i) => entry.entryId === playing.songs[i].entryId);
+      const playlist = await this.createPlaylist(this.uniquePlaylistName(this._hot100PlaylistName()), inOrder ? playing.songs : entries, {
+        chartDate: hot.chart.date
+      });
+      if (inOrder && this.currentPlaylist === playing) {
+        this.currentPlaylist = playlist;
+        this.saveRecentlyPlayedPlaylist(playlist);
+        this._syncLibraryPlayingState();
+        if (this.isSidebarVisible) {
+          this.renderPlaylistSidebar();
+        }
+      }
+      this.showQueueNotification(`Saved "${playlist.name}" to your playlists`);
+    } catch (error) {
+      console.error('Could not save the chart:', error);
+      this.showNotification('Couldn’t save the chart. Please try again.', 'error');
+    } finally {
+      hot.saving = false;
+      this.syncHot100Save();
+    }
+  }
+  openHot100() {
+    this.finishLibraryEditing(this.pages.playlists);
+    this.switchTab('playlists');
+    const view = document.getElementById('chartView');
+    this.closeMixLabSuggestions();
+    view.parentElement.classList.remove('is-mixing');
+    view.parentElement.classList.add('is-charting');
+    this.addDismissLayer(view, () => this.closeHot100());
+    this.loadHot100();
+    this.renderHot100();
+    this.hot100.body.scrollTop = 0;
+  }
+  closeHot100() {
+    document.getElementById('chartView').parentElement.classList.remove('is-charting');
+    this.hot100.body.replaceChildren();
+    this.hot100.rows.clear();
+    this.renderPlaylists();
+  }
+  renderHot100() {
+    const hot = this.hot100;
+    if (!hot.body?.closest('.is-charting')) {
+      return;
+    }
+    const { chart, offline } = hot;
+    hot.rows.clear();
+    hot.playing = null;
+    const why = this.dataSaverActive('offline') ? 'Offline songs only is on.' : 'You’re offline.';
+    if (!chart) {
+      const text = offline ? `${why} The chart loads when you’re back online.` : 'Couldn’t load the chart. Check your connection and <button type="button" class="mix-lab__retry" data-chart-action="retry">try again</button>.';
+      hot.body.innerHTML = hot.request ? `${this._hot100HeroHtml('<div class="mix-lab-hero__art mix-lab-skeleton"></div>', '<p class="mix-lab-hero__meta">Loading the chart…</p>')}<ol class="mix-lab-list" aria-hidden="true">${'<li class="mix-lab-row chart-row mix-lab-row--skeleton"><span></span><span></span><span class="mix-lab-row__main"><span class="mix-lab-row__cover mix-lab-skeleton"></span><span class="mix-lab-row__text"><span class="mix-lab-skeleton mix-lab-skeleton--line"></span><span class="mix-lab-skeleton mix-lab-skeleton--short"></span></span></span></li>'.repeat(8)}</ol>` : this._hot100HeroHtml('', `<p class="mix-lab__message">${text}</p>`);
+      return;
+    }
+    const playable = offline ? this._offlineSongKeys() : null;
+    const entries = this._hot100Entries();
+    const blocked = entry => Boolean(playable) && !playable.has(entry.videoId);
+    const covers = [ ...new Set(entries.filter(entry => entry.videoId).map(entry => entry.thumbnailUrl)) ].slice(0, 4);
+    const art = `<div class="mix-lab-hero__art${covers.length === 4 ? ' mix-lab-hero__art--grid' : ''}">${(covers.length === 4 ? covers : covers.slice(0, 1)).map(src => `<img src="${this.escapeHtml(src)}" alt="" decoding="async" data-fallback="${this.escapeHtml(AdvancedMusicPlayer.HOT100_NO_COVER)}">`).join('')}</div>`;
+    const some = entries.some(entry => !blocked(entry));
+    const play = some ? '<button type="button" class="ui-btn ui-btn--primary ui-btn--sm chart-play" data-chart-action="play"></button><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-chart-action="shuffle"><i class="fas fa-shuffle"></i> Shuffle</button>' : '';
+    const note = offline ? `<p class="mix-lab__note">${why} This is the last chart that loaded. ${some ? 'Only songs saved on this device play.' : 'Its songs play when you’re back online.'}</p>` : '';
+    hot.body.innerHTML = `${this._hot100HeroHtml(art, `<p class="mix-lab-hero__meta">Week of ${this._hot100Date({
+      month: 'long'
+    })}</p><div class="mix-lab-hero__actions">${play}<button type="button" class="ui-btn ui-btn--ghost ui-btn--sm mix-lab-hero__save" data-chart-action="save"></button></div>`)}${note}<ol class="mix-lab-list">${chart.songs.map((song, i) => this._hot100RowHtml(song, entries[i], blocked(entries[i]))).join('')}</ol>`;
+    hot.body.querySelectorAll('[data-chart-rank]').forEach(row => hot.rows.set(this._hot100Key(row.dataset.chartRank), row));
+    this.syncHot100Save();
+    this.syncHot100Library();
+    this.syncHot100Playback();
+  }
+  _hot100HeroHtml(art, rest) {
+    return `<div class="mix-lab-hero">${art}<div class="mix-lab-hero__info"><span class="mix-lab-hero__eyebrow">Chart</span><h3 class="mix-lab-hero__title">${AdvancedMusicPlayer.HOT100_NAME}</h3>${rest}</div></div>`;
+  }
+  _hot100MoveHtml({ rank, last, weeks }) {
+    if (!last) {
+      return weeks > 1 ? '<span class="chart-move is-new" title="Back on the chart">Back</span>' : '<span class="chart-move is-new" title="New on the chart">New</span>';
+    }
+    const by = last - rank;
+    if (!by) {
+      return '<span class="chart-move" role="img" aria-label="Same place as last week" title="Same place as last week"><i class="fas fa-minus"></i></span>';
+    }
+    const text = `${by > 0 ? 'Up' : 'Down'} ${Math.abs(by)} from last week`;
+    return `<span class="chart-move ${by > 0 ? 'is-up' : 'is-down'}" role="img" aria-label="${text}" title="${text}"><i class="fas ${by > 0 ? 'fa-caret-up' : 'fa-caret-down'}"></i>${Math.abs(by)}</span>`;
+  }
+  _hot100RowHtml(song, entry, blocked) {
+    const title = this.escapeHtml(song.title);
+    const artist = this.escapeHtml(song.artist);
+    const stats = [ song.peak && `Peak ${song.peak}`, song.weeks && `${song.weeks} ${song.weeks === 1 ? 'week' : 'weeks'}` ].filter(Boolean).join(' · ');
+    return `<li class="mix-lab-row chart-row${blocked ? ' is-blocked' : ''}" data-chart-rank="${song.rank}" title="${blocked ? 'Not saved on this device' : 'Click to play, right click to add to queue'}"><button type="button" class="mix-lab-row__index" data-chart-action="row" aria-label="Play ${title} by ${artist}"${blocked ? ' disabled' : ''}><span class="mix-lab-row__num" data-rank="${song.rank}"></span><i class="fas fa-play mix-lab-row__play"></i><span class="mix-lab-row__eq" aria-hidden="true"><span></span><span></span><span></span></span></button>${this._hot100MoveHtml(song)}<span class="mix-lab-row__main"><img class="mix-lab-row__cover" src="${this.escapeHtml(entry.thumbnailUrl)}" alt="" loading="lazy" decoding="async" data-fallback="${this.escapeHtml(AdvancedMusicPlayer.HOT100_NO_COVER)}"><span class="mix-lab-row__text"><span class="mix-lab-row__title">${title}</span><span class="mix-lab-row__artist">${artist}</span></span></span><span class="mix-lab-row__time">${stats}</span><span class="mix-lab-row__actions"><button type="button" class="mix-lab-row__btn mix-lab-row__add" data-chart-action="add" aria-label="Add ${title} to your library"><i></i></button></span></li>`;
+  }
+  _onHot100Click(event) {
+    const action = event.target.closest('[data-chart-action]')?.dataset.chartAction;
+    const row = event.target.closest('[data-chart-rank]');
+    if (action === 'play') {
+      if (this._isHot100Playing()) {
+        this.togglePlayPause();
+      } else {
+        this.playHot100();
+      }
+    } else if (action === 'shuffle') {
+      this.playHot100({
+        shuffle: true
+      });
+    } else if (action === 'save') {
+      this.saveHot100();
+    } else if (action === 'retry') {
+      this.loadHot100(true);
+      this.renderHot100();
+    } else if (action === 'add') {
+      this.addHot100Song(Number(row.dataset.chartRank));
+    } else if (row && !row.classList.contains('is-blocked')) {
+      if (row.classList.contains('is-current')) {
+        this.togglePlayPause();
+      } else {
+        this.playHot100({
+          rank: Number(row.dataset.chartRank)
+        });
+      }
+    }
+  }
+  syncHot100Save() {
+    const button = this.hot100.body?.querySelector('[data-chart-action="save"]');
+    if (!button) {
+      return;
+    }
+    const saved = Boolean(this._savedHot100());
+    button.classList.toggle('is-saved', saved);
+    button.title = saved ? 'Open this chart in your playlists' : 'Keep this week’s chart in your playlists';
+    button.innerHTML = saved ? '<i class="fas fa-check"></i> Saved, open playlist' : '<i class="fas fa-plus"></i> Save to playlists';
+  }
+  syncHot100Library() {
+    const hot = this.hot100;
+    if (!hot.rows.size) {
+      return;
+    }
+    const owned = this._hot100Owned();
+    hot.rows.forEach((row, key) => {
+      const add = row.querySelector('.mix-lab-row__add');
+      const busy = hot.adding.has(key);
+      const added = owned.has(Number(row.dataset.chartRank));
+      add.disabled = added || busy;
+      add.classList.toggle('is-added', added);
+      add.title = added ? 'In your library' : 'Add to library';
+      add.firstChild.className = `fas ${busy ? 'fa-circle-notch fa-spin' : added ? 'fa-check' : 'fa-plus'}`;
+    });
+  }
+  syncHot100Playback() {
+    const hot = this.hot100;
+    if (!hot.rows.size) {
+      return;
+    }
+    const active = this._isHot100Playing();
+    const current = active && !this._queueSongPlaying() ? this.currentSong : null;
+    const now = {
+      key: current?.entryId || null,
+      loading: Boolean(current && !current.videoId),
+      playing: Boolean(active && this.isPlaying)
+    };
+    const last = hot.playing;
+    if (last && last.key === now.key && last.loading === now.loading && last.playing === now.playing) {
+      return;
+    }
+    hot.playing = now;
+    const play = hot.body.querySelector('.chart-play');
+    if (play) {
+      play.innerHTML = now.playing ? '<i class="fas fa-pause"></i> Pause' : '<i class="fas fa-play"></i> Play';
+    }
+    if (last?.key && last.key !== now.key) {
+      this.paintMixLabRow(hot.rows.get(last.key), false, false, false);
+    }
+    if (now.key) {
+      this.paintMixLabRow(hot.rows.get(now.key), true, now.loading, now.playing);
+    }
   }
   async searchYouTubeForLibraryMatches(searchTerm, pageToken = null) {
     const maxResults = 5;

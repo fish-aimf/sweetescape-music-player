@@ -138,11 +138,13 @@
       "id": "explorer",
       "target": "#additionalDetails",
       "title": "Music Explorer",
-      "body": "What's playing, what you played recently, and songs to play next. Click to play.",
+      "body": "What's playing, what you played recently, and the top of this week's Billboard Hot 100. Click to play.",
       "keys": [["O", "hide or show"]],
       "tips": [
         "Right-click any song here to queue it.",
         "Click the \"Recently Listened To\" heading for your full history.",
+        "Click the \"Billboard Hot 100\" heading for the whole chart, or the play button beside it to start from number 1.",
+        "When you're offline, the chart makes room for Recently Added, or another section you pick in Settings.",
         "Click \"Suggested\" or \"Your Picks\" to reshuffle them.",
         "Section sizes and order live in Settings, Library, Music Explorer."
       ]
@@ -151,7 +153,7 @@
       "id": "explorer-heading",
       "target": "#additionalDetails .section-title",
       "title": "Section heading",
-      "body": "Recently Listened To opens your full history. Suggested and Your Picks reshuffle when clicked."
+      "body": "Recently Listened To opens your full history. Billboard Hot 100 opens the whole chart. Suggested and Your Picks reshuffle when clicked."
     },
     {
       "id": "explorer-item",
@@ -291,6 +293,15 @@
       "title": "New music for you",
       "body": "Play makes a playlist of songs you don't have yet, picked from your favourites and recent plays, and plays it. It adds more songs near the end, so it never runs out. Click a mood to start from that instead, or Choose songs to pick what it is based on.",
       "tips": ["A mix is saved under Your mixes and picks up where you left it.", "Its songs are temporary. Open the pencil on a mix and press + on a song to add it to your library."]
+    },
+    {
+      "id": "hot-100",
+      "target": "#chartView",
+      "fallback": "[data-chart-entry]",
+      "prepare": { "tab": "playlists" },
+      "title": "Billboard Hot 100",
+      "body": "This week's chart, with how far each song moved, its best place and how many weeks it has been on. Click a song to play the chart from there, or press + to add it to your library.",
+      "tips": ["Playing the chart doesn't save anything. Save to playlists keeps this week's chart as a playlist.", "Right-click a song to add it to the queue."]
     },
     {
       "id": "customize-playlists",

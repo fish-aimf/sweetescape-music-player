@@ -1,4 +1,5 @@
 import { rateLimit } from './_lib/rate-limit.js';
+import { fetchHot100 } from './_lib/hot-100.js';
 
 export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', 'https://sweetescape.vercel.app');
@@ -17,6 +18,17 @@ export default async function handler(req, res) {
     }
 
     if (!(await rateLimit(req, res, 'deezer'))) return;
+
+    if (type === 'hot100') {
+        try {
+            const { chart, complete } = await fetchHot100();
+            res.setHeader('Cache-Control', `public, s-maxage=${complete ? 10800 : 900}, stale-while-revalidate=86400`);
+            return res.status(200).json({ data: chart, status: 200 });
+        } catch (error) {
+            console.error('Hot 100 failed:', error.message);
+            return res.status(502).json({ error: 'The chart is not available right now', status: 502 });
+        }
+    }
 
     try {
         let url;

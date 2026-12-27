@@ -30,6 +30,7 @@ SweetEscape is a **self-contained static website** that:
 
 * **IndexedDB Library** for song storage
 * **Recommendations** for songs in your library
+* **Billboard Hot 100**, checked daily: play this week's chart and save it as a playlist
 * Lightning **fast search** for **any** song avaliable on Youtube.
 * Search **filters** of containing lyrics, favorited and is downloaded.
 * Display **Recently played Songs and Playlists**

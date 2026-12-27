@@ -90,6 +90,27 @@ async function playlistsTab(page, theme) {
   await page.evaluate(() => musicPlayer.switchTab('library'));
 }
 
+async function explorerOffline(page, theme) {
+  const titles = await page.evaluate(() => {
+    const { hot100, dataSaver } = musicPlayer;
+    const saver = { on: dataSaver.on, offline: dataSaver.features.offline };
+    const names = () => [ ...document.querySelectorAll('#additionalDetails .additional-details-section') ].map(el => el.dataset.sectionTitle);
+    hot100.chart = { date: '2026-01-03', songs: [ { rank: 1, last: 1, peak: 1, weeks: 2, title: 'Song', artist: 'Someone', videoId: 'aaaaaaaaaaa' } ] };
+    musicPlayer.renderAdditionalDetails();
+    const online = names();
+    dataSaver.on = dataSaver.features.offline = true;
+    musicPlayer.syncHot100Offline();
+    const offline = names();
+    dataSaver.on = saver.on;
+    dataSaver.features.offline = saver.offline;
+    musicPlayer.syncHot100Offline();
+    return { online, offline, back: names() };
+  });
+  const has = (list, name) => list.includes(name);
+  if (!has(titles.online, 'Billboard Hot 100') || !has(titles.back, 'Billboard Hot 100')) fail(`explorer (${theme})`, 'the chart is missing while online');
+  if (has(titles.offline, 'Billboard Hot 100') || !has(titles.offline, 'Recently Added')) fail(`explorer (${theme})`, 'Recently Added does not replace the chart offline');
+}
+
 async function librarySearch(page, theme) {
   const where = `library search (${theme})`;
   const asked = [];
@@ -203,6 +224,7 @@ async function notificationsStack(page, theme) {
     await iconsRender(page, `the main page (${theme})`);
     await pairedSpeedControls(page);
     await playlistsTab(page, theme);
+    await explorerOffline(page, theme);
     await librarySearch(page, theme);
     await notificationsStack(page, theme);
     await page.evaluate(() => musicPlayer.handleOpenSettings());

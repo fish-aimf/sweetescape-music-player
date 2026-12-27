@@ -144,15 +144,6 @@
       ]
     },
     {
-      "source": "/billboard(.*)",
-      "headers": [
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cwhxanbpymkngzpbsshh.supabase.co https://raw.githubusercontent.com https://www.googleapis.com https://www.youtube.com; img-src 'self' data: https:; font-src 'self' data:; frame-src https://www.youtube.com;"
-        }
-      ]
-    },
-    {
       "source": "/(.*)",
       "headers": [
         { "key": "Permissions-Policy", "value": "browsing-topics=()" },

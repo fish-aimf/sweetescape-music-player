@@ -33,7 +33,7 @@ This document explains the structure and main components of **SweetEscape Music 
 - **scripts/**  
   Repo tooling, not shipped to the browser: `codemap.js` regenerates `CODEMAP.md`,
   `audit-css.js` reports unused selectors, `dev-server.js` serves `public/` locally, and
-  `update-billboard.js` is run by a GitHub Action to refresh the Supabase Hot 100 table.
+  `update-billboard.js` is run by a GitHub Action to refresh the YouTube links for the Hot 100 in Supabase.
 
 - **api/**  
   Vercel serverless functions: `youtube`, `deezer`, `lyrics`, `shazam`, `download`,
@@ -196,6 +196,16 @@ The file has four layers, in order:
   artists from the last 30 songs, then allows songs that already dropped off. `_continueMix()` handles reaching the
   end: it waits for a refill and starts over if there is none. `_trimMix()` keeps a mix near `MIX_LENGTH` songs by
   dropping ones played more than `MIX_KEEP_PLAYED` songs ago, except songs in the library or added by hand.
+
+### Billboard Hot 100
+
+- `loadHot100()` is the only place that asks for the chart (`/api/deezer?type=hot100`). It keeps the last chart in
+  `localStorage.hot100Chart` (not in backups), asks again after 6 hours, waits 5 minutes after a failure and never asks offline.
+- `_hot100Mode()` is `ready`, `loading`, `failed` or `offline`. In the last two, `_hot100StandIn()` names the section that
+  takes the chart's place in the explorer (setting `hot100OfflineSection`). Read a section's real count with `_explorerLimit(key)`.
+- `openHot100()` sets `.is-charting` on `.playlist-manager`, which shows `#chartView`. Rows reuse the `mix-lab-row` styles.
+- Playing uses an unsaved playlist with a `chartDate`; the saved copy carries the same `chartDate`. It is not a mix. Entries can
+  have no `videoId`: `_lookUpNextSong()` and `_playAfterLookup()` find it for any playlist, mixes included.
 
 ### Adding a new dialog
 
@@ -445,6 +455,10 @@ usage (its rate limit only stops runaway scripts). Repeats are still served from
 - `api/youtube.js`, `api/deezer.js` and `api/lyrics.js` set `s-maxage` on successful
   responses only. Errors, quota failures and Deezer's `artist_radio` (random on purpose, it
   powers the mix maker's Different songs) are never cached. Keep that split when adding a type.
+- `/api/deezer?type=hot100` returns the Billboard chart (`api/_lib/hot-100.js`): date and places from the published chart,
+  YouTube ids from the Supabase table. A song without a link yet has `videoId: null`, and then the answer is cached for
+  15 minutes instead of 3 hours. It shares `deezer.js` because `api/` already holds 12 functions, the most a Vercel
+  Hobby deployment allows: add new endpoints to an existing file.
 - `api/lyrics.js` tries LRCLIB (free, often timed; first by the full title with only noise like "(Official Video)" removed, then by exact duration, and a words-only match is swapped for a timed record of the same song within 3 s and with no extra Remix/Live-style words; sends the `Lrclib-App-Id` header from `api/_lib/lrclib.js`; the client adds `v=2` so answers cached before that logic are skipped), then the RapidAPI services in quota order (Musixmatch scraper,
   Genius22, Genius Song Lyrics, lyrics.ovh, Musixmatch Song Lyrics), all inside an 8.5 s budget. One
   `RAPIDAPI_KEY_n` works for every RapidAPI service; a key that answers 401/403/429 is benched per host for an
