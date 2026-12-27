@@ -3499,6 +3499,9 @@ class AdvancedMusicPlayer {
     return this[build](section);
   }
   _refreshLibrarySection(...ids) {
+    if (this._waitUntilSeen('_refreshLibrarySection', ...ids)) {
+      return;
+    }
     ids.forEach(id => {
       const page = this._sectionPage(id);
       const current = this._pagePane(page)?.querySelector(`.compact-library-view > [data-library-section="${id}"]`);
@@ -9231,10 +9234,15 @@ class AdvancedMusicPlayer {
     }, this.batteryActive('updates') ? 3000 : 1200);
   }
   updatePlayerUI() {
+    const currentSong = this._activeSong();
+    this.updatePageTitle();
+    this.syncMediaSession(currentSong || null);
+    if (this._waitUntilSeen('updatePlayerUI')) {
+      return;
+    }
     this.syncAlbumArtBackdrop();
     this.syncMixLabPlayback();
     this.syncHot100Playback();
-    const currentSong = this._activeSong();
     this._syncBarCover(currentSong);
     if (!currentSong) {
       this.elements.currentSongName.textContent = 'No Song Playing';
@@ -9244,8 +9252,6 @@ class AdvancedMusicPlayer {
         playPauseIcon.classList.remove('fa-play', 'fa-pause');
         playPauseIcon.classList.add('fa-play');
       }
-      this.updatePageTitle();
-      this.syncMediaSession(null);
       this.refreshTransportPreview();
       return;
     }
@@ -9262,8 +9268,6 @@ class AdvancedMusicPlayer {
     if (this.currentPlaylist && this.isSidebarVisible) {
       this.renderPlaylistSidebar();
     }
-    this.updatePageTitle();
-    this.syncMediaSession(currentSong);
     this.updateNowPlayingView();
     this.refreshTransportPreview();
     this.updateMiniplayerUI();
@@ -9599,6 +9603,9 @@ class AdvancedMusicPlayer {
     }
   }
   renderPlaylistSidebar() {
+    if (this._waitUntilSeen('renderPlaylistSidebar')) {
+      return;
+    }
     if (!this.currentPlaylist) {
       return;
     }
@@ -9937,6 +9944,9 @@ class AdvancedMusicPlayer {
     this.elements.tabPanes = document.querySelectorAll('.tab-pane');
   }
   updateNowPlayingView() {
+    if (this._waitUntilSeen('updateNowPlayingView')) {
+      return;
+    }
     if (!this.currentSong) {
       return;
     }
@@ -9994,6 +10004,9 @@ class AdvancedMusicPlayer {
     this.updateCurrentSongDisplay();
   }
   updateCurrentSongDisplay() {
+    if (this._waitUntilSeen('updateCurrentSongDisplay')) {
+      return;
+    }
     this.syncAlbumArtBackdrop();
     this._syncLibraryPlayingState();
     this.refreshTransportPreview();
@@ -10047,6 +10060,9 @@ class AdvancedMusicPlayer {
     }
   }
   renderAdditionalDetails() {
+    if (this._waitUntilSeen('renderAdditionalDetails')) {
+      return;
+    }
     if (!this.elements.additionalDetails) {
       return;
     }
@@ -12538,11 +12554,11 @@ class AdvancedMusicPlayer {
     }
     const defaultTitle = 'Music';
     const MAX_TITLE_LENGTH = 60;
-    if (!this.isPlaying || !this.elements.currentSongName.textContent || this.elements.currentSongName.textContent === 'No Song Playing') {
+    const songName = this._activeSong()?.name;
+    if (!this.isPlaying || !songName) {
       document.title = defaultTitle;
       return;
     }
-    const songName = this.elements.currentSongName.textContent;
     const fullTitle = `Music - ${songName}`;
     document.title = fullTitle.length <= MAX_TITLE_LENGTH ? fullTitle : songName;
   }
@@ -13471,6 +13487,9 @@ class AdvancedMusicPlayer {
     return this.songLibrary.find(s => s.videoId === this.currentSong.videoId) || this.currentSong;
   }
   syncAlbumArtBackdrop() {
+    if (this._waitUntilSeen('syncAlbumArtBackdrop')) {
+      return;
+    }
     const root = document.documentElement;
     const song = this.getAlbumArtSong();
     const custom = song?.thumbnailUrl && !song.thumbnailUrl.includes('i.ytimg.com/') ? song.thumbnailUrl : '';
@@ -14689,7 +14708,7 @@ class AdvancedMusicPlayer {
   }
   resizeCanvas() {
     const v = this.visualizer;
-    if (!v.canvas || !v.ctx) {
+    if (!v.canvas || !v.ctx || !this.isTabVisible) {
       return;
     }
     const cssWidth = Math.max(1, v.canvas.clientWidth || window.innerWidth);
@@ -14822,7 +14841,7 @@ class AdvancedMusicPlayer {
   }
   startVisualizer() {
     const v = this.visualizer;
-    if (!v.isActive || !v.ctx || this.isVisualizerQueued()) {
+    if (!v.isActive || !v.ctx || !this.isTabVisible || this.isVisualizerQueued()) {
       return;
     }
     v.lastFrame = 0;
@@ -24634,6 +24653,8 @@ class AdvancedMusicPlayer {
       const wasVisible = this.isTabVisible;
       this.isTabVisible = !document.hidden;
       if (!wasVisible && this.isTabVisible) {
+        this._catchUpAfterUnseen();
+        this.resizeCanvas();
         this.startVisualizer();
         this._startLyricsInterval();
         if (this.isPlaying) {
@@ -24645,6 +24666,7 @@ class AdvancedMusicPlayer {
       }
     };
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    this.handleVisibilityChange();
   }
   suspendHiddenTabWork() {
     if (this.progressInterval) {
@@ -24654,6 +24676,36 @@ class AdvancedMusicPlayer {
     clearInterval(this.lyricsInterval);
     this.lyricsInterval = null;
     this.stopVisualizerFrame();
+    this._releaseVisualizerMemory();
+  }
+  _releaseVisualizerMemory() {
+    const v = this.visualizer;
+    if (!v.canvas) {
+      return;
+    }
+    v.canvas.width = v.canvas.height = 0;
+    v.width = v.height = 0;
+    v.gradient = null;
+    v.glowSprites = null;
+  }
+  _waitUntilSeen(method, ...items) {
+    if (this.isTabVisible || this.miniplayerWindow) {
+      return false;
+    }
+    this._unseenWork ||= new Map();
+    this._unseenWork.set(method, new Set([ ...this._unseenWork.get(method) || [], ...items ]));
+    return true;
+  }
+  _catchUpAfterUnseen() {
+    const waiting = this._unseenWork;
+    this._unseenWork = null;
+    waiting?.forEach((items, method) => {
+      try {
+        this[method](...items);
+      } catch (error) {
+        console.error('Could not refresh part of the page:', method, error);
+      }
+    });
   }
   syncUIWithCurrentState() {
     if (this.isLocalPlayback && this.localAudio) {

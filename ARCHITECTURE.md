@@ -321,6 +321,11 @@ and only acts on a change, so the toolbar button holds until the next plug or un
 Resting while another window is in front is not part of battery saver: `syncWindowFocus()` always does it, by stopping the
 visualizer loop (`windowIdle`) and pausing the drifting album art (`data-window-idle`).
 
+While the tab is hidden or minimised, only playback and its logic run (queue, statistics, tab title, media controls,
+Discord). A method that only draws starts with `if (this._waitUntilSeen('method')) return;`: hidden, it is noted instead of
+run, and `_catchUpAfterUnseen()` calls each noted method once when the tab is seen again. Never read player state back from
+the page, because the page may be behind. An open miniplayer counts as seen. The visualizer canvas is freed while hidden.
+
 ---
 
 ## 🖼️ Artwork caches

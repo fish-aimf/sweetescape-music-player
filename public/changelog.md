@@ -1029,3 +1029,4 @@ The Billboard Hot 100 is back. Music Explorer shows the top of this week’s cha
 Show all opens much faster in big libraries: with 1,000 songs it took about a sixth of the time in tests and uses far less memory, because only the songs near the screen are drawn. This covers From your library and Favourites. In lists over 60 songs, use the library search instead of Ctrl+F to find a song. v93.1.0
 Fixed the visualizer being invisible in recent versions of Chrome, even with it turned on and music playing. v93.1.1
 The visualizer and moving backgrounds now always rest while another window is in front, and carry on when you come back. This used to be a battery saver option, so it’s gone from that list. v93.2.0
+When the tab is hidden or minimised, only the music and what it needs keeps running. The page is no longer redrawn and big covers aren’t downloaded for songs you don’t see, and everything catches up the moment you come back. v93.3.0

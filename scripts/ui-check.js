@@ -116,6 +116,34 @@ async function restsInBackground(page, theme) {
   if (!back) fail(`background (${theme})`, 'the visualizer does not start again when the window is back in front');
 }
 
+async function waitsWhileHidden(page, theme) {
+  const seen = await page.evaluate(() => {
+    const m = musicPlayer;
+    const name = document.getElementById('currentSongName');
+    const { currentSong, isPlaying } = m;
+    const before = name.textContent;
+    const show = hidden => {
+      Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    show(true);
+    m.currentSong = { id: 'check', queueId: 'check', name: 'Hidden change', author: 'Someone', videoId: 'hiddenCheck' };
+    m.isPlaying = true;
+    m.updatePlayerUI();
+    const hidden = { name: name.textContent === before, title: document.title, canvas: m.visualizer.canvas.width };
+    show(false);
+    const back = { name: m.elements.currentSongName.textContent, canvas: m.visualizer.canvas.width };
+    delete document.hidden;
+    m.currentSong = currentSong;
+    m.isPlaying = isPlaying;
+    m.updatePlayerUI();
+    return { hidden, back };
+  });
+  if (!seen.hidden.name || seen.hidden.canvas) fail(`hidden tab (${theme})`, 'the page is still redrawn while nobody can see it');
+  if (!seen.hidden.title.includes('Hidden change')) fail(`hidden tab (${theme})`, 'the tab title does not follow the song');
+  if (seen.back.name !== 'Hidden change' || !seen.back.canvas) fail(`hidden tab (${theme})`, 'the page does not catch up when the tab is seen again');
+}
+
 async function explorerOffline(page, theme) {
   const titles = await page.evaluate(() => {
     const { hot100, dataSaver } = musicPlayer;
@@ -252,6 +280,7 @@ async function notificationsStack(page, theme) {
     await playlistsTab(page, theme);
     await visualizerCanvas(page, theme);
     await restsInBackground(page, theme);
+    await waitsWhileHidden(page, theme);
     await explorerOffline(page, theme);
     await librarySearch(page, theme);
     await notificationsStack(page, theme);
