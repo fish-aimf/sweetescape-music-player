@@ -231,6 +231,7 @@ Colour theme and *surface style* are two independent axes on `<html>`:
 | `data-surface` | `solid` / `glass` | `applyAppearance()` |
 | `data-app-bg` | `on` / `off` | `applyAppearance()` |
 | `data-battery` | space-separated battery saver features in force | `applyBatterySaver()` |
+| `data-window-idle` | present while another window is in front | `syncWindowFocus()` |
 
 Every theme block defines `--bg-primary-base`, `--bg-secondary-base` and
 `--border-color-base` as raw colours, then `:root` derives `--bg-primary`,
@@ -316,6 +317,9 @@ Battery saver never writes to these settings. It overrides them where they are r
 off therefore restores the exact previous state. Its own state is one `batterySaver` row.
 With `batterySaver.auto`, `watchCharging()` follows `navigator.getBattery()` (Chromium only)
 and only acts on a change, so the toolbar button holds until the next plug or unplug.
+
+Resting while another window is in front is not part of battery saver: `syncWindowFocus()` always does it, by stopping the
+visualizer loop (`windowIdle`) and pausing the drifting album art (`data-window-idle`).
 
 ---
 

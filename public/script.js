@@ -351,11 +351,6 @@ class AdvancedMusicPlayer {
   static VISUALIZER_STYLES = new Set([ 'bars', 'levels', 'wave', 'ribbon', 'radial', 'glow' ]);
   static BATTERY_LEVELS = [ 'Normal', 'Balanced', 'Strong', 'Extreme' ];
   static BATTERY_FEATURES = [ {
-    key: 'background',
-    level: 1,
-    name: 'Rest in the background',
-    hint: 'Freezes the visualizer and moving backgrounds while another window is in front'
-  }, {
     key: 'updates',
     level: 1,
     name: 'Slower clock and lyrics',
@@ -1119,7 +1114,7 @@ class AdvancedMusicPlayer {
         replace: true
       }
     };
-    this.batteryIdle = false;
+    this.windowIdle = false;
     this.mediaSessionKey = null;
     this.installPrompt = null;
     this.miniplayerWindow = null;
@@ -14863,7 +14858,7 @@ class AdvancedMusicPlayer {
     v.lastFrame = timestamp;
     v.now = timestamp;
     const still = v.reducedMotion ? v.reducedMotion.matches : false;
-    const playing = !still && this.isPlaying && this.isTabVisible && !this.batteryIdle;
+    const playing = !still && this.isPlaying && this.isTabVisible && !this.windowIdle;
     const settling = this.sampleVisualizerLevels(playing, timestamp, delta);
     this.drawVisualizerFrame();
     if (playing || settling) {
@@ -15604,8 +15599,9 @@ class AdvancedMusicPlayer {
     els.batteryButton?.addEventListener('click', () => this.toggleBatterySaver());
     els.batteryAutoToggle?.addEventListener('change', event => this.setBatteryAuto(event.target.checked));
     els.batteryLevel?.addEventListener('input', event => this.setBatteryLevel(event.target.value));
-    window.addEventListener('focus', () => this.syncBatteryFocus());
-    window.addEventListener('blur', () => setTimeout(() => this.syncBatteryFocus(), 0));
+    window.addEventListener('focus', () => this.syncWindowFocus());
+    window.addEventListener('blur', () => setTimeout(() => this.syncWindowFocus(), 0));
+    this.syncWindowFocus();
     this.applyBatterySaver();
     this.watchCharging(false);
   }
@@ -15688,7 +15684,6 @@ class AdvancedMusicPlayer {
       root.removeAttribute('data-battery');
     }
     this.visualizer.frameInterval = 1000 / (this.batteryActive('vizLite') ? 12 : 30);
-    this.syncBatteryFocus();
     if (this.appearance) {
       this.applyAppearance();
     }
@@ -15704,13 +15699,13 @@ class AdvancedMusicPlayer {
     this.restartMiniplayerTimer();
     this.renderBatterySaverControls();
   }
-  syncBatteryFocus() {
-    const idle = this.batteryActive('background') && !document.hasFocus();
-    if (idle === this.batteryIdle) {
+  syncWindowFocus() {
+    const idle = !document.hasFocus();
+    if (idle === this.windowIdle) {
       return;
     }
-    this.batteryIdle = idle;
-    document.documentElement.toggleAttribute('data-battery-idle', idle);
+    this.windowIdle = idle;
+    document.documentElement.toggleAttribute('data-window-idle', idle);
     if (!idle) {
       this.startVisualizer();
     }
@@ -15725,9 +15720,8 @@ class AdvancedMusicPlayer {
     const look = this.appearance || this.getAppearanceDefaults();
     const glass = look.surfaceStyle === 'glass' && !features.glass;
     const backdrop = !features.artwork && Boolean(this.getAppearanceBackgroundValue() || glass && look.backgroundAlbumArt);
-    const awake = features.background ? 0.7 : 1;
     const visualizer = this.visualizerEnabled && !features.visualizer ? (features.vizLite ? 0.4 : 1) * (16 + (glass ? 14 : 0)) : 0;
-    return (features.dim ? 54 : 60) + visualizer * awake + (glass ? 2 : 0) + (backdrop ? (features.motion ? 1 : 3) * awake : 0) + (features.motion ? 0 : 1.5) + (features.updates ? 0.5 : 2);
+    return (features.dim ? 54 : 60) + visualizer * 0.7 + (glass ? 2 : 0) + (backdrop ? (features.motion ? 1 : 3) * 0.7 : 0) + (features.motion ? 0 : 1.5) + (features.updates ? 0.5 : 2);
   }
   estimateBatteryGain(features) {
     return Math.max(0, Math.round(this.estimateBatteryDraw({}) / this.estimateBatteryDraw(features) * 100 - 100));

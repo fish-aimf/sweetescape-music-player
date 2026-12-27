@@ -2462,7 +2462,7 @@ button.theme-gallery-cta {
   animation-play-state: running;
 }
 
-:root[data-battery-idle] .app-backdrop__art {
+:root[data-window-idle] .app-backdrop__art {
   animation-play-state: paused;
 }
 

@@ -95,6 +95,27 @@ async function visualizerCanvas(page, theme) {
   if (desynchronized && willReadFrequently) fail(`visualizer (${theme})`, 'Chrome 159 never shows a canvas that is both desynchronized and willReadFrequently');
 }
 
+async function restsInBackground(page, theme) {
+  const { away, back } = await page.evaluate(async () => {
+    const wait = ms => new Promise(done => setTimeout(done, ms));
+    const wasPlaying = musicPlayer.isPlaying;
+    musicPlayer.isPlaying = true;
+    musicPlayer.startVisualizer();
+    document.hasFocus = () => false;
+    window.dispatchEvent(new Event('blur'));
+    await wait(1200);
+    const away = musicPlayer.isVisualizerQueued();
+    delete document.hasFocus;
+    window.dispatchEvent(new Event('focus'));
+    await wait(200);
+    const back = musicPlayer.isVisualizerQueued();
+    musicPlayer.isPlaying = wasPlaying;
+    return { away, back };
+  });
+  if (away) fail(`background (${theme})`, 'the visualizer keeps running while another window is in front');
+  if (!back) fail(`background (${theme})`, 'the visualizer does not start again when the window is back in front');
+}
+
 async function explorerOffline(page, theme) {
   const titles = await page.evaluate(() => {
     const { hot100, dataSaver } = musicPlayer;
@@ -230,6 +251,7 @@ async function notificationsStack(page, theme) {
     await pairedSpeedControls(page);
     await playlistsTab(page, theme);
     await visualizerCanvas(page, theme);
+    await restsInBackground(page, theme);
     await explorerOffline(page, theme);
     await librarySearch(page, theme);
     await notificationsStack(page, theme);
