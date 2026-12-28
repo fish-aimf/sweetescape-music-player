@@ -1,8 +1,8 @@
 const CACHE_PREFIX = "phone-test-";
 
-const CACHE = `${CACHE_PREFIX}1`;
+const CACHE = `${CACHE_PREFIX}2`;
 
-const ASSETS = [ "/phone-test/", "/phone-test/app.js", "/phone-test/style.css", "/phone-test/manifest.webmanifest", "/icons/icon-192.png", "/favicon.svg" ];
+const ASSETS = [ "/phone-test/index.html", "/phone-test/app.js", "/phone-test/style.css", "/phone-test/manifest.webmanifest", "/icons/icon-192.png", "/favicon.svg" ];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(url => new Request(url, {

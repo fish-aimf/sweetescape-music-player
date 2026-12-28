@@ -195,7 +195,7 @@ class PhoneTest {
         scope: '/phone-test/'
       });
       await navigator.serviceWorker.ready;
-      if (await caches.match('/phone-test/')) {
+      if (await caches.match('/phone-test/index.html')) {
         this.pass('cached');
       }
     } catch (error) {
@@ -510,7 +510,7 @@ class PhoneTest {
 }
 
 if (location.pathname === '/phone-test') {
-  location.replace('/phone-test/');
+  location.replace('/phone-test/index.html');
 } else {
   new PhoneTest().start();
 }

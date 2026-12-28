@@ -2,7 +2,7 @@
   "id": "/phone-test/",
   "name": "SweetEscape phone test",
   "short_name": "SE Test",
-  "start_url": "/phone-test/",
+  "start_url": "/phone-test/index.html",
   "scope": "/phone-test/",
   "display": "standalone",
   "background_color": "#000000",

@@ -7,7 +7,7 @@ Ideas that are worth doing but not started. Remove an entry when it ships.
 A small, mostly functional phone version at its own path. Personal use, no paid Apple account and no sideloading, so it
 stays a web app added to the Home Screen. The target phone runs iOS 26.6.2.
 
-**Waiting on:** the results of `/phone-test/` on the iPhone, above all whether the next song starts while the phone is locked.
+**Waiting on:** the results of `/phone-test` on the iPhone, above all whether the next song starts while the phone is locked.
 
 **Keep:** library, search, favourites, playlists (play, create, edit), queue, shuffle, repeat, synced lyrics, adding MP3s from the
 Files app, YouTube search and download, and the Offline, Download and Theme buttons.

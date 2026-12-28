@@ -1031,3 +1031,4 @@ Fixed the visualizer being invisible in recent versions of Chrome, even with it 
 The visualizer and moving backgrounds now always rest while another window is in front, and carry on when you come back. This used to be a battery saver option, so it’s gone from that list. v93.2.0
 When the tab is hidden or minimised, only the music and what it needs keeps running. The page is no longer redrawn and big covers aren’t downloaded for songs you don’t see, and everything catches up the moment you come back. v93.3.0
 Started testing a small phone version. There’s nothing new to use yet: an unlisted test page checks whether saved songs keep playing on an iPhone while it’s locked and offline. v93.4.0
+Fixed the phone test page not opening. v93.4.1
