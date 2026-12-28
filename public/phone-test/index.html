@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="dark light">
+  <title>SweetEscape phone test</title>
+  <link rel="manifest" href="/phone-test/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/phone-test/style.css">
+</head>
+<body>
+  <main>
+    <h1>Phone test</h1>
+    <p id="installHint" class="notice" hidden>In Safari, tap Share, then Add to Home Screen, and open the test from the new icon. Songs added here in Safari will not show up there.</p>
+
+    <section>
+      <h2>Results</h2>
+      <ul id="checks"></ul>
+    </section>
+
+    <section>
+      <h2>Songs</h2>
+      <label class="button primary" for="fileInput">Add MP3s</label>
+      <input id="fileInput" type="file" accept="audio/*,.mp3,.m4a" multiple>
+      <label class="button" for="folderInput">Try my music folder</label>
+      <input id="folderInput" type="file" webkitdirectory multiple>
+      <p class="note">The folder button counts the songs it finds and copies only the first five.</p>
+      <p id="status" role="status">No songs yet. Add at least three.</p>
+      <ol id="songs"></ol>
+      <audio id="audio" controls preload="metadata"></audio>
+      <div class="row">
+        <button id="previousBtn" type="button">Previous</button>
+        <button id="nextBtn" type="button">Next</button>
+      </div>
+      <label class="option"><input id="quickInput" type="checkbox"> <span>Only play the last 20 seconds of each song</span></label>
+      <label class="option"><input id="earlyInput" type="checkbox"> <span>Start the next song just before the current one ends</span></label>
+    </section>
+
+    <section>
+      <h2>Log</h2>
+      <div class="row">
+        <button id="copyBtn" type="button">Copy results</button>
+        <button id="resetBtn" type="button">Reset results</button>
+        <button id="removeBtn" type="button">Remove songs</button>
+      </div>
+      <pre id="log"></pre>
+    </section>
+  </main>
+  <script src="/phone-test/app.js"></script>
+</body>
+</html>

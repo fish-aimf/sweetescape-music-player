@@ -50,7 +50,7 @@ function resolve(urlPath) {
   }
   const candidates = [ target ];
   if (!path.extname(target)) {
-    candidates.push(target + '.html');
+    candidates.push(target + '.html', path.join(target, 'index.html'));
   }
   return candidates.find(candidate => fs.existsSync(candidate) && fs.statSync(candidate).isFile()) || null;
 }

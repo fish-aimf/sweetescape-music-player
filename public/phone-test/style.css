@@ -1,0 +1,182 @@
+:root {
+  color-scheme: dark light;
+  --background: #000;
+  --panel: #161616;
+  --text: #f2f2f2;
+  --muted: #a6a6a6;
+  --line: #333;
+  --accent: #4caf50;
+  --on-accent: #000;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #fff;
+    --panel: #f3f3f3;
+    --text: #161616;
+    --muted: #5c5c5c;
+    --line: #ccc;
+    --accent: #2e7d32;
+    --on-accent: #fff;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 1rem/1.45 system-ui, sans-serif;
+}
+
+main {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(2rem + env(safe-area-inset-bottom));
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+section,
+.notice {
+  margin: 0 0 1rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+
+.notice {
+  border: 1px solid var(--accent);
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button {
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+input[type="file"] {
+  position: absolute;
+  left: 0;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.button:has(+ input:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+
+#checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#checks li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
+}
+
+#checks li + li {
+  border-top: 1px solid var(--line);
+}
+
+#checks strong {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+#checks .passed strong {
+  color: var(--accent);
+}
+
+#status,
+.note {
+  color: var(--muted);
+}
+
+.note {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+#songs {
+  padding-left: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+#songs [aria-current] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+audio {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.75rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+}
+
+.option input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--accent);
+}
+
+#log {
+  max-height: 20rem;
+  margin: 0.75rem 0 0;
+  overflow: auto;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
