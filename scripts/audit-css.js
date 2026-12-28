@@ -45,6 +45,11 @@ const GROUPS = [
     sources: [ 'public/lrclib/publish.js' ]
   },
   {
+    label: 'phone',
+    css: [ 'public/phone/style.css' ],
+    sources: [ 'public/phone/index.html', 'public/phone/app.js', 'public/phone/player.js' ]
+  },
+  {
     label: 'lite',
     css: [ 'public/lite.css' ],
     sources: [ 'public/lite.html', 'public/lite.js' ]

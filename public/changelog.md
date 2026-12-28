@@ -1032,3 +1032,4 @@ The visualizer and moving backgrounds now always rest while another window is in
 When the tab is hidden or minimised, only the music and what it needs keeps running. The page is no longer redrawn and big covers aren’t downloaded for songs you don’t see, and everything catches up the moment you come back. v93.3.0
 Started testing a small phone version. There’s nothing new to use yet: an unlisted test page checks whether saved songs keep playing on an iPhone while it’s locked and offline. v93.4.0
 Fixed the phone test page not opening. v93.4.1
+New phone version for iPhone at /phone. Add it to your Home Screen to play saved songs with the phone locked and offline. It imports your PC library from a backup file, links MP3s from the Files app, and has playlists, a queue, lyrics, YouTube search and downloads. v94.0.0

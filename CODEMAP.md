@@ -17,7 +17,7 @@ not hold what this file claims, regenerate, or `grep -n "  methodName("`.
 | `public/lite.js` | `03de4081af73` | 486 |
 | `public/karaoke-player.js` | `4b518f845ba5` | 678 |
 | `public/karaoke-encoder.js` | `660c82900e77` | 147 |
-| `public/sw.js` | `2b4ac4496929` | 500 |
+| `public/sw.js` | `f3e76ba247a3` | 500 |
 
 ---
 
